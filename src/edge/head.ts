@@ -1,6 +1,7 @@
 import { DEFAULT_LANGUAGE, ORGANIZATION_ID, SITE_ORIGIN, type Language } from './config';
 import type { Indexing } from './indexing';
 import { LABELS } from './labels';
+import { bookPageUrl } from './navigation';
 import type { PageData } from './pageData';
 import { escapeHtml, firstParagraph, jsonForScript, truncate } from './text';
 
@@ -12,6 +13,7 @@ export interface Head {
   title: string;
   description: string;
   canonical: string;
+  markdown: string;
   image: string;
   imageAlt: string;
   noindex: boolean;
@@ -40,7 +42,7 @@ function breadcrumb(data: PageData, lang: Language, canonical: string) {
   const labels = LABELS[lang];
   const section =
     data.kind === 'chapter'
-      ? { name: data.bookName, item: pageUrl(`/bible/${data.bookSlug}/1`, lang) }
+      ? { name: data.bookName, item: bookPageUrl(data.bookSlug) }
       : data.kind === 'event'
         ? { name: labels.jesus, item: pageUrl('/jesus', lang) }
         : { name: labels.categories[data.category] ?? data.category, item: pageUrl('/topics', lang) };
@@ -71,6 +73,7 @@ export function buildHead(data: PageData, lang: Language, indexing: Indexing): H
     title,
     description,
     canonical,
+    markdown: pageUrl(`${data.path}.md`, lang),
     image,
     imageAlt: name,
     noindex: !indexing.indexable,
@@ -106,6 +109,7 @@ export function headExtras(head: Head) {
     `<meta property="og:url" content="${attribute(head.canonical)}">`,
     `<meta property="og:locale" content="${LABELS[head.lang].locale}">`,
     ...head.alternates.map((alt) => `<link rel="alternate" hreflang="${alt.hreflang}" href="${attribute(alt.href)}">`),
+    `<link rel="alternate" type="text/markdown" href="${attribute(head.markdown)}">`,
     head.noindex ? '<meta name="robots" content="noindex">' : '',
     `<script type="application/ld+json">${jsonForScript(head.jsonLd)}</script>`,
   ];
