@@ -127,11 +127,19 @@ function TopBar({ active, coachId }: { active: Page; coachId?: string }) {
   const { state } = useApp();
   const base = basePathFor(coachId);
   const learningOpen = useLearningOpen({ enabled: !coachId });
-  const noCoachRecord = useCoachMe().error instanceof CoachAuthError;
+  const meQuery = useCoachMe();
+  const noCoachRecord = meQuery.error instanceof CoachAuthError;
+  // An admin who is not a leader, on their own classes: back to oversight.
+  const ownAdmin = !coachId && meQuery.data?.isAdmin === true && !meQuery.data.isCoach;
   const NAV: { page: Page | 'learning'; label: string; to: string }[] = [
     ...(noCoachRecord
       ? []
-      : [
+      : ownAdmin
+        ? [
+            { page: 'home' as const, label: 'Oversight', to: '/coach' },
+            { page: 'sessions' as const, label: 'My classes', to: '/coach/sessions' },
+          ]
+        : [
           { page: 'home' as const, label: 'Home', to: base },
           { page: 'sessions' as const, label: 'Sessions', to: `${base}/sessions` },
           { page: 'trends' as const, label: 'Trends', to: `${base}/trends` },

@@ -1,16 +1,19 @@
 /**
  * Sessions (/coach/sessions) as the notetaker's schedule: the class form's
  * time, zone and notetaker switch, editing a class, the "Connect your Zoom
- * account" card, and an admin scheduling for a leader on the drill-in.
+ * account" card (connect, the return from Zoom, disconnect), the leader's Zoom
+ * meetings, what the bot did for each class, and an admin scheduling for a
+ * leader on the drill-in.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { toast } from 'sonner';
 import CoachSessionsScreen from './CoachSessionsScreen';
 import * as coachService from '@/services/coachService';
-import type { AdminCoachClass, CoachClass, CoachMe } from '@/services/coachService';
+import type { AdminCoachClass, CoachClass, CoachMe, NotetakerActivity, NotetakerMeeting } from '@/services/coachService';
 
 vi.mock('@/services/coachService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/coachService')>();
@@ -22,6 +25,9 @@ vi.mock('@/services/coachService', async (importOriginal) => {
     fetchAllCoachClasses: vi.fn(),
     fetchAdminCoaches: vi.fn(),
     fetchNotetakerStatus: vi.fn(),
+    fetchNotetakerMeetings: vi.fn(),
+    fetchNotetakerActivity: vi.fn(),
+    disconnectNotetaker: vi.fn(),
     createCoachClass: vi.fn(),
     updateCoachClass: vi.fn(),
     deleteCoachClass: vi.fn(),
@@ -50,7 +56,19 @@ const me: CoachMe = {
 };
 
 const CONNECT_URL = 'https://notetaker.example/zoom/install?from=versemate';
-const unknownStatus = { known: false, connected: false, zoomEmail: null, connectUrl: CONNECT_URL };
+const PORTAL_CONNECT_URL = 'https://notetaker.example/zoom/install?from=portal';
+const unknownStatus = {
+  known: false,
+  connected: false,
+  zoomEmail: null,
+  connectUrl: CONNECT_URL,
+  portalConnectUrl: PORTAL_CONNECT_URL,
+  canManageMeetings: false,
+};
+const connectedStatus = { ...unknownStatus, known: true, connected: true, zoomEmail: 'avery@zoom.example' };
+// Connected after the meeting scopes were added (notetaker D31).
+const managingStatus = { ...connectedStatus, canManageMeetings: true };
+const quietActivity: NotetakerActivity = { available: false, classes: {} };
 
 const thursday: CoachClass = {
   id: 'c1',
@@ -67,6 +85,11 @@ const older: CoachClass = { ...thursday, id: 'c2', name: 'Saturday — Acts', cl
 
 const ofAvery = (c: CoachClass): AdminCoachClass => ({ ...c, leader: { id: 'avery', name: 'Avery Hollis', email: 'avery@example.com' } });
 
+function Location() {
+  const location = useLocation();
+  return <output data-testid="location">{`${location.pathname}${location.search}`}</output>;
+}
+
 function renderAt(path: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -76,6 +99,7 @@ function renderAt(path: string) {
           <Route path="/coach/sessions" element={<CoachSessionsScreen />} />
           <Route path="/coach/leader/:coachId/sessions" element={<CoachSessionsScreen />} />
         </Routes>
+        <Location />
       </MemoryRouter>
     </QueryClientProvider>,
   );
@@ -98,6 +122,9 @@ beforeEach(() => {
     { id: 'avery', name: 'Avery Hollis', group: 'Saturday Morning', coachName: '', sessionCount: 2, latest: null },
   ]);
   vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(unknownStatus);
+  vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [] });
+  vi.mocked(coachService.fetchNotetakerActivity).mockResolvedValue(quietActivity);
+  vi.mocked(coachService.disconnectNotetaker).mockResolvedValue({ available: true, disconnected: true });
   vi.mocked(coachService.createCoachClass).mockResolvedValue(thursday);
   vi.mocked(coachService.updateCoachClass).mockResolvedValue(thursday);
   vi.mocked(coachService.createAdminCoachClass).mockResolvedValue(ofAvery(thursday));
@@ -198,7 +225,10 @@ describe('Sessions, leader view', () => {
     const card = await screen.findByTestId('coach-notetaker-connect');
     expect(card).toHaveTextContent('Connect your Zoom account (recommended)');
     expect(card).toHaveTextContent('the host has to admit it and allow recording');
-    expect(within(card).getByTestId('coach-notetaker-connect-button')).toHaveAttribute('href', CONNECT_URL);
+    // Zoom brings the leader back here, so the connection starts in this tab.
+    const connect = within(card).getByTestId('coach-notetaker-connect-button');
+    expect(connect).toHaveAttribute('href', PORTAL_CONNECT_URL);
+    expect(connect).not.toHaveAttribute('target');
     expect(within(card).getByTestId('coach-notetaker-how')).toHaveAttribute('href', 'https://versemate.org/coach/notetaker');
     // Above the "Recurring classes" heading.
     const heading = screen.getByText('Recurring classes');
@@ -206,11 +236,176 @@ describe('Sessions, leader view', () => {
   });
 
   it('names the connected Zoom account', async () => {
-    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue({ known: true, connected: true, zoomEmail: 'avery@zoom.example', connectUrl: CONNECT_URL });
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
     renderAt('/coach/sessions');
 
     expect(await screen.findByTestId('coach-notetaker-connected')).toHaveTextContent('Zoom connected as avery@zoom.example');
     expect(screen.queryByTestId('coach-notetaker-connect')).toBeNull();
+  });
+
+  it('welcomes a leader back from Zoom once, reads the new connection and drops the marker from the address', async () => {
+    const success = vi.spyOn(toast, 'success');
+    const order: string[] = [];
+    success.mockImplementation((message) => {
+      order.push(`toast: ${String(message)}`);
+      return 1;
+    });
+    vi.mocked(coachService.fetchNotetakerStatus).mockImplementation(async () => {
+      order.push('status read');
+      return connectedStatus;
+    });
+    renderAt('/coach/sessions?zoom=connected');
+
+    expect(await screen.findByTestId('coach-notetaker-connected')).toHaveTextContent('Zoom connected as avery@zoom.example');
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent(/^\/coach\/sessions$/));
+    await waitFor(() => expect(coachService.fetchNotetakerMeetings).toHaveBeenCalled());
+    // Said once, and the connection shown was read after the return, not before it.
+    expect(order.filter((o) => o.startsWith('toast'))).toEqual(['toast: Zoom connected. The notetaker now joins your classes as your guest.']);
+    expect(order.indexOf('status read')).toBeGreaterThan(order.indexOf('toast: Zoom connected. The notetaker now joins your classes as your guest.'));
+  });
+
+  it('says nothing on an ordinary visit', async () => {
+    const success = vi.spyOn(toast, 'success');
+    renderAt('/coach/sessions');
+    await screen.findByText('Saturday — Acts');
+    await statusSettled();
+    expect(success).not.toHaveBeenCalled();
+  });
+
+  it('disconnects Zoom only after the leader confirms, saying what changes', async () => {
+    const success = vi.spyOn(toast, 'success');
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
+    renderAt('/coach/sessions');
+
+    fireEvent.click(await screen.findByTestId('coach-notetaker-disconnect'));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('Disconnect your Zoom account?');
+    expect(dialog).toHaveTextContent('the host will have to let it in and allow recording each time');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Keep it connected' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(coachService.disconnectNotetaker).not.toHaveBeenCalled();
+
+    const before = vi.mocked(coachService.fetchNotetakerStatus).mock.calls.length;
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue({ ...connectedStatus, connected: false, zoomEmail: null });
+    fireEvent.click(screen.getByTestId('coach-notetaker-disconnect'));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Disconnect Zoom' }));
+
+    await waitFor(() => expect(coachService.disconnectNotetaker).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(success).toHaveBeenCalledWith('Zoom disconnected'));
+    await waitFor(() => expect(vi.mocked(coachService.fetchNotetakerStatus).mock.calls.length).toBeGreaterThan(before));
+    expect(await screen.findByTestId('coach-notetaker-connect')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('says so when the notetaker could not be reached to disconnect', async () => {
+    const error = vi.spyOn(toast, 'error');
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
+    vi.mocked(coachService.disconnectNotetaker).mockResolvedValue({ available: false, disconnected: false });
+    renderAt('/coach/sessions');
+
+    fireEvent.click(await screen.findByTestId('coach-notetaker-disconnect'));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Disconnect Zoom' }));
+    await waitFor(() =>
+      expect(error).toHaveBeenCalledWith('The notetaker isn’t reachable right now, so Zoom is still connected. Try again later.'),
+    );
+  });
+
+  it("lists the leader's Zoom meetings and makes one a class, the form filled from the meeting", async () => {
+    const meeting = (over: Partial<NotetakerMeeting>): NotetakerMeeting => ({
+      meetingId: '555',
+      topic: 'Tuesday Acts',
+      joinUrl: 'https://us02web.zoom.us/j/555?pwd=p',
+      hostEmail: 'avery@zoom.example',
+      classDate: '2026-12-01',
+      startTime: '18:30',
+      timeZone: 'America/New_York',
+      recurrence: 'biweekly',
+      invited: false,
+      classId: null,
+      ...over,
+    });
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({
+      available: true,
+      meetings: [meeting({}), meeting({ meetingId: '1', topic: 'Thursday — James', classId: 'c1', recurrence: 'weekly' })],
+    });
+    renderAt('/coach/sessions');
+
+    const rows = await screen.findAllByTestId('coach-zoom-meeting');
+    expect(rows[0]).toHaveTextContent('Tuesday Acts');
+    expect(rows[0]).toHaveTextContent('Every other Tuesday at 6:30 PM (America/New_York)');
+    expect(within(rows[1]).getByTestId('coach-zoom-meeting-recorded')).toHaveTextContent('Recorded by the notetaker');
+    expect(within(rows[1]).queryByTestId('coach-zoom-meeting-record')).toBeNull();
+
+    fireEvent.click(within(rows[0]).getByTestId('coach-zoom-meeting-record'));
+    const form = screen.getByTestId('coach-class-form');
+    expect(form).toHaveTextContent('NEW CLASS FROM ZOOM');
+    expect((within(form).getByTestId('coach-class-name') as HTMLInputElement).value).toBe('Tuesday Acts');
+    expect((within(form).getByTestId('coach-class-recurrence') as HTMLSelectElement).value).toBe('biweekly');
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+
+    await waitFor(() =>
+      expect(coachService.createCoachClass).toHaveBeenCalledWith({
+        name: 'Tuesday Acts',
+        classDate: '2026-12-01',
+        recurrence: 'biweekly',
+        zoomLink: 'https://us02web.zoom.us/j/555?pwd=p',
+        startTime: '18:30',
+        timeZone: 'America/New_York',
+        notetaker: true,
+      }),
+    );
+  });
+
+  it('shows no Zoom meetings until Zoom is connected, nor when the notetaker does not answer', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue({ ...unknownStatus, known: true });
+    const first = renderAt('/coach/sessions');
+    await screen.findByTestId('coach-notetaker-connect');
+    expect(coachService.fetchNotetakerMeetings).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('coach-zoom-meetings')).toBeNull();
+    first.unmount();
+
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: false, meetings: [] });
+    renderAt('/coach/sessions');
+    await screen.findByTestId('coach-notetaker-connected');
+    await waitFor(() => expect(coachService.fetchNotetakerMeetings).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByTestId('coach-zoom-meetings')).toBeNull();
+    expect(screen.queryByText(/not reachable|went wrong/i)).toBeNull();
+  });
+
+  it('says when each class records next and how its last runs went', async () => {
+    vi.mocked(coachService.fetchNotetakerActivity).mockResolvedValue({
+      available: true,
+      classes: {
+        c1: {
+          next: '2026-12-04T01:00+00:00',
+          recent: [
+            { start: '2026-11-27T01:00:00+00:00', status: 'failed', reason: 'not_admitted', updatedAt: null },
+            { start: '2026-11-20T01:00:00+00:00', status: 'recorded', reason: null, updatedAt: null },
+          ],
+        },
+      },
+    });
+    renderAt('/coach/sessions');
+
+    const card = (await screen.findAllByTestId('coach-class-card'))[0];
+    await waitFor(() => expect(within(card).getByTestId('coach-class-next')).toHaveTextContent('Next recording: Thu, Dec 3 at 7:00 PM'));
+    expect(within(card).getByTestId('coach-class-last-run')).toHaveTextContent('Missed on Thu, Nov 26: nobody let the bot in from the waiting room');
+    expect(within(card).getByTestId('coach-class-earlier-runs')).toHaveTextContent('Recorded on Thu, Nov 19');
+    expect(vi.mocked(coachService.fetchNotetakerActivity).mock.calls[0]).toEqual([false]);
+    // The class with no word from the notetaker says nothing.
+    expect(within(screen.getAllByTestId('coach-class-card')[1]).queryByTestId('coach-class-activity')).toBeNull();
+  });
+
+  it('keeps quiet about activity while the notetaker does not answer', async () => {
+    renderAt('/coach/sessions');
+    await screen.findByText('Saturday — Acts');
+    await waitFor(() => expect(coachService.fetchNotetakerActivity).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByTestId('coach-class-activity')).toBeNull();
+    expect(screen.queryByTestId('coach-error')).toBeNull();
   });
 
   it('shows no Zoom card when the notetaker did not answer or the request failed', async () => {
@@ -228,6 +423,158 @@ describe('Sessions, leader view', () => {
     expect(screen.queryByTestId('coach-notetaker-connect')).toBeNull();
     expect(screen.queryByTestId('coach-notetaker-connected')).toBeNull();
     expect(screen.queryByTestId('coach-error')).toBeNull();
+  });
+});
+
+describe('Sessions, the class meeting managed in the leader\'s Zoom (notetaker D31)', () => {
+  const ownMeeting: NotetakerMeeting = {
+    meetingId: '1',
+    topic: 'Thursday — James',
+    joinUrl: 'https://zoom.us/j/1?pwd=x',
+    hostEmail: 'avery@zoom.example',
+    classDate: '2026-10-22',
+    startTime: '19:00',
+    timeZone: 'America/Chicago',
+    recurrence: 'weekly',
+    invited: false,
+    classId: 'c1',
+  };
+
+  beforeEach(() => {
+    vi.spyOn(toast, 'success');
+    vi.spyOn(toast, 'error');
+  });
+
+  it('creates the Zoom meeting for a new class: no link to type, but a date, time and zone', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    renderAt('/coach/sessions');
+
+    fireEvent.click(await screen.findByTestId('coach-sessions-add'));
+    const form = screen.getByTestId('coach-class-form');
+    const create = await within(form).findByTestId('coach-class-zoom-create');
+    expect(within(form).getByTestId('coach-class-zoom-use-link')).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(create);
+    expect(create).toHaveAttribute('aria-checked', 'true');
+    expect(within(form).queryByTestId('coach-class-zoom')).toBeNull();
+
+    fireEvent.change(within(form).getByTestId('coach-class-name'), { target: { value: 'Tuesday — Acts' } });
+    expect(within(form).getByTestId('coach-class-zoom-create-note')).toHaveTextContent('Set the date, start time and time zone');
+    expect(within(form).getByTestId('coach-class-save')).toBeDisabled();
+    fireEvent.change(within(form).getByTestId('coach-class-date'), { target: { value: '2027-01-05' } });
+    fireEvent.change(within(form).getByTestId('coach-class-time'), { target: { value: '18:30' } });
+    fireEvent.change(within(form).getByTestId('coach-class-zone'), { target: { value: 'America/New_York' } });
+    expect(within(form).getByTestId('coach-class-zoom-create-note')).toHaveTextContent('schedules this class in your Zoom account');
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+
+    await waitFor(() =>
+      expect(coachService.createCoachClass).toHaveBeenCalledWith({
+        name: 'Tuesday — Acts',
+        classDate: '2027-01-05',
+        recurrence: 'weekly',
+        zoomLink: '',
+        startTime: '18:30',
+        timeZone: 'America/New_York',
+        notetaker: true,
+        createZoomMeeting: true,
+      }),
+    );
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Class added, and its Zoom meeting created'));
+  });
+
+  it('offers no meeting creation without a connection that allows it, and says how to allow it', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
+    renderAt('/coach/sessions');
+
+    const notice = await screen.findByTestId('coach-notetaker-reconnect');
+    expect(notice).toHaveTextContent('Reconnect Zoom to let VerseMate create, reschedule and delete your class meetings');
+    expect(within(notice).getByTestId('coach-notetaker-reconnect-button')).toHaveAttribute('href', PORTAL_CONNECT_URL);
+    fireEvent.click(screen.getByTestId('coach-sessions-add'));
+    const form = screen.getByTestId('coach-class-form');
+    expect(within(form).queryByTestId('coach-class-zoom-create')).toBeNull();
+    expect(within(form).getByTestId('coach-class-zoom-reconnect')).toHaveTextContent('Reconnect Zoom to allow it');
+  });
+
+  it('says nothing about reconnecting to a leader whose connection already allows it', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    renderAt('/coach/sessions');
+    await screen.findByTestId('coach-notetaker-connected');
+    expect(screen.queryByTestId('coach-notetaker-reconnect')).toBeNull();
+  });
+
+  it('reschedules the meeting with the class unless the leader unticks it', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [ownMeeting] });
+    renderAt('/coach/sessions');
+
+    await screen.findByTestId('coach-zoom-meetings');
+    fireEvent.click(screen.getAllByTestId('coach-class-edit')[0]);
+    let form = screen.getByTestId('coach-class-form');
+    const sync = within(form).getByTestId('coach-class-sync-zoom') as HTMLInputElement;
+    expect(sync.checked).toBe(true);
+    fireEvent.change(within(form).getByTestId('coach-class-time'), { target: { value: '20:00' } });
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+    await waitFor(() =>
+      expect(coachService.updateCoachClass).toHaveBeenCalledWith('c1', expect.objectContaining({ startTime: '20:00', syncZoom: true })),
+    );
+
+    fireEvent.click(screen.getAllByTestId('coach-class-edit')[0]);
+    form = screen.getByTestId('coach-class-form');
+    fireEvent.click(within(form).getByTestId('coach-class-sync-zoom'));
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+    await waitFor(() => expect(coachService.updateCoachClass).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(coachService.updateCoachClass).mock.calls[1][1]).not.toHaveProperty('syncZoom');
+  });
+
+  it("offers no Zoom change for a class whose meeting isn't in the leader's Zoom", async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [ownMeeting] });
+    renderAt('/coach/sessions');
+
+    await screen.findByTestId('coach-zoom-meetings');
+    fireEvent.click(screen.getAllByTestId('coach-class-edit')[1]);
+    expect(within(screen.getByTestId('coach-class-form')).queryByTestId('coach-class-sync-zoom')).toBeNull();
+  });
+
+  it('removes the class, and its Zoom meeting only when the leader ticks that', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [ownMeeting] });
+    vi.mocked(coachService.deleteCoachClass).mockResolvedValue(undefined);
+    const confirm = vi.spyOn(window, 'confirm');
+    renderAt('/coach/sessions');
+
+    await screen.findByTestId('coach-zoom-meetings');
+    fireEvent.click(screen.getAllByTestId('coach-class-remove')[0]);
+    const tick = (await screen.findByTestId('coach-class-remove-zoom')) as HTMLInputElement;
+    expect(tick.checked).toBe(false);
+    fireEvent.click(tick);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove class and meeting' }));
+    await waitFor(() => expect(coachService.deleteCoachClass).toHaveBeenCalledWith('c1', { deleteZoomMeeting: true }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Class and its Zoom meeting removed'));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("says why when Zoom couldn't make the change, and keeps the form", async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.createCoachClass).mockRejectedValue(
+      new coachService.CoachApiError('classes', 409, 'Reconnect your Zoom account to let VerseMate create and change its meetings.', {
+        code: 'reconnect_required',
+      }),
+    );
+    renderAt('/coach/sessions');
+
+    fireEvent.click(await screen.findByTestId('coach-sessions-add'));
+    const form = screen.getByTestId('coach-class-form');
+    fireEvent.click(await within(form).findByTestId('coach-class-zoom-create'));
+    fireEvent.change(within(form).getByTestId('coach-class-name'), { target: { value: 'Tuesday — Acts' } });
+    fireEvent.change(within(form).getByTestId('coach-class-date'), { target: { value: '2027-01-05' } });
+    fireEvent.change(within(form).getByTestId('coach-class-time'), { target: { value: '18:30' } });
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Could not add the class: Reconnect your Zoom account to let VerseMate create and change its meetings.',
+      ),
+    );
+    expect(screen.getByTestId('coach-class-form')).toBeInTheDocument();
   });
 });
 
@@ -286,12 +633,24 @@ describe('Sessions, admin drill-in', () => {
     expect(confirm).toHaveBeenCalledTimes(2);
   });
 
+  it("shows what the bot did for the leader's classes, from the admin route", async () => {
+    vi.mocked(coachService.fetchNotetakerActivity).mockResolvedValue({
+      available: true,
+      classes: { c1: { next: null, recent: [{ start: '2026-12-04T01:00:00+00:00', status: 'waiting_room', reason: null, updatedAt: null }] } },
+    });
+    renderAt('/coach/leader/avery/sessions');
+
+    expect(await screen.findByTestId('coach-class-last-run')).toHaveTextContent('Waiting in the waiting room: let VerseMate Coach in');
+    expect(vi.mocked(coachService.fetchNotetakerActivity).mock.calls[0]).toEqual([true]);
+  });
+
   it('asks nothing about Zoom: the connect card is the leader’s own', async () => {
     vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue({ ...unknownStatus, known: true });
     renderAt('/coach/leader/avery/sessions');
 
     await screen.findByText('Saturday — Acts');
     expect(coachService.fetchNotetakerStatus).not.toHaveBeenCalled();
+    expect(coachService.fetchNotetakerMeetings).not.toHaveBeenCalled();
     expect(screen.queryByTestId('coach-notetaker-connect')).toBeNull();
   });
 });
