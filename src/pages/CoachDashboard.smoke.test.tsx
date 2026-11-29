@@ -207,7 +207,7 @@ beforeEach(() => {
   });
   vi.mocked(coachService.fetchCoachTrends).mockResolvedValue(trends);
   vi.mocked(coachService.fetchCoachClasses).mockResolvedValue(classes);
-  vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue({ known: false, connected: false, zoomEmail: null, connectUrl: '', portalConnectUrl: '' });
+  vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue({ known: false, connected: false, zoomEmail: null, connectUrl: '', portalConnectUrl: '', canManageMeetings: false });
   vi.mocked(coachService.fetchNotetakerActivity).mockResolvedValue({ available: false, classes: {} });
   vi.mocked(coachService.fetchMyMonthlySummary).mockResolvedValue(monthly);
   vi.mocked(coachService.fetchCoachReportDetail).mockImplementation(

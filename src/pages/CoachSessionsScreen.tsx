@@ -53,6 +53,7 @@ import {
   type NotetakerMeeting,
 } from '@/services/coachService';
 import CoachDashboardShell, { CoachGate } from '@/components/coach/CoachDashboardShell';
+import { Btn, Dialog, muted } from '@/components/coach/learning/ui';
 import { TimeZoneOptions } from '@/components/coach/ClassSchedule';
 import ClassActivityLines from '@/components/coach/ClassActivity';
 import { NotetakerConnectPanel } from '@/components/coach/NotetakerConnectCard';
@@ -103,6 +104,14 @@ export default function CoachSessionsScreen() {
   const status = useNotetakerStatus({ enabled: !admin && classesState.data !== undefined });
   const connected = !admin && status.data?.known === true && status.data.connected;
   const meetings = useNotetakerMeetings({ enabled: connected });
+  // Class Setup may create, reschedule and delete the leader's own Zoom
+  // meetings once their connection allows it (notetaker D31); a class's
+  // meeting is theirs when it is in that list.
+  const canManage = connected && status.data?.canManageMeetings === true;
+  const meetingOf = (classId: string): NotetakerMeeting | undefined =>
+    meetings.data?.available ? meetings.data.meetings.find((m) => m.classId === classId) : undefined;
+  const [removing, setRemoving] = useState<CoachClass | null>(null);
+  const [removeMeetingToo, setRemoveMeetingToo] = useState(false);
   const activity = useNotetakerActivity({ admin, enabled: classesState.data !== undefined });
   const activityOf = (id: string): ClassActivity | undefined =>
     activity.data?.available ? activity.data.classes[id] : undefined;
@@ -160,31 +169,36 @@ export default function CoachSessionsScreen() {
     else queryClient.invalidateQueries({ queryKey: coachKeys.notetakerMeetings });
   };
   const createMutation = useMutation({
-    mutationFn: (input: CoachClassInput) => (admin ? createAdminCoachClass(coachId, input) : createCoachClass(input)),
-    onSuccess: () => {
+    mutationFn: ({ input, createZoomMeeting }: { input: CoachClassInput; createZoomMeeting?: boolean }) =>
+      admin
+        ? createAdminCoachClass(coachId, input)
+        : createCoachClass(createZoomMeeting ? { ...input, createZoomMeeting: true } : input),
+    onSuccess: (_cls, { createZoomMeeting }) => {
       invalidate();
       setAdding(null);
-      toast.success(admin ? 'Class scheduled' : 'Class added');
+      toast.success(admin ? 'Class scheduled' : createZoomMeeting ? 'Class added, and its Zoom meeting created' : 'Class added');
     },
     onError: (err) => toast.error(classSaveProblem(err, 'Could not add the class')),
   });
   const updateMutation = useMutation({
-    mutationFn: ({ id, input }: { id: string; input: CoachClassInput }) =>
-      admin ? updateAdminCoachClass(id, input) : updateCoachClass(id, input),
-    onSuccess: () => {
+    mutationFn: ({ id, input, syncZoom }: { id: string; input: CoachClassInput; syncZoom?: boolean }) =>
+      admin ? updateAdminCoachClass(id, input) : updateCoachClass(id, syncZoom ? { ...input, syncZoom: true } : input),
+    onSuccess: (_cls, { syncZoom }) => {
       invalidate();
       setEditing(null);
-      toast.success('Class saved');
+      toast.success(syncZoom ? 'Class saved, and its Zoom meeting changed' : 'Class saved');
     },
     onError: (err) => toast.error(classSaveProblem(err, 'Could not save the class')),
   });
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => (admin ? deleteAdminCoachClass(id) : deleteCoachClass(id)),
-    onSuccess: () => {
+    mutationFn: ({ id, deleteZoomMeeting }: { id: string; deleteZoomMeeting?: boolean }) =>
+      admin ? deleteAdminCoachClass(id) : deleteCoachClass(id, { deleteZoomMeeting }),
+    onSuccess: (_r, { deleteZoomMeeting }) => {
       invalidate();
-      toast.success('Class removed');
+      setRemoving(null);
+      toast.success(deleteZoomMeeting ? 'Class and its Zoom meeting removed' : 'Class removed');
     },
-    onError: () => toast.error('Could not remove the class'),
+    onError: (err) => toast.error(classSaveProblem(err, 'Could not remove the class')),
   });
 
   const sessionList = [...(reportList || [])].sort(byDateDesc);
@@ -246,7 +260,9 @@ export default function CoachSessionsScreen() {
                 footnote="Add as many as you need — multiple recurring classes per week are supported."
                 busy={createMutation.isPending}
                 onCancel={() => setAdding(null)}
-                onSubmit={(input) => createMutation.mutate(input)}
+                onSubmit={(input, extra) => createMutation.mutate({ input, createZoomMeeting: extra.createZoomMeeting })}
+                zoom={admin || adding.draft ? undefined : canManage ? 'can-create' : connected ? 'reconnect' : undefined}
+                reconnectUrl={status.data?.portalConnectUrl || status.data?.connectUrl}
               />
             </div>
           )}
@@ -262,7 +278,8 @@ export default function CoachSessionsScreen() {
                       submitLabel="Save"
                       busy={updateMutation.isPending}
                       onCancel={() => setEditing(null)}
-                      onSubmit={(input) => updateMutation.mutate({ id: c.id, input })}
+                      onSubmit={(input, extra) => updateMutation.mutate({ id: c.id, input, syncZoom: extra.syncZoom })}
+                      syncOption={!admin && canManage && meetingOf(c.id) !== undefined}
                     />
                   </div>
                 ) : (
@@ -275,8 +292,12 @@ export default function CoachSessionsScreen() {
                       setEditing(c.id);
                     }}
                     onRemove={() => {
-                      if (window.confirm(`Remove “${c.name}”? The notetaker stops joining it. This can’t be undone.`)) {
-                        deleteMutation.mutate(c.id);
+                      if (!admin && canManage && meetingOf(c.id)) {
+                        // Its meeting is in the leader's Zoom: ask whether it goes too.
+                        setRemoveMeetingToo(false);
+                        setRemoving(c);
+                      } else if (window.confirm(`Remove “${c.name}”? The notetaker stops joining it. This can’t be undone.`)) {
+                        deleteMutation.mutate({ id: c.id });
                       }
                     }}
                   />
@@ -291,6 +312,33 @@ export default function CoachSessionsScreen() {
                   : 'No classes yet. Add your first class so your sessions get recorded and coached.'}
               </div>
             )
+          )}
+
+          {removing && (
+            <Dialog title={`Remove “${removing.name}”?`} onClose={() => !deleteMutation.isPending && setRemoving(null)}>
+              <p style={{ ...muted, color: dt.body, margin: '0 0 14px' }}>The notetaker stops joining it. This can’t be undone.</p>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, margin: '0 0 18px', cursor: 'pointer' }}>
+                <input
+                  type="checkbox"
+                  checked={removeMeetingToo}
+                  onChange={(e) => setRemoveMeetingToo(e.target.checked)}
+                  data-testid="coach-class-remove-zoom"
+                />
+                Also delete its meeting in your Zoom account
+              </label>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <Btn
+                  kind="danger"
+                  onClick={() => deleteMutation.mutate({ id: removing.id, deleteZoomMeeting: removeMeetingToo })}
+                  disabled={deleteMutation.isPending}
+                >
+                  {deleteMutation.isPending ? 'Removing…' : removeMeetingToo ? 'Remove class and meeting' : 'Remove class'}
+                </Btn>
+                <Btn kind="outline" onClick={() => setRemoving(null)} disabled={deleteMutation.isPending}>
+                  Keep it
+                </Btn>
+              </div>
+            </Dialog>
           )}
 
           {/* Past sessions (leaders only: an admin's own classes have no reports) */}
@@ -435,6 +483,12 @@ function ZoomMeetings({ meetings, onRecord }: { meetings: NotetakerMeeting[]; on
 
 // ─── Add / edit form ─────────────────────────────────────────────────────────
 
+/** What the form offers for the class's Zoom meeting (notetaker D31):
+ *  'can-create' → a link, or "create the Zoom meeting for me"; 'reconnect' →
+ *  a link, and how to allow the other. `syncOption`: editing a class whose
+ *  meeting is in the leader's Zoom, "also change the meeting" (on). */
+type ZoomChoice = 'can-create' | 'reconnect';
+
 function ClassForm({
   initial,
   title,
@@ -443,6 +497,9 @@ function ClassForm({
   busy,
   onCancel,
   onSubmit,
+  zoom,
+  reconnectUrl,
+  syncOption,
 }: {
   initial?: ClassDraft;
   title: string;
@@ -450,18 +507,30 @@ function ClassForm({
   footnote?: string;
   busy: boolean;
   onCancel: () => void;
-  onSubmit: (input: CoachClassInput) => void;
+  onSubmit: (input: CoachClassInput, extra: { createZoomMeeting?: boolean; syncZoom?: boolean }) => void;
+  zoom?: ZoomChoice;
+  reconnectUrl?: string;
+  syncOption?: boolean;
 }) {
   const [draft, setDraft] = useState<ClassDraft>(() => initial ?? classDraft());
   const set = <K extends keyof ClassDraft>(key: K, value: ClassDraft[K]) => setDraft((d) => ({ ...d, [key]: value }));
+  const [makeMeeting, setMakeMeeting] = useState(false);
+  const [syncZoom, setSyncZoom] = useState(true);
 
-  const { nameEmpty, linkInvalid, zoneMissing } = draftProblems(draft);
-  const canSave = !nameEmpty && !linkInvalid && !zoneMissing && !busy;
-  const hint = draft.notetaker && !linkInvalid ? zoomLinkHintText(draft.zoomLink) : null;
+  // Creating the meeting: no link to type, but Zoom schedules it from the date, time and zone.
+  const creating = zoom === 'can-create' && makeMeeting;
+  const effective = creating ? { ...draft, zoomLink: '' } : draft;
+  const { nameEmpty, linkInvalid, zoneMissing } = draftProblems(effective);
+  const scheduleMissing = creating && (!draft.classDate || !draft.startTime || !draft.timeZone);
+  const canSave = !nameEmpty && !linkInvalid && !zoneMissing && !scheduleMissing && !busy;
+  const hint = draft.notetaker && !linkInvalid && !creating ? zoomLinkHintText(draft.zoomLink) : null;
 
   const submit = () => {
     if (!canSave) return;
-    onSubmit(classInput(draft));
+    onSubmit(classInput(effective), {
+      ...(creating ? { createZoomMeeting: true } : {}),
+      ...(syncOption && syncZoom ? { syncZoom: true } : {}),
+    });
   };
 
   return (
@@ -500,15 +569,48 @@ function ClassForm({
             <span style={{ fontWeight: 700, color: dt.gold }}>When</span> {classWhen(draft)}
           </div>
         )}
-        <Field label="Meeting link">
-          <input value={draft.zoomLink} onChange={(e) => set('zoomLink', e.target.value)} placeholder="https://zoom.us/j/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-testid="coach-class-zoom" style={inputStyle(linkInvalid)} />
-          {linkInvalid && <p style={{ margin: '6px 0 0', fontSize: 12, color: dt.rust }}>Enter a valid http(s) link.</p>}
-          {hint && (
-            <p data-testid="coach-class-link-hint" style={{ margin: '6px 0 0', fontSize: 12, color: dt.textMuted, lineHeight: 1.45 }}>
-              {hint}
-            </p>
-          )}
-        </Field>
+        {zoom === 'can-create' && (
+          <div role="radiogroup" aria-label="Zoom meeting" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button type="button" role="radio" aria-checked={!makeMeeting} onClick={() => setMakeMeeting(false)} data-testid="coach-class-zoom-use-link" style={choiceStyle(!makeMeeting)}>
+              Use a meeting link I have
+            </button>
+            <button type="button" role="radio" aria-checked={makeMeeting} onClick={() => setMakeMeeting(true)} data-testid="coach-class-zoom-create" style={choiceStyle(makeMeeting)}>
+              Create the Zoom meeting for me
+            </button>
+          </div>
+        )}
+        {creating ? (
+          <p data-testid="coach-class-zoom-create-note" style={{ margin: 0, fontSize: 12.5, color: scheduleMissing ? dt.rust : dt.textMuted, lineHeight: 1.5 }}>
+            {scheduleMissing
+              ? 'Set the date, start time and time zone: the Zoom meeting is scheduled from them.'
+              : 'VerseMate schedules this class in your Zoom account and saves its link here. Editing or removing the class can change or delete the meeting too.'}
+          </p>
+        ) : (
+          <Field label="Meeting link">
+            <input value={draft.zoomLink} onChange={(e) => set('zoomLink', e.target.value)} placeholder="https://zoom.us/j/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-testid="coach-class-zoom" style={inputStyle(linkInvalid)} />
+            {linkInvalid && <p style={{ margin: '6px 0 0', fontSize: 12, color: dt.rust }}>Enter a valid http(s) link.</p>}
+            {hint && (
+              <p data-testid="coach-class-link-hint" style={{ margin: '6px 0 0', fontSize: 12, color: dt.textMuted, lineHeight: 1.45 }}>
+                {hint}
+              </p>
+            )}
+          </Field>
+        )}
+        {zoom === 'reconnect' && reconnectUrl && (
+          <p data-testid="coach-class-zoom-reconnect" style={{ margin: 0, fontSize: 12.5, color: dt.textMuted, lineHeight: 1.5 }}>
+            Want VerseMate to create the Zoom meeting for you?{' '}
+            <a href={reconnectUrl} style={{ color: dt.gold2, fontWeight: 700 }}>
+              Reconnect Zoom
+            </a>{' '}
+            to allow it.
+          </p>
+        )}
+        {syncOption && (
+          <label style={{ display: 'flex', alignItems: 'center', gap: 9, fontSize: 14, color: dt.textPrimary, cursor: 'pointer' }}>
+            <input type="checkbox" checked={syncZoom} onChange={(e) => setSyncZoom(e.target.checked)} data-testid="coach-class-sync-zoom" />
+            Also change the meeting in your Zoom account
+          </label>
+        )}
         <NotetakerSwitch on={draft.notetaker} onChange={(on) => set('notetaker', on)} />
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
@@ -582,6 +684,19 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       {children}
     </label>
   );
+}
+
+function choiceStyle(on: boolean): React.CSSProperties {
+  return {
+    cursor: 'pointer',
+    fontSize: 13,
+    fontWeight: 600,
+    padding: '8px 14px',
+    borderRadius: 99,
+    border: `1px solid ${on ? dt.goldChipBorder : dt.inputBorder}`,
+    background: on ? dt.goldChip : 'transparent',
+    color: on ? dt.gold2 : dt.textMuted,
+  };
 }
 
 function inputStyle(invalid: boolean): React.CSSProperties {

@@ -57,8 +57,17 @@ const me: CoachMe = {
 
 const CONNECT_URL = 'https://notetaker.example/zoom/install?from=versemate';
 const PORTAL_CONNECT_URL = 'https://notetaker.example/zoom/install?from=portal';
-const unknownStatus = { known: false, connected: false, zoomEmail: null, connectUrl: CONNECT_URL, portalConnectUrl: PORTAL_CONNECT_URL };
+const unknownStatus = {
+  known: false,
+  connected: false,
+  zoomEmail: null,
+  connectUrl: CONNECT_URL,
+  portalConnectUrl: PORTAL_CONNECT_URL,
+  canManageMeetings: false,
+};
 const connectedStatus = { ...unknownStatus, known: true, connected: true, zoomEmail: 'avery@zoom.example' };
+// Connected after the meeting scopes were added (notetaker D31).
+const managingStatus = { ...connectedStatus, canManageMeetings: true };
 const quietActivity: NotetakerActivity = { available: false, classes: {} };
 
 const thursday: CoachClass = {
@@ -414,6 +423,158 @@ describe('Sessions, leader view', () => {
     expect(screen.queryByTestId('coach-notetaker-connect')).toBeNull();
     expect(screen.queryByTestId('coach-notetaker-connected')).toBeNull();
     expect(screen.queryByTestId('coach-error')).toBeNull();
+  });
+});
+
+describe('Sessions, the class meeting managed in the leader\'s Zoom (notetaker D31)', () => {
+  const ownMeeting: NotetakerMeeting = {
+    meetingId: '1',
+    topic: 'Thursday — James',
+    joinUrl: 'https://zoom.us/j/1?pwd=x',
+    hostEmail: 'avery@zoom.example',
+    classDate: '2026-10-22',
+    startTime: '19:00',
+    timeZone: 'America/Chicago',
+    recurrence: 'weekly',
+    invited: false,
+    classId: 'c1',
+  };
+
+  beforeEach(() => {
+    vi.spyOn(toast, 'success');
+    vi.spyOn(toast, 'error');
+  });
+
+  it('creates the Zoom meeting for a new class: no link to type, but a date, time and zone', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    renderAt('/coach/sessions');
+
+    fireEvent.click(await screen.findByTestId('coach-sessions-add'));
+    const form = screen.getByTestId('coach-class-form');
+    const create = await within(form).findByTestId('coach-class-zoom-create');
+    expect(within(form).getByTestId('coach-class-zoom-use-link')).toHaveAttribute('aria-checked', 'true');
+    fireEvent.click(create);
+    expect(create).toHaveAttribute('aria-checked', 'true');
+    expect(within(form).queryByTestId('coach-class-zoom')).toBeNull();
+
+    fireEvent.change(within(form).getByTestId('coach-class-name'), { target: { value: 'Tuesday — Acts' } });
+    expect(within(form).getByTestId('coach-class-zoom-create-note')).toHaveTextContent('Set the date, start time and time zone');
+    expect(within(form).getByTestId('coach-class-save')).toBeDisabled();
+    fireEvent.change(within(form).getByTestId('coach-class-date'), { target: { value: '2027-01-05' } });
+    fireEvent.change(within(form).getByTestId('coach-class-time'), { target: { value: '18:30' } });
+    fireEvent.change(within(form).getByTestId('coach-class-zone'), { target: { value: 'America/New_York' } });
+    expect(within(form).getByTestId('coach-class-zoom-create-note')).toHaveTextContent('schedules this class in your Zoom account');
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+
+    await waitFor(() =>
+      expect(coachService.createCoachClass).toHaveBeenCalledWith({
+        name: 'Tuesday — Acts',
+        classDate: '2027-01-05',
+        recurrence: 'weekly',
+        zoomLink: '',
+        startTime: '18:30',
+        timeZone: 'America/New_York',
+        notetaker: true,
+        createZoomMeeting: true,
+      }),
+    );
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Class added, and its Zoom meeting created'));
+  });
+
+  it('offers no meeting creation without a connection that allows it, and says how to allow it', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(connectedStatus);
+    renderAt('/coach/sessions');
+
+    const notice = await screen.findByTestId('coach-notetaker-reconnect');
+    expect(notice).toHaveTextContent('Reconnect Zoom to let VerseMate create, reschedule and delete your class meetings');
+    expect(within(notice).getByTestId('coach-notetaker-reconnect-button')).toHaveAttribute('href', PORTAL_CONNECT_URL);
+    fireEvent.click(screen.getByTestId('coach-sessions-add'));
+    const form = screen.getByTestId('coach-class-form');
+    expect(within(form).queryByTestId('coach-class-zoom-create')).toBeNull();
+    expect(within(form).getByTestId('coach-class-zoom-reconnect')).toHaveTextContent('Reconnect Zoom to allow it');
+  });
+
+  it('says nothing about reconnecting to a leader whose connection already allows it', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    renderAt('/coach/sessions');
+    await screen.findByTestId('coach-notetaker-connected');
+    expect(screen.queryByTestId('coach-notetaker-reconnect')).toBeNull();
+  });
+
+  it('reschedules the meeting with the class unless the leader unticks it', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [ownMeeting] });
+    renderAt('/coach/sessions');
+
+    await screen.findByTestId('coach-zoom-meetings');
+    fireEvent.click(screen.getAllByTestId('coach-class-edit')[0]);
+    let form = screen.getByTestId('coach-class-form');
+    const sync = within(form).getByTestId('coach-class-sync-zoom') as HTMLInputElement;
+    expect(sync.checked).toBe(true);
+    fireEvent.change(within(form).getByTestId('coach-class-time'), { target: { value: '20:00' } });
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+    await waitFor(() =>
+      expect(coachService.updateCoachClass).toHaveBeenCalledWith('c1', expect.objectContaining({ startTime: '20:00', syncZoom: true })),
+    );
+
+    fireEvent.click(screen.getAllByTestId('coach-class-edit')[0]);
+    form = screen.getByTestId('coach-class-form');
+    fireEvent.click(within(form).getByTestId('coach-class-sync-zoom'));
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+    await waitFor(() => expect(coachService.updateCoachClass).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(coachService.updateCoachClass).mock.calls[1][1]).not.toHaveProperty('syncZoom');
+  });
+
+  it("offers no Zoom change for a class whose meeting isn't in the leader's Zoom", async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [ownMeeting] });
+    renderAt('/coach/sessions');
+
+    await screen.findByTestId('coach-zoom-meetings');
+    fireEvent.click(screen.getAllByTestId('coach-class-edit')[1]);
+    expect(within(screen.getByTestId('coach-class-form')).queryByTestId('coach-class-sync-zoom')).toBeNull();
+  });
+
+  it('removes the class, and its Zoom meeting only when the leader ticks that', async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.fetchNotetakerMeetings).mockResolvedValue({ available: true, meetings: [ownMeeting] });
+    vi.mocked(coachService.deleteCoachClass).mockResolvedValue(undefined);
+    const confirm = vi.spyOn(window, 'confirm');
+    renderAt('/coach/sessions');
+
+    await screen.findByTestId('coach-zoom-meetings');
+    fireEvent.click(screen.getAllByTestId('coach-class-remove')[0]);
+    const tick = (await screen.findByTestId('coach-class-remove-zoom')) as HTMLInputElement;
+    expect(tick.checked).toBe(false);
+    fireEvent.click(tick);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove class and meeting' }));
+    await waitFor(() => expect(coachService.deleteCoachClass).toHaveBeenCalledWith('c1', { deleteZoomMeeting: true }));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Class and its Zoom meeting removed'));
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it("says why when Zoom couldn't make the change, and keeps the form", async () => {
+    vi.mocked(coachService.fetchNotetakerStatus).mockResolvedValue(managingStatus);
+    vi.mocked(coachService.createCoachClass).mockRejectedValue(
+      new coachService.CoachApiError('classes', 409, 'Reconnect your Zoom account to let VerseMate create and change its meetings.', {
+        code: 'reconnect_required',
+      }),
+    );
+    renderAt('/coach/sessions');
+
+    fireEvent.click(await screen.findByTestId('coach-sessions-add'));
+    const form = screen.getByTestId('coach-class-form');
+    fireEvent.click(await within(form).findByTestId('coach-class-zoom-create'));
+    fireEvent.change(within(form).getByTestId('coach-class-name'), { target: { value: 'Tuesday — Acts' } });
+    fireEvent.change(within(form).getByTestId('coach-class-date'), { target: { value: '2027-01-05' } });
+    fireEvent.change(within(form).getByTestId('coach-class-time'), { target: { value: '18:30' } });
+    fireEvent.click(within(form).getByTestId('coach-class-save'));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Could not add the class: Reconnect your Zoom account to let VerseMate create and change its meetings.',
+      ),
+    );
+    expect(screen.getByTestId('coach-class-form')).toBeInTheDocument();
   });
 });
 

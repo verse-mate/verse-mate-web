@@ -173,6 +173,8 @@ export const NOTETAKER_CONNECT = {
   /** What disconnecting changes, said before the leader confirms it. */
   disconnectConsequence:
     'The notetaker can still join your classes from their links, but the host will have to let it in and allow recording each time. You can connect again whenever you like.',
+  /** Connected before VerseMate could manage meetings (notetaker D31). */
+  reconnect: 'Reconnect Zoom to let VerseMate create, reschedule and delete your class meetings for you.',
 } as const;
 
 export function zoomConnectedText(zoomEmail: string | null): string {
@@ -183,7 +185,8 @@ export function zoomConnectedText(zoomEmail: string | null): string {
  *  ("Choose the time zone the start time is in", "Leader not found"), which
  *  says more than "check the fields". */
 export function classSaveProblem(err: unknown, what: string): string {
-  return err instanceof CoachApiError && (err.status === 400 || err.status === 404) && err.serverMessage
+  // 409: Zoom could not make the change ("Reconnect your Zoom account…"), and the class was left as it was.
+  return err instanceof CoachApiError && (err.status === 400 || err.status === 404 || err.status === 409) && err.serverMessage
     ? `${what}: ${err.serverMessage}`
     : `${what} — check the fields and try again`;
 }

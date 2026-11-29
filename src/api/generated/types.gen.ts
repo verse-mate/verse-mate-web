@@ -22850,10 +22850,12 @@ export type GetCoachClassesResponse = GetCoachClassesResponses[keyof GetCoachCla
 export type PostCoachClassesData = {
     body: {
         classDate: string;
+        createZoomMeeting?: boolean;
         name: string;
         notetaker?: boolean;
         recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
         startTime?: string;
+        syncZoom?: boolean;
         timeZone?: string;
         zoomLink: string;
     };
@@ -22891,6 +22893,18 @@ export type PostCoachClassesErrors = {
      * Response for status 403
      */
     403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
         data?: unknown;
         details?: {
             [key: string]: unknown;
@@ -22964,7 +22978,9 @@ export type DeleteCoachClassesByIdData = {
     path: {
         id: string;
     };
-    query?: never;
+    query?: {
+        deleteZoomMeeting?: string;
+    };
     url: '/coach/classes/{id}';
 };
 
@@ -23009,6 +23025,18 @@ export type DeleteCoachClassesByIdErrors = {
      * Response for status 404
      */
     404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
         data?: unknown;
         details?: {
             [key: string]: unknown;
@@ -23071,10 +23099,12 @@ export type DeleteCoachClassesByIdResponse = DeleteCoachClassesByIdResponses[key
 export type PutCoachClassesByIdData = {
     body: {
         classDate: string;
+        createZoomMeeting?: boolean;
         name: string;
         notetaker?: boolean;
         recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
         startTime?: string;
+        syncZoom?: boolean;
         timeZone?: string;
         zoomLink: string;
     };
@@ -23126,6 +23156,18 @@ export type PutCoachClassesByIdErrors = {
      * Response for status 404
      */
     404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
         data?: unknown;
         details?: {
             [key: string]: unknown;
@@ -25195,6 +25237,7 @@ export type GetCoachNotetakerStatusResponses = {
      * Response for status 200
      */
     200: {
+        canManageMeetings: boolean;
         connectUrl: string;
         connected: boolean;
         known: boolean;

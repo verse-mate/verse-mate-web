@@ -133,6 +133,21 @@ export function NotetakerConnectPanel() {
             Disconnect
           </button>
         </div>
+        {status.canManageMeetings === false && (
+          <div
+            data-testid="coach-notetaker-reconnect"
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginTop: -12, marginBottom: 22, padding: '10px 16px', borderRadius: 11, background: dt.goldChip, border: `1px solid ${dt.goldChipBorder}`, fontSize: 13, color: dt.body }}
+          >
+            <span>{NOTETAKER_CONNECT.reconnect}</span>
+            <a
+              href={status.portalConnectUrl || status.connectUrl}
+              data-testid="coach-notetaker-reconnect-button"
+              style={{ fontWeight: 700, color: dt.gold2, textDecoration: 'none' }}
+            >
+              Reconnect Zoom →
+            </a>
+          </div>
+        )}
         {confirming && (
           <Dialog title="Disconnect your Zoom account?" onClose={() => !disconnect.isPending && setConfirming(false)}>
             <p style={{ ...muted, color: dt.body, margin: '0 0 18px' }}>{NOTETAKER_CONNECT.disconnectConsequence}</p>

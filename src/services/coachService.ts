@@ -631,9 +631,16 @@ export async function updateCoachClass(id: string, input: CoachClassInput): Prom
   return (await coachCall(putCoachClassesById({ client: coachClient, path: { id }, body: input }))).class;
 }
 
-/** DELETE /api/coach/classes/:id, remove a class. */
-export async function deleteCoachClass(id: string): Promise<void> {
-  await coachCall(deleteCoachClassesById({ client: coachClient, path: { id } }));
+/** DELETE /api/coach/classes/:id, remove a class; `deleteZoomMeeting`: its
+ *  Zoom meeting, in the leader's connected account, goes first. */
+export async function deleteCoachClass(id: string, opts: { deleteZoomMeeting?: boolean } = {}): Promise<void> {
+  await coachCall(
+    deleteCoachClassesById({
+      client: coachClient,
+      path: { id },
+      ...(opts.deleteZoomMeeting ? { query: { deleteZoomMeeting: 'true' } } : {}),
+    }),
+  );
 }
 
 /** GET /api/coach/notetaker/status, whether this leader's Zoom account is

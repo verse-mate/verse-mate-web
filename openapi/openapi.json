@@ -68245,6 +68245,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -68266,6 +68269,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -68293,6 +68299,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -68314,6 +68323,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -68341,6 +68353,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -68362,6 +68377,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -68565,6 +68583,38 @@
             },
             "description": "Response for status 403"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 409"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -68672,6 +68722,14 @@
             "in": "path",
             "name": "id",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "deleteZoomMeeting",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -68825,6 +68883,38 @@
             },
             "description": "Response for status 404"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 409"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -68945,6 +69035,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -68966,6 +69059,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -68993,6 +69089,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -69014,6 +69113,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -69041,6 +69143,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -69062,6 +69167,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -69296,6 +69404,38 @@
               }
             },
             "description": "Response for status 404"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 409"
           },
           "422": {
             "content": {
@@ -75415,6 +75555,9 @@
                 "schema": {
                   "additionalProperties": false,
                   "properties": {
+                    "canManageMeetings": {
+                      "type": "boolean"
+                    },
                     "connectUrl": {
                       "type": "string"
                     },
@@ -75443,7 +75586,8 @@
                     "connected",
                     "zoomEmail",
                     "connectUrl",
-                    "portalConnectUrl"
+                    "portalConnectUrl",
+                    "canManageMeetings"
                   ],
                   "type": "object"
                 }

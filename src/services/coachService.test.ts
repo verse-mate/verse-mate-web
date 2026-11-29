@@ -345,10 +345,20 @@ describe('coachService', () => {
       zoomEmail: 'jeff@example.com',
       connectUrl: 'https://notetaker.example/zoom/install?from=versemate',
       portalConnectUrl: 'https://notetaker.example/zoom/install?from=portal',
+      canManageMeetings: true,
     };
     mockFetch(() => jsonResponse(status));
     await expect(fetchNotetakerStatus()).resolves.toEqual(status);
     expect(calls[0].url).toMatch(/\/coach\/notetaker\/status$/);
+  });
+
+  it("removes a class, and its Zoom meeting only when asked (notetaker D31)", async () => {
+    mockFetch(() => jsonResponse({ success: true }));
+    await deleteCoachClass('c1');
+    await deleteCoachClass('c1', { deleteZoomMeeting: true });
+    expect(calls[0].url).toMatch(/\/coach\/classes\/c1$/);
+    expect(calls[1].url).toMatch(/\/coach\/classes\/c1\?deleteZoomMeeting=true$/);
+    expect(calls.map((c) => c.init?.method)).toEqual(['DELETE', 'DELETE']);
   });
 
   it("reads the leader's own Zoom meetings, and an empty list when the notetaker did not answer", async () => {
