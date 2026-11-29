@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, CheckCircle2, CircleOff } from 'lucide-react';
 import {
   useAdminLeader,
+  useCoachMe,
   useCoachReportSummaries,
   useCoachClasses,
   useAdminClasses,
@@ -80,7 +81,11 @@ export default function CoachSessionsScreen() {
   const admin = !!coachId;
   const base = admin ? `/coach/leader/${coachId}` : '/coach';
 
-  const summaries = useCoachReportSummaries({ coachId });
+  // An admin who is not a leader has classes of their own (to try the
+  // notetaker as a leader would) but no coaching reports.
+  const me = useCoachMe();
+  const ownAdmin = !admin && me.data?.isAdmin === true && !me.data.isCoach;
+  const summaries = useCoachReportSummaries({ coachId, enabled: admin || me.data?.isCoach === true });
   const adminLeader = useAdminLeader(coachId);
   const selfClasses = useCoachClasses({ enabled: !admin });
   const adminClasses = useAdminClasses({ enabled: admin });
@@ -187,7 +192,7 @@ export default function CoachSessionsScreen() {
   return (
     <CoachDashboardShell active="sessions" coachId={coachId} leaderName={leaderName}>
       <CoachGate
-        loading={reports.loading || classesState.loading}
+        loading={(!admin && me.isLoading) || reports.loading || classesState.loading}
         authError={reports.authError || classesState.authError}
         error={reports.error || classesState.error}
         onRetry={() => {
@@ -203,7 +208,9 @@ export default function CoachSessionsScreen() {
             <p style={{ fontSize: 16, color: dt.textMuted, margin: 0 }}>
               {admin
                 ? 'This leader’s classes and past coaching reports. Schedule, edit or remove a class for them here.'
-                : 'Manage your recurring classes and revisit past coaching reports.'}
+                : ownAdmin
+                  ? 'Your own classes, as an admin: connect your Zoom and schedule classes to see the notetaker as a leader does.'
+                  : 'Manage your recurring classes and revisit past coaching reports.'}
             </p>
           </div>
 
@@ -286,7 +293,9 @@ export default function CoachSessionsScreen() {
             )
           )}
 
-          {/* Past sessions */}
+          {/* Past sessions (leaders only: an admin's own classes have no reports) */}
+          {!ownAdmin && (
+          <>
           <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 23, margin: '0 0 14px' }}>Past sessions</h2>
           {sessionList.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -312,6 +321,8 @@ export default function CoachSessionsScreen() {
             <div style={{ background: dt.innerBg, border: `1px dashed ${dt.dashed}`, borderRadius: 13, padding: '20px 22px', fontSize: 14, color: dt.textMuted }}>
               No coached sessions yet.
             </div>
+          )}
+          </>
           )}
         </div>
       </CoachGate>

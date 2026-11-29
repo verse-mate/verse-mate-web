@@ -33,6 +33,7 @@ import {
   useAdminClasses,
   useAddLeader,
   useAddNote,
+  useCoachMe,
   coachState,
 } from '@/hooks/useCoach';
 import { CoachApiError, badAddressText, dateLabelOf, refusalText } from '@/services/coachService';
@@ -127,6 +128,7 @@ export default function CoachAdminScreen() {
   }, [location.state]);
   const [invite, setInvite] = useState(false);
 
+  const me = useCoachMe().data;
   const coachesQuery = useAdminCoaches();
   const coaches = coachState(coachesQuery);
   const roster = useMemo(() => [...(coaches.data || [])], [coaches.data]);
@@ -159,6 +161,7 @@ export default function CoachAdminScreen() {
               <NavItem label="Trends" active={view === 'trends'} onClick={() => setView('trends')} testId="oversight-nav-trends" />
               <NavItem label="Class links" active={view === 'links'} onClick={() => setView('links')} testId="oversight-nav-links" />
               <NavItem label="Class schedule" active={false} onClick={() => navigate('/coach/admin/classes')} testId="oversight-nav-schedule" />
+              {!me?.isCoach && <NavItem label="My classes" active={false} onClick={() => navigate('/coach/sessions')} testId="oversight-nav-my-classes" />}
               <NavItem label="Pipeline" active={view === 'pipeline'} onClick={() => setView('pipeline')} testId="oversight-nav-pipeline" />
               <NavItem label="Parallel run" active={view === 'parallel-run'} onClick={() => setView('parallel-run')} testId="oversight-nav-parallel-run" />
               <NavItem label="Rotating classes" active={view === 'rotating'} onClick={() => setView('rotating')} testId="oversight-nav-rotating" />
