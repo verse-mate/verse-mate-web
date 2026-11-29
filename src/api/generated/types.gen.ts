@@ -12020,10 +12020,12 @@ export type DeleteCoachAdminClassesByIdResponse = DeleteCoachAdminClassesByIdRes
 export type PutCoachAdminClassesByIdData = {
     body: {
         classDate: string;
+        createZoomMeeting?: boolean;
         name: string;
         notetaker?: boolean;
         recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
         startTime?: string;
+        syncZoom?: boolean;
         timeZone?: string;
         zoomLink: string;
     };

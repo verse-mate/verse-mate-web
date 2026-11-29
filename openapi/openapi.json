@@ -35919,6 +35919,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -35940,6 +35943,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -35967,6 +35973,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -35988,6 +35997,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
@@ -36015,6 +36027,9 @@
                     "maxLength": 10,
                     "type": "string"
                   },
+                  "createZoomMeeting": {
+                    "type": "boolean"
+                  },
                   "name": {
                     "maxLength": 200,
                     "minLength": 1,
@@ -36036,6 +36051,9 @@
                   "startTime": {
                     "maxLength": 5,
                     "type": "string"
+                  },
+                  "syncZoom": {
+                    "type": "boolean"
                   },
                   "timeZone": {
                     "maxLength": 64,
