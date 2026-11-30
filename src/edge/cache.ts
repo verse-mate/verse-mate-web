@@ -13,6 +13,7 @@ const FRESH_FOR = 'x-edge-fresh';
 const STALE_FOR = 'x-edge-stale';
 const LEASED_UNTIL = 'x-edge-leased-until';
 const CLIENT_CACHE_CONTROL = 'x-edge-cache-control';
+const BUILT_BY = 'x-edge-build';
 
 const inflight = new Map<string, Promise<Rendered | null>>();
 
@@ -22,8 +23,13 @@ export function edgeCacheKey(edge: EdgeRequest, variant: string, lang: string) {
   return `${SITE_ORIGIN}/__edge-cache/${encodeURIComponent(edge.config.buildId)}${path}?lang=${encodeURIComponent(lang)}&v=${variant}`;
 }
 
-function toStored(rendered: Rendered) {
+export function acrossBuildsCacheKey(edge: EdgeRequest, variant: string) {
+  return `${SITE_ORIGIN}/__edge-cache/across-builds${edge.url.pathname}?v=${variant}`;
+}
+
+function toStored(rendered: Rendered, build: string) {
   const headers = new Headers(rendered.headers);
+  headers.set(BUILT_BY, build);
   headers.set(CLIENT_CACHE_CONTROL, headers.get('cache-control') ?? '');
   headers.set('cache-control', `public, max-age=${rendered.fresh + rendered.stale}`);
   headers.set(RENDERED_AT, String(Date.now()));
@@ -73,8 +79,9 @@ function single(key: string, run: () => Promise<Rendered | null>) {
 
 export async function withEdgeCache(edge: EdgeRequest, key: string, render: () => Promise<Rendered | null>) {
   const { cache, waitUntil } = edge.runtime;
+  const build = edge.config.buildId;
   const store = (rendered: Rendered | null) => {
-    if (cache && rendered && rendered.fresh > 0) waitUntil(cache.put(key, toStored(rendered)));
+    if (cache && rendered && rendered.fresh > 0) waitUntil(cache.put(key, toStored(rendered, build)));
     return rendered;
   };
 
@@ -83,7 +90,7 @@ export async function withEdgeCache(edge: EdgeRequest, key: string, render: () =
     const age = ageOf(stored);
     const fresh = Number(stored.headers.get(FRESH_FOR));
     const stale = Number(stored.headers.get(STALE_FOR));
-    if (age < fresh) return fromStored(stored);
+    if (age < fresh && stored.headers.get(BUILT_BY) === build) return fromStored(stored);
     if (age < fresh + stale) {
       if (!leased(stored) && !inflight.has(key)) {
         const lease = cache.put(key, withLease(stored.clone(), fresh + stale - age));

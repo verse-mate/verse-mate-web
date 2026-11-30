@@ -2,7 +2,7 @@ import { prefersMarkdown } from './accept';
 import { BUILD_CACHE_WRITES, BUILD_TIMEOUT_MS, createApi, type Runtime } from './api';
 import { languageFromQuery, PRODUCTION_HOST, readConfig, type EdgeEnv, type Language } from './config';
 import { renderArticle } from './article';
-import { edgeCacheKey, FRESH, GENERATED_CLIENT_MAX_AGE, SHORT, SITEMAP_LIFETIME, STALE, withEdgeCache } from './cache';
+import { acrossBuildsCacheKey, edgeCacheKey, FRESH, GENERATED_CLIENT_MAX_AGE, SHORT, SITEMAP_LIFETIME, STALE, withEdgeCache } from './cache';
 import { buildHead, pageUrl, rewritePage } from './head';
 import { indexingFor, loadCoverage, type Indexing } from './indexing';
 import { DAY, reportFailure, type EdgeRequest, type ExecutionContextLike, type Rendered } from './common';
@@ -85,14 +85,14 @@ export function unavailable() {
 
 async function serveGenerated(
   edge: EdgeRequest,
-  variant: string,
+  key: string,
   contentType: string,
   build: (api: ReturnType<typeof createApi>) => Promise<string | null>,
   lifetime: { fresh: number; stale: number } = { fresh: FRESH, stale: STALE },
 ) {
   let rendered: Rendered | null;
   try {
-    rendered = await withEdgeCache(edge, edgeCacheKey(edge, variant, '-'), async () => {
+    rendered = await withEdgeCache(edge, key, async () => {
       const body = await build(createApi(edge.config.apiUrl, edge.runtime, { timeoutMs: BUILD_TIMEOUT_MS, cacheWrites: BUILD_CACHE_WRITES }));
       if (body === null) return null;
       const headers = { 'content-type': contentType, 'cache-control': `public, max-age=${GENERATED_CLIENT_MAX_AGE}` };
@@ -176,12 +176,14 @@ async function dispatch(edge: EdgeRequest) {
   const sitemap = matchSitemap(edge.url.pathname);
   if ((isLlms || sitemap) && edge.url.hostname !== PRODUCTION_HOST) return textResponse('Not found', 404);
 
-  if (isLlms) return serveGenerated(edge, 'llms', 'text/markdown; charset=utf-8', llmsTxt);
+  if (isLlms) return serveGenerated(edge, acrossBuildsCacheKey(edge, 'llms'), 'text/markdown; charset=utf-8', llmsTxt);
 
   if (sitemap) {
+    const isIndex = sitemap.kind === 'index';
+    if (!isIndex && !edge.config.indexedLanguages.includes(sitemap.lang)) return textResponse('Not found', 404);
     return serveGenerated(
       edge,
-      'sitemap',
+      isIndex ? edgeCacheKey(edge, 'sitemap', '-') : acrossBuildsCacheKey(edge, 'sitemap'),
       'application/xml; charset=utf-8',
       (api) => buildSitemap(sitemap, api, edge.config.indexedLanguages),
       SITEMAP_LIFETIME,

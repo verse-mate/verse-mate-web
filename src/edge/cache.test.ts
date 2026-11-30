@@ -115,6 +115,32 @@ describe('the edge cache', () => {
     expect(api.calls.length).toBeGreaterThan(calls);
   });
 
+  for (const path of ['/llms.txt', '/sitemaps/jesus-en-US.xml', '/sitemaps/topics-en-US.xml']) {
+    it(`answers ${path} from the previous build's copy after a deploy, without waiting on the API`, async () => {
+      const data = fakeData();
+      const { api, cache } = installEdgeGlobals(data);
+      const before = await get(path);
+      await before.ctx.settle();
+      for (const key of cache.entries.keys()) if (key.includes('/__edge-cache/api/')) cache.entries.delete(key);
+      const build2 = { CF_VERSION_METADATA: { id: 'build-2' } };
+
+      data.down = true;
+      const after = await get(path, build2);
+      await after.ctx.settle();
+
+      expect(after.response.status).toBe(200);
+      expect(after.body).toBe(before.body);
+      expect(after.response.headers.get('cache-control')).toBe('public, max-age=3600');
+
+      data.down = false;
+      now += 2 * 60 * 1000;
+      await (await get(path, build2)).ctx.settle();
+      const calls = api.calls.length;
+      await (await get(path, build2)).ctx.settle();
+      expect(api.calls.length).toBe(calls);
+    });
+  }
+
   it('keeps a page rendered without coverage only briefly', async () => {
     const data = fakeData({ coverage: 'missing' });
     const { api } = installEdgeGlobals(data);
