@@ -477,7 +477,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
   // Chapter picker view
   if (selectedBookObj) {
     return (
-      <div data-testid="bible-navigation-modal-chapters" className="absolute inset-0 z-50 bg-background flex flex-col items-center animate-fade-in text-foreground">
+      <div data-testid="bible-navigation-modal-chapters" data-nosnippet className="absolute inset-0 z-50 bg-background flex flex-col items-center animate-fade-in text-foreground">
         <header
           className="shrink-0 safe-top w-full max-w-[680px]"
           style={{ paddingTop: headerPadTop }}
@@ -519,6 +519,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
       ref={rootRef}
       onTouchMove={compact ? dismissKeyboard : undefined}
       data-testid="bible-navigation-modal"
+      data-nosnippet
       className={`absolute inset-0 z-50 bg-background flex flex-col items-center animate-fade-in text-foreground ${
         compact ? 'overflow-y-auto' : ''
       }`}

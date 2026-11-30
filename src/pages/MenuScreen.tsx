@@ -59,7 +59,7 @@ export default function MenuScreen() {
   };
 
   return (
-    <div data-testid="hamburger-menu" className="menu-container flex flex-col h-full" style={{ backgroundColor: vmTokens.chromeBg }}>
+    <div data-testid="hamburger-menu" data-nosnippet className="menu-container flex flex-col h-full" style={{ backgroundColor: vmTokens.chromeBg }}>
       {/* Header — dark bg, white text */}
       <header
         className="shrink-0 flex items-center justify-between px-5 safe-top"

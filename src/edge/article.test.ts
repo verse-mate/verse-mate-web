@@ -29,6 +29,31 @@ describe('the server-rendered article', () => {
     expect(john.element.querySelector('script')).toBeNull();
   });
 
+  it('puts the chapter in <main> as title, summary, Bible text, then the verse-by-verse explanation', async () => {
+    installEdgeGlobals();
+
+    const john = await root('/bible/john/3');
+    const main = john.element.querySelector('main')!;
+    const order = [...main.querySelectorAll('h1, h2, .font-scripture')].map((node) =>
+      node.classList.contains('font-scripture') ? 'text' : node.textContent,
+    );
+
+    expect(order).toEqual(['John 3', 'Summary', 'text', 'Verse by verse']);
+  });
+
+  it('keeps the navigation block out of search snippets', async () => {
+    installEdgeGlobals();
+
+    const john = await root('/bible/john/3');
+
+    const navLinks = [...john.element.querySelectorAll('nav a')];
+
+    expect(navLinks.length).toBeGreaterThan(0);
+    for (const link of navLinks) {
+      expect(link.closest('div[data-nosnippet], span[data-nosnippet], section[data-nosnippet]')).not.toBeNull();
+    }
+  });
+
   it('shows the summary of a chapter that has no verse-by-verse explanation, and keeps it indexable', async () => {
     installEdgeGlobals();
 

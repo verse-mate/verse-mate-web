@@ -23,7 +23,7 @@ function navigation(data: PageData, lang: Language) {
   const nav = pageNavigation(data, lang, HTML_TARGET);
   const chapters = nav.chapters.length ? `<ul>${nav.chapters.map((link) => `<li>${anchor(link)}</li>`).join('')}</ul>` : '';
   const assistants = `<p>${escapeHtml(nav.assistantsLabel)} ${nav.assistants.map(anchor).join(', ')}</p>`;
-  return `<nav class="mt-8 space-y-2">${chapters}${assistants}</nav>`;
+  return `<nav class="mt-8"><div class="space-y-2" data-nosnippet>${chapters}${assistants}</div></nav>`;
 }
 
 export function renderArticle(data: PageData, lang: Language) {
@@ -37,8 +37,8 @@ export function renderArticle(data: PageData, lang: Language) {
           `<span class="verse-span" id="v${verse.number}"><sup class="text-verse-number">${verse.number}</sup> ${escapeHtml(verse.text)}</span>`,
       )
       .join(' ');
-    parts.push(`<div class="font-scripture"><p>${verses}</p></div>`);
     if (data.summary.trim()) parts.push(section(labels.summary, markdownToHtml(data.summary)));
+    parts.push(`<div class="font-scripture"><p>${verses}</p></div>`);
     if (data.byline.trim()) parts.push(section(labels.verseByVerse, markdownToHtml(data.byline)));
   } else if (data.kind === 'event') {
     if (data.passages.length) parts.push(section(labels.passages, list(data.passages)));
@@ -51,5 +51,5 @@ export function renderArticle(data: PageData, lang: Language) {
     if (data.explanation.trim()) parts.push(section(labels.explanation, markdownToHtml(data.explanation)));
   }
   parts.push(navigation(data, lang));
-  return `<article class="reading-inner">${parts.join('')}</article>`;
+  return `<main><article class="reading-inner">${parts.join('')}</article></main>`;
 }

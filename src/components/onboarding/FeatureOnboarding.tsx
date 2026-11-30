@@ -69,8 +69,14 @@ const SCRIPTURE =
 
 const goldTint = 'rgba(212, 176, 90, 0.14)';
 
+const CRAWLER_USER_AGENT = /(bot|crawler|spider)\/|Google-InspectionTool|ChatGPT-User|Claude-User|Perplexity-User/i;
+
+function isCrawler(): boolean {
+  return typeof navigator !== 'undefined' && CRAWLER_USER_AGENT.test(navigator.userAgent);
+}
+
 function shouldShow(): boolean {
-  if (typeof window === 'undefined') return false;
+  if (typeof window === 'undefined' || isCrawler()) return false;
   return !hasVisited();
 }
 
@@ -1138,6 +1144,7 @@ export default function FeatureOnboarding() {
         role="dialog"
         aria-modal="true"
         aria-label="Welcome to VerseMate"
+        data-nosnippet
         tabIndex={-1}
         onKeyDown={onKeyDown}
         style={{
@@ -1231,6 +1238,7 @@ export default function FeatureOnboarding() {
       role="dialog"
       aria-modal="true"
       aria-label="What's new in VerseMate"
+      data-nosnippet
       tabIndex={-1}
       onKeyDown={onKeyDown}
       style={{
