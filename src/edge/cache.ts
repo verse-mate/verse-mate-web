@@ -90,7 +90,7 @@ export async function withEdgeCache(edge: EdgeRequest, key: string, render: () =
     const age = ageOf(stored);
     const fresh = Number(stored.headers.get(FRESH_FOR));
     const stale = Number(stored.headers.get(STALE_FOR));
-    if (age < fresh && stored.headers.get(BUILT_BY) === build) return fromStored(stored);
+    if (age < fresh && (stored.headers.get(BUILT_BY) === build || age < LEASE)) return fromStored(stored);
     if (age < fresh + stale) {
       if (!leased(stored) && !inflight.has(key)) {
         const lease = cache.put(key, withLease(stored.clone(), fresh + stale - age));
