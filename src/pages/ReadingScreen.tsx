@@ -493,8 +493,8 @@ export default function ReadingScreen() {
           0 on desktop / non-notched), so the bar is just its 56px row instead
           of carrying a fixed status-bar floor that reads as dead space when a
           zoomed-in desktop browser drops into this mobile layout. */}
-      <header className="reading-screen-header shrink-0 safe-top" data-nosnippet style={{ backgroundColor: vmTokens.headerBg }}>
-        <div className="flex items-center justify-between px-4" style={{ height: 56 }}>
+      <header className="reading-screen-header shrink-0 safe-top" style={{ backgroundColor: vmTokens.headerBg }}>
+        <div className="flex items-center justify-between px-4" data-nosnippet style={{ height: 56 }}>
           {/* Left: Book + chapter dropdown */}
           <button
             onClick={() => setShowBookSelector(true)}
@@ -581,7 +581,7 @@ export default function ReadingScreen() {
             non-scrolling .reading-body so they don't scroll off-screen when
             zoomed in. */}
         <div className="reading-scroll" ref={scrollRef}>
-        <div className="reading-inner">
+        <main className="reading-inner">
         <div className="chapter-meta">
           <h1 className="chapter-title" data-testid="chapter-header">
             {state.book} {state.chapter}
@@ -742,7 +742,7 @@ export default function ReadingScreen() {
           })()}
         </div>
 
-        </div>{/* end .reading-inner */}
+        </main>{/* end .reading-inner */}
         </div>{/* end .reading-scroll */}
 
         {/* Chapter nav buttons — INSIDE .reading-body (now the non-scrolling

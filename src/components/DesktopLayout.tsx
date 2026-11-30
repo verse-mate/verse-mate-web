@@ -581,12 +581,11 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
       {effectiveSidebarOpen && !sidebarHidden && (
         <aside
           data-testid="desktop-sidebar"
-          data-nosnippet
           className="sidebar"
           style={{ width: sidebarWidth }}
         >
-          <div className="sidebar-header">Books</div>
-          <div className="sidebar-scroll mini-sidebar-scroll">
+          <div className="sidebar-header" data-nosnippet>Books</div>
+          <div className="sidebar-scroll mini-sidebar-scroll" data-nosnippet>
             <SidebarSection
               label="Old Testament"
               books={otBooks}
@@ -640,7 +639,8 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
             commentary pill-group absolutely positioned over right panel,
             hamburger icon-btn RIGHT. Padding comes from prototype.css
             (0 16px 0 64px). */}
-        <header className="app-header" data-nosnippet>
+        <header className="app-header">
+          <div data-nosnippet style={{ display: 'contents' }}>
           {/* Header LEFT slot. On tablet the split becomes a full-screen swap,
               so while the insight/sub-page panel is open the chapter selector
               is replaced by a back chevron that returns to the reading — the
@@ -910,6 +910,7 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
             >
               <Menu size={22} color={vmTokens.headerFg} strokeWidth={2} />
             </button>
+          </div>
           </div>
         </header>
 

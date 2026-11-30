@@ -46,7 +46,12 @@ describe('the server-rendered article', () => {
 
     const john = await root('/bible/john/3');
 
-    expect(john.element.querySelector('nav')?.hasAttribute('data-nosnippet')).toBe(true);
+    const navLinks = [...john.element.querySelectorAll('nav a')];
+
+    expect(navLinks.length).toBeGreaterThan(0);
+    for (const link of navLinks) {
+      expect(link.closest('div[data-nosnippet], span[data-nosnippet], section[data-nosnippet]')).not.toBeNull();
+    }
   });
 
   it('shows the summary of a chapter that has no verse-by-verse explanation, and keeps it indexable', async () => {

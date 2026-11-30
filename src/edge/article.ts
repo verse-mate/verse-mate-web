@@ -23,7 +23,7 @@ function navigation(data: PageData, lang: Language) {
   const nav = pageNavigation(data, lang, HTML_TARGET);
   const chapters = nav.chapters.length ? `<ul>${nav.chapters.map((link) => `<li>${anchor(link)}</li>`).join('')}</ul>` : '';
   const assistants = `<p>${escapeHtml(nav.assistantsLabel)} ${nav.assistants.map(anchor).join(', ')}</p>`;
-  return `<nav class="mt-8 space-y-2" data-nosnippet>${chapters}${assistants}</nav>`;
+  return `<nav class="mt-8"><div class="space-y-2" data-nosnippet>${chapters}${assistants}</div></nav>`;
 }
 
 export function renderArticle(data: PageData, lang: Language) {

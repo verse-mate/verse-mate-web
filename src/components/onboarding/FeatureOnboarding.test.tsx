@@ -102,6 +102,17 @@ describe('FeatureOnboarding', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
+  it.each([
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1',
+    'Mozilla/5.0 (Linux; Android 13; CUBOT KingKong 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36',
+  ])('still opens for a person on a first visit: %s', (userAgent) => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+    renderOnboarding();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
   it('marks the open tour as kept out of search snippets', () => {
     renderOnboarding();
     expect(screen.getByRole('dialog')).toHaveAttribute('data-nosnippet');
