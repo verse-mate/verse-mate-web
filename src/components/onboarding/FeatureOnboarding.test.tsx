@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import FeatureOnboarding from './FeatureOnboarding';
@@ -35,6 +35,10 @@ describe('FeatureOnboarding', () => {
   beforeEach(() => {
     localStorage.clear();
     clearCookie();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('shows the welcome screen first on a fresh visit', () => {
@@ -82,6 +86,25 @@ describe('FeatureOnboarding', () => {
     // if they never click Skip / finish (e.g. they just close the tab).
     expect(localStorage.getItem(STORAGE_KEY)).toBe('1');
     expect(document.cookie).toContain(`${COOKIE_KEY}=1`);
+  });
+
+  it.each([
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/131.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Google-InspectionTool/1.0;)',
+  ])('stays closed for a crawler, which renders every page as a first visit: %s', (userAgent) => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+    renderOnboarding();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
+  it('marks the open tour as kept out of search snippets', () => {
+    renderOnboarding();
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-nosnippet');
   });
 
   it('does not show when only the cookie signal is present (localStorage cleared)', () => {

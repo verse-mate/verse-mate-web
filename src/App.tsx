@@ -77,8 +77,10 @@ const App = () => (
     <TooltipProvider>
       <AppProvider>
         <ClearQueriesOnAccountChange />
-        <Toaster />
-        <Sonner />
+        <div data-nosnippet>
+          <Toaster />
+          <Sonner />
+        </div>
         <BrowserRouter>
           <PreAuthLocationTracker />
           <FeatureOnboarding />
