@@ -115,6 +115,86 @@ describe('the edge cache', () => {
     expect(api.calls.length).toBeGreaterThan(calls);
   });
 
+  const addFallOfMan = (data: FakeData) => {
+    data.topics[1].summary['en-US'] = '# Summary of The Fall of Man\n\n## Overview\nThe serpent deceives Eve (Genesis 3:1).';
+  };
+  const generated: [string, (data: FakeData) => void][] = [
+    ['/llms.txt', addFallOfMan],
+    ['/sitemaps/topics-en-US.xml', addFallOfMan],
+    ['/sitemaps/jesus-en-US.xml', (data) => data.events.push({ ...data.events[0], slug: 'event-temptation', title: 'The temptation of Jesus' })],
+    ['/sitemaps/bible-en-US.xml', (data) => (data.coverage as Record<string, { bookId: number; chapters: number[] }[]>)['en-US'][1].chapters.push(5)],
+  ];
+
+  const dropApiCache = (entries: Map<string, Response>) => {
+    for (const key of entries.keys()) if (key.includes('/__edge-cache/api/')) entries.delete(key);
+  };
+  const build2 = { CF_VERSION_METADATA: { id: 'build-2' } };
+
+  for (const [path, change] of generated) {
+    it(`answers ${path} from the previous build's copy after a deploy, without waiting on the API`, async () => {
+      const data = fakeData();
+      const { api, cache } = installEdgeGlobals(data);
+      const before = await get(path);
+      await before.ctx.settle();
+      dropApiCache(cache.entries);
+      now += 2 * 60 * 1000;
+
+      data.down = true;
+      const after = await get(path, build2);
+      await after.ctx.settle();
+
+      expect(after.response.status).toBe(200);
+      expect(after.body).toBe(before.body);
+      expect(after.response.headers.get('cache-control')).toBe('public, max-age=3600');
+
+      data.down = false;
+      change(data);
+      now += 2 * 60 * 1000;
+      await (await get(path, build2)).ctx.settle();
+      const calls = api.calls.length;
+      const rendered = await get(path, build2);
+      expect(api.calls.length).toBe(calls);
+      expect(rendered.body).not.toBe(before.body);
+    });
+  }
+
+  it('renders the sitemap index again for a new build', async () => {
+    const { api } = installEdgeGlobals();
+    await (await get('/sitemap.xml')).ctx.settle();
+    const calls = api.calls.length;
+
+    const index = await get('/sitemap.xml', { ...build2, INDEXED_LANGUAGES: ['en-US', 'es-MX'] });
+
+    expect(api.calls.length).toBeGreaterThan(calls);
+    expect(index.body).toContain('/sitemaps/bible-es-MX.xml');
+  });
+
+  it('answers 404 for a sitemap whose language a new build no longer publishes, even with a copy kept', async () => {
+    installEdgeGlobals();
+    const published = await get('/sitemaps/bible-es-MX.xml', { INDEXED_LANGUAGES: ['en-US', 'es-MX'] });
+    await published.ctx.settle();
+    expect(published.response.status).toBe(200);
+
+    const dropped = await get('/sitemaps/bible-es-MX.xml', { ...build2, INDEXED_LANGUAGES: ['en-US'] });
+
+    expect(dropped.response.status).toBe(404);
+  });
+
+  it('renders a copy from another build at most once per lease while two builds serve together', async () => {
+    const { api, cache } = installEdgeGlobals();
+    await (await get('/llms.txt')).ctx.settle();
+    dropApiCache(cache.entries);
+    now += 2 * 60 * 1000;
+
+    await (await get('/llms.txt', build2)).ctx.settle();
+    dropApiCache(cache.entries);
+    const afterNewBuild = api.calls.length;
+    await (await get('/llms.txt')).ctx.settle();
+    await (await get('/llms.txt', build2)).ctx.settle();
+
+    expect(api.calls.length).toBe(afterNewBuild);
+  });
+
   it('keeps a page rendered without coverage only briefly', async () => {
     const data = fakeData({ coverage: 'missing' });
     const { api } = installEdgeGlobals(data);

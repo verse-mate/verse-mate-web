@@ -155,7 +155,6 @@ export async function buildSitemap(
   published: Language[],
 ): Promise<string | null> {
   if (match.kind === 'index') return sitemapIndex(api, published);
-  if (!published.includes(match.lang)) return null;
   const name = `${match.kind}-${match.lang}`;
   if (match.kind === 'bible') return urlset(await chapterUrls(api, match.lang), name);
   const [listed, dates] = await Promise.all([
