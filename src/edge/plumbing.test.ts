@@ -100,6 +100,7 @@ describe('robots.txt as each crawler reads it', () => {
     '/email-verified',
     '/coach',
     '/coach/sessions',
+    '/class/0123456789abcdef0123456789abcdef',
   ];
 
   for (const agent of [...ADMITTED_CRAWLERS, 'SomeNewBot']) {

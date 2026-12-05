@@ -72,6 +72,16 @@ describe('FeatureOnboarding', () => {
     expect(screen.queryByText(SCREEN_TITLES[0])).toBeNull();
   });
 
+  it("stays off a class's recordings page and leaves the visit unrecorded", () => {
+    render(
+      <MemoryRouter initialEntries={['/class/0123456789abcdef0123456789abcdef']}>
+        <FeatureOnboarding />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(SCREEN_TITLES[0])).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
   it('does not show once the seen flag is already set', () => {
     localStorage.setItem(STORAGE_KEY, '1');
     renderOnboarding();

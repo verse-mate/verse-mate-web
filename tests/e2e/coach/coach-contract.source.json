@@ -1,7 +1,7 @@
 {
   "repo": "verse-mate",
   "path": "packages/backend-base/src/coach/coach-contract.snapshot.json",
-  "commit": "53ca02bea3d4a07edd0cdab48269a0b7e2367a68",
-  "branch": "feat/coach-notetaker-portal (verse-mate PR #387, not yet on main): copy again from main's snapshot once it merges",
+  "commit": "51621857cfe9596d37ad4417c8d343e049c4bc14",
+  "branch": "feat/coach-class-recordings (verse-mate, not yet on main): copy again from main's snapshot once it merges",
   "refresh": "In the backend, run `bun run coach:contract` in packages/backend-base, copy the snapshot over coach-contract.snapshot.json here, and set commit to the backend commit that last changed it. Then run the coach browser suite: every fake answer is checked against the copy."
 }

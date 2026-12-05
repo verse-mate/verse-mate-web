@@ -43,6 +43,9 @@ import {
   createCoachClass,
   deleteAdminCoachClass,
   deleteCoachClass,
+  setAdminClassShareLink,
+  setClassShareLink,
+  type ShareLinkAction,
   updateAdminCoachClass,
   updateCoachClass,
   type ClassActivity,
@@ -201,6 +204,16 @@ export default function CoachSessionsScreen() {
     onError: (err) => toast.error(classSaveProblem(err, 'Could not remove the class')),
   });
 
+  const shareMutation = useMutation({
+    mutationFn: ({ id, action }: { id: string; action: ShareLinkAction }) =>
+      admin ? setAdminClassShareLink(id, action) : setClassShareLink(id, action),
+    onSuccess: (_cls, { action }) => {
+      invalidate();
+      toast.success(action === 'off' ? 'Recordings page turned off' : 'New recordings link made');
+    },
+    onError: (err) => toast.error(classSaveProblem(err, 'Could not change the recordings link')),
+  });
+
   const sessionList = [...(reportList || [])].sort(byDateDesc);
 
   return (
@@ -287,6 +300,8 @@ export default function CoachSessionsScreen() {
                     key={c.id}
                     cls={c}
                     activity={activityOf(c.id)}
+                    sharing={shareMutation.isPending}
+                    onShare={(action) => shareMutation.mutate({ id: c.id, action })}
                     onEdit={() => {
                       setAdding(null);
                       setEditing(c.id);
@@ -385,10 +400,15 @@ function ClassCard({
   activity,
   onEdit,
   onRemove,
+  onShare,
+  sharing,
 }: {
   cls: CoachClass;
   activity: ClassActivity | undefined;
   onEdit: () => void;
+  /** The class's recordings page (ThorSPB/notetaker D33): a new link or off. */
+  onShare: (action: ShareLinkAction) => void;
+  sharing: boolean;
   onRemove: () => void;
 }) {
   const state = notetakerState(cls);
@@ -423,6 +443,59 @@ function ClassCard({
             </a>
           ) : (
             <span style={{ color: dt.rust }}>No meeting link yet</span>
+          )}
+        </div>
+        <div data-testid="coach-class-recordings" style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+          <span style={cardLabel}>Recordings</span>
+          {cls.shareUrl ? (
+            <span style={{ display: 'inline-flex', flexWrap: 'wrap', gap: '4px 12px', alignItems: 'baseline' }}>
+              <button
+                type="button"
+                data-testid="coach-class-recordings-copy"
+                onClick={() => {
+                  const url = cls.shareUrl ?? '';
+                  navigator.clipboard
+                    .writeText(url)
+                    .then(() => toast.success('Recordings link copied. Students who missed a class can watch it there, no sign-in.'))
+                    .catch(() => toast.error('Could not copy the link'));
+                }}
+                style={linkButton(dt.gold)}
+              >
+                Copy link
+              </button>
+              <a href={cls.shareUrl} target="_blank" rel="noreferrer" style={{ ...linkButton(dt.gold), textDecoration: 'none' }}>
+                Open
+              </a>
+              <button
+                type="button"
+                data-testid="coach-class-recordings-new"
+                disabled={sharing}
+                onClick={() => {
+                  if (window.confirm('Make a new recordings link? The current one stops working.')) onShare('new');
+                }}
+                style={linkButton(dt.textMuted)}
+              >
+                New link
+              </button>
+              <button
+                type="button"
+                data-testid="coach-class-recordings-off"
+                disabled={sharing}
+                onClick={() => {
+                  if (window.confirm('Turn off the recordings page? Its link stops working.')) onShare('off');
+                }}
+                style={linkButton(dt.rust)}
+              >
+                Turn off
+              </button>
+            </span>
+          ) : (
+            <span style={{ display: 'inline-flex', gap: 12, alignItems: 'baseline', color: dt.textLight }}>
+              Page off
+              <button type="button" data-testid="coach-class-recordings-on" disabled={sharing} onClick={() => onShare('new')} style={linkButton(dt.gold)}>
+                Turn on
+              </button>
+            </span>
           )}
         </div>
         <div
@@ -686,6 +759,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
+function linkButton(color: string): React.CSSProperties {
+  return { background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color, fontFamily: dt.sans };
+}
+
 function choiceStyle(on: boolean): React.CSSProperties {
   return {
     cursor: 'pointer',
@@ -718,7 +795,7 @@ function recurrenceWord(r: string): string {
   return r === 'none' ? 'One-time' : (RECURRENCE_OPTIONS.find((o) => o.value === r)?.label ?? r);
 }
 
-const cardLabel: React.CSSProperties = { fontWeight: 700, color: dt.gold, flex: 'none', width: 44 };
+const cardLabel: React.CSSProperties = { fontWeight: 700, color: dt.gold, flex: 'none', width: 78 };
 
 function byDateDesc(a: { date: string }, b: { date: string }): number {
   return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;

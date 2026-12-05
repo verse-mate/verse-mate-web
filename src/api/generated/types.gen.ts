@@ -11769,6 +11769,7 @@ export type GetCoachAdminClassesResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -11899,6 +11900,7 @@ export type PostCoachAdminClassesResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -12136,6 +12138,7 @@ export type PutCoachAdminClassesByIdResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -12144,6 +12147,127 @@ export type PutCoachAdminClassesByIdResponses = {
 };
 
 export type PutCoachAdminClassesByIdResponse = PutCoachAdminClassesByIdResponses[keyof PutCoachAdminClassesByIdResponses];
+
+export type PostCoachAdminClassesByIdShareLinkData = {
+    body: {
+        action: 'new' | 'off';
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/coach/admin/classes/{id}/share-link';
+};
+
+export type PostCoachAdminClassesByIdShareLinkErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCoachAdminClassesByIdShareLinkError = PostCoachAdminClassesByIdShareLinkErrors[keyof PostCoachAdminClassesByIdShareLinkErrors];
+
+export type PostCoachAdminClassesByIdShareLinkResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        class: {
+            classDate: string | null;
+            id: string;
+            name: string;
+            notetaker: boolean;
+            recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
+            startTime: string | null;
+            timeZone: string | null;
+            zoomLink: string;
+        };
+    };
+};
+
+export type PostCoachAdminClassesByIdShareLinkResponse = PostCoachAdminClassesByIdShareLinkResponses[keyof PostCoachAdminClassesByIdShareLinkResponses];
 
 export type GetCoachAdminCoachesData = {
     body?: never;
@@ -22929,6 +23053,7 @@ export type GetCoachClassesResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -23055,6 +23180,7 @@ export type PostCoachClassesResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -23318,6 +23444,7 @@ export type PutCoachClassesByIdResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -23326,6 +23453,127 @@ export type PutCoachClassesByIdResponses = {
 };
 
 export type PutCoachClassesByIdResponse = PutCoachClassesByIdResponses[keyof PutCoachClassesByIdResponses];
+
+export type PostCoachClassesByIdShareLinkData = {
+    body: {
+        action: 'new' | 'off';
+    };
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/coach/classes/{id}/share-link';
+};
+
+export type PostCoachClassesByIdShareLinkErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCoachClassesByIdShareLinkError = PostCoachClassesByIdShareLinkErrors[keyof PostCoachClassesByIdShareLinkErrors];
+
+export type PostCoachClassesByIdShareLinkResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        class: {
+            classDate: string | null;
+            id: string;
+            name: string;
+            notetaker: boolean;
+            recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
+            startTime: string | null;
+            timeZone: string | null;
+            zoomLink: string;
+        };
+    };
+};
+
+export type PostCoachClassesByIdShareLinkResponse = PostCoachClassesByIdShareLinkResponses[keyof PostCoachClassesByIdShareLinkResponses];
 
 export type PostCoachConfirmAddressData = {
     body: {
@@ -25027,6 +25275,7 @@ export type GetCoachNotetakerClassesResponses = {
             name: string;
             notetaker: boolean;
             recurrence: 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly';
+            shareUrl: string | null;
             startTime: string | null;
             timeZone: string | null;
             zoomLink: string;
@@ -25239,6 +25488,302 @@ export type GetCoachNotetakerMeetingsResponses = {
 
 export type GetCoachNotetakerMeetingsResponse = GetCoachNotetakerMeetingsResponses[keyof GetCoachNotetakerMeetingsResponses];
 
+export type PostCoachNotetakerRecordingsData = {
+    body: {
+        classId: string;
+        durationS?: string | number | null;
+        sizeBytes: number;
+        startedAt: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/coach/notetaker/recordings';
+};
+
+export type PostCoachNotetakerRecordingsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCoachNotetakerRecordingsError = PostCoachNotetakerRecordingsErrors[keyof PostCoachNotetakerRecordingsErrors];
+
+export type PostCoachNotetakerRecordingsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        expiresAt: string;
+        recordingId: string;
+        uploadUrl: string;
+    };
+};
+
+export type PostCoachNotetakerRecordingsResponse = PostCoachNotetakerRecordingsResponses[keyof PostCoachNotetakerRecordingsResponses];
+
+export type DeleteCoachNotetakerRecordingsByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/coach/notetaker/recordings/{id}';
+};
+
+export type DeleteCoachNotetakerRecordingsByIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type DeleteCoachNotetakerRecordingsByIdError = DeleteCoachNotetakerRecordingsByIdErrors[keyof DeleteCoachNotetakerRecordingsByIdErrors];
+
+export type DeleteCoachNotetakerRecordingsByIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type DeleteCoachNotetakerRecordingsByIdResponse = DeleteCoachNotetakerRecordingsByIdResponses[keyof DeleteCoachNotetakerRecordingsByIdResponses];
+
+export type PostCoachNotetakerRecordingsByIdCompleteData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/coach/notetaker/recordings/{id}/complete';
+};
+
+export type PostCoachNotetakerRecordingsByIdCompleteErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCoachNotetakerRecordingsByIdCompleteError = PostCoachNotetakerRecordingsByIdCompleteErrors[keyof PostCoachNotetakerRecordingsByIdCompleteErrors];
+
+export type PostCoachNotetakerRecordingsByIdCompleteResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostCoachNotetakerRecordingsByIdCompleteResponse = PostCoachNotetakerRecordingsByIdCompleteResponses[keyof PostCoachNotetakerRecordingsByIdCompleteResponses];
+
 export type GetCoachNotetakerStatusData = {
     body?: never;
     path?: never;
@@ -25338,6 +25883,184 @@ export type GetCoachNotetakerStatusResponses = {
 };
 
 export type GetCoachNotetakerStatusResponse = GetCoachNotetakerStatusResponses[keyof GetCoachNotetakerStatusResponses];
+
+export type GetCoachPublicClassesByTokenData = {
+    body?: never;
+    path: {
+        token: string;
+    };
+    query?: never;
+    url: '/coach/public/classes/{token}';
+};
+
+export type GetCoachPublicClassesByTokenErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetCoachPublicClassesByTokenError = GetCoachPublicClassesByTokenErrors[keyof GetCoachPublicClassesByTokenErrors];
+
+export type GetCoachPublicClassesByTokenResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        className: string;
+        recordings: Array<{
+            durationS: number | null;
+            id: string;
+            startedAt: string;
+        }>;
+        timeZone: string | null;
+    };
+};
+
+export type GetCoachPublicClassesByTokenResponse = GetCoachPublicClassesByTokenResponses[keyof GetCoachPublicClassesByTokenResponses];
+
+export type GetCoachPublicClassesByTokenRecordingsByIdData = {
+    body?: never;
+    path: {
+        token: string;
+        id: string;
+    };
+    query?: never;
+    url: '/coach/public/classes/{token}/recordings/{id}';
+};
+
+export type GetCoachPublicClassesByTokenRecordingsByIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetCoachPublicClassesByTokenRecordingsByIdError = GetCoachPublicClassesByTokenRecordingsByIdErrors[keyof GetCoachPublicClassesByTokenRecordingsByIdErrors];
+
+export type GetCoachPublicClassesByTokenRecordingsByIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        expiresAt: string;
+        url: string;
+    };
+};
+
+export type GetCoachPublicClassesByTokenRecordingsByIdResponse = GetCoachPublicClassesByTokenRecordingsByIdResponses[keyof GetCoachPublicClassesByTokenRecordingsByIdResponses];
 
 export type GetCoachReportsData = {
     body?: never;

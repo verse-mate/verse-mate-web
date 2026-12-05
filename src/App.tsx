@@ -36,6 +36,7 @@ import SignInScreen from "@/pages/SignInScreen";
 import CoachHome from "@/pages/CoachHome";
 import CoachDashboardScreen from "@/pages/CoachDashboardScreen";
 import CoachSessionsScreen from "@/pages/CoachSessionsScreen";
+import ClassRecordingsScreen from "@/pages/ClassRecordingsScreen";
 import CoachClassesScreen from "@/pages/CoachClassesScreen";
 import CoachUploadScreen from "@/pages/CoachUploadScreen";
 import EmailVerifiedScreen from "@/pages/EmailVerifiedScreen";
@@ -88,6 +89,12 @@ const App = () => (
           <AudioPlayerProvider>
           <Routes>
             <Route path="/" element={<Navigate to="/read" replace />} />
+            {/* A class's recordings for students who missed it: opened from its
+                link without signing in, outside the app chrome, kept out of
+                session replays like the coach pages (ThorSPB/notetaker D33). */}
+            <Route element={<ReplayBlocked />}>
+              <Route path="/class/:token" element={<ClassRecordingsScreen />} />
+            </Route>
             <Route element={<AppLayout />}>
               {/* Production URLs from frontend-next — preserve exact shape for SEO */}
               <Route path="/bible/:bookSlug/:chapterNumber" element={<BibleRoute />} />

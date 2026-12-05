@@ -53,6 +53,7 @@ const thursday = {
   startTime: '19:00',
   timeZone: 'America/Chicago',
   notetaker: true,
+  shareUrl: null,
 };
 
 beforeEach(() => {
@@ -97,6 +98,7 @@ describe('CoachClassesScreen', () => {
       startTime: null,
       timeZone: null,
       notetaker: true,
+      shareUrl: null,
     });
 
     renderScreen();
