@@ -1,5 +1,6 @@
 import type {
   GetCoachAdminClassesResponse,
+  GetCoachPublicClassesByTokenResponse,
   GetCoachAdminCoachesResponse,
   GetCoachAdminCoverageResponse,
   GetCoachAdminDuplicatesResponse,
@@ -42,6 +43,10 @@ import {
   deleteCoachAdminClassesById,
   deleteCoachAdminLeadersByIdNotTeaching,
   deleteCoachClassesById,
+  getCoachPublicClassesByToken,
+  getCoachPublicClassesByTokenRecordingsById,
+  postCoachAdminClassesByIdShareLink,
+  postCoachClassesByIdShareLink,
   getCoachAdminClasses,
   getCoachAdminCoaches,
   getCoachAdminCoachesByIdMonthlySummary,
@@ -692,6 +697,36 @@ export async function updateAdminCoachClass(id: string, input: CoachClassInput):
 /** DELETE /coach/admin/classes/:id, an admin removes any leader's class. */
 export async function deleteAdminCoachClass(id: string): Promise<void> {
   await coachCall(deleteCoachAdminClassesById({ client: coachClient, path: { id } }));
+}
+
+/** A class's recordings page (ThorSPB/notetaker D33): a new link (the old one
+ *  stops working) or off. The leader's own class, or any class for an admin. */
+export type ShareLinkAction = 'new' | 'off';
+
+export async function setClassShareLink(id: string, action: ShareLinkAction): Promise<CoachClass> {
+  return (await coachCall(postCoachClassesByIdShareLink({ client: coachClient, path: { id }, body: { action } }))).class;
+}
+
+export async function setAdminClassShareLink(id: string, action: ShareLinkAction): Promise<CoachClass> {
+  return (await coachCall(postCoachAdminClassesByIdShareLink({ client: coachClient, path: { id }, body: { action } }))).class;
+}
+
+/** A class's recordings page as anyone with its link sees it, no sign-in. */
+export type PublicClassPage = GetCoachPublicClassesByTokenResponse;
+
+/** null → no class has this link (never shared, turned off, or replaced). */
+export async function fetchPublicClassPage(token: string): Promise<PublicClassPage | null> {
+  try {
+    return await coachCall(getCoachPublicClassesByToken({ client: coachClient, path: { token } }));
+  } catch (err) {
+    if (err instanceof CoachApiError && err.status === 404) return null;
+    throw err;
+  }
+}
+
+/** A short-lived address to play one recording of that class. */
+export async function fetchPublicRecordingUrl(token: string, id: string): Promise<{ url: string; expiresAt: string }> {
+  return coachCall(getCoachPublicClassesByTokenRecordingsById({ client: coachClient, path: { token, id } }));
 }
 
 /** GET /coach/admin/notetaker/zoom, the connected Zoom accounts and their

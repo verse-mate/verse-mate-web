@@ -47,6 +47,7 @@ const thursday: AdminCoachClass = {
   startTime: '19:00',
   timeZone: 'America/Chicago',
   notetaker: true,
+  shareUrl: null,
   leader: { id: 'jeff-ward', name: 'Jeff Ward', email: 'jeff@example.com' },
 };
 

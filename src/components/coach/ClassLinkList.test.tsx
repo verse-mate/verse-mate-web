@@ -12,6 +12,7 @@ const thursday: CoachClass = {
   startTime: '19:00',
   timeZone: 'America/Chicago',
   notetaker: true,
+  shareUrl: null,
 };
 
 describe('ClassLinkList', () => {

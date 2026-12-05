@@ -11,6 +11,7 @@ Disallow: /create-account
 Disallow: /auth/
 Disallow: /email-verified
 Disallow: /coach
+Disallow: /class/
 
 User-agent: OAI-SearchBot
 Allow: /
@@ -24,6 +25,7 @@ Disallow: /create-account
 Disallow: /auth/
 Disallow: /email-verified
 Disallow: /coach
+Disallow: /class/
 
 # Google-Extended is left out of the list below on purpose. The token governs
 # training and also grounding in Gemini's answers, so disallowing it would take

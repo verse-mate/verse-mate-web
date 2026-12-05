@@ -34,6 +34,8 @@ vi.mock('@/services/coachService', async (importOriginal) => {
     createAdminCoachClass: vi.fn(),
     updateAdminCoachClass: vi.fn(),
     deleteAdminCoachClass: vi.fn(),
+    setClassShareLink: vi.fn(),
+    setAdminClassShareLink: vi.fn(),
   };
 });
 
@@ -79,9 +81,10 @@ const thursday: CoachClass = {
   startTime: '19:00',
   timeZone: 'America/Chicago',
   notetaker: true,
+  shareUrl: 'https://app.versemate.org/class/0123456789abcdef0123456789abcdef',
 };
-// Created before start times existed: no time, no zone.
-const older: CoachClass = { ...thursday, id: 'c2', name: 'Saturday — Acts', classDate: '2026-10-24', startTime: null, timeZone: null };
+// Created before start times existed: no time, no zone; its recordings page is off.
+const older: CoachClass = { ...thursday, id: 'c2', name: 'Saturday — Acts', classDate: '2026-10-24', startTime: null, timeZone: null, shareUrl: null };
 
 const ofAvery = (c: CoachClass): AdminCoachClass => ({ ...c, leader: { id: 'avery', name: 'Avery Hollis', email: 'avery@example.com' } });
 
@@ -575,6 +578,58 @@ describe('Sessions, the class meeting managed in the leader\'s Zoom (notetaker D
       ),
     );
     expect(screen.getByTestId('coach-class-form')).toBeInTheDocument();
+  });
+});
+
+describe('Sessions, a class\'s recordings page (ThorSPB/notetaker D33)', () => {
+  beforeEach(() => {
+    vi.spyOn(toast, 'success');
+    vi.spyOn(toast, 'error');
+    vi.mocked(coachService.setClassShareLink).mockResolvedValue(thursday);
+    vi.mocked(coachService.setAdminClassShareLink).mockResolvedValue(thursday);
+  });
+
+  it('copies, replaces or turns off the link to a class\'s recordings', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderAt('/coach/sessions');
+
+    await screen.findByText('Saturday — Acts');
+    const [first, second] = screen.getAllByTestId('coach-class-recordings');
+    fireEvent.click(within(first).getByTestId('coach-class-recordings-copy'));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(thursday.shareUrl));
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith(expect.stringContaining('Recordings link copied')));
+
+    fireEvent.click(within(first).getByTestId('coach-class-recordings-new'));
+    expect(confirm).toHaveBeenLastCalledWith('Make a new recordings link? The current one stops working.');
+    await waitFor(() => expect(coachService.setClassShareLink).toHaveBeenCalledWith('c1', 'new'));
+
+    fireEvent.click(within(first).getByTestId('coach-class-recordings-off'));
+    await waitFor(() => expect(coachService.setClassShareLink).toHaveBeenCalledWith('c1', 'off'));
+
+    expect(within(second).getByText('Page off')).toBeInTheDocument();
+    fireEvent.click(within(second).getByTestId('coach-class-recordings-on'));
+    await waitFor(() => expect(coachService.setClassShareLink).toHaveBeenCalledWith('c2', 'new'));
+    expect(coachService.setAdminClassShareLink).not.toHaveBeenCalled();
+  });
+
+  it('keeps the link when the leader cancels', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderAt('/coach/sessions');
+    await screen.findByText('Saturday — Acts');
+    fireEvent.click(within(screen.getAllByTestId('coach-class-recordings')[0]).getByTestId('coach-class-recordings-off'));
+    expect(coachService.setClassShareLink).not.toHaveBeenCalled();
+  });
+
+  it('an admin changes a leader\'s class link through the admin route', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    vi.mocked(coachService.fetchCoachMe).mockResolvedValue({ ...me, isAdmin: true });
+    renderAt('/coach/leader/avery/sessions');
+    await screen.findByText('Saturday — Acts');
+    fireEvent.click(within(screen.getAllByTestId('coach-class-recordings')[0]).getByTestId('coach-class-recordings-new'));
+    await waitFor(() => expect(coachService.setAdminClassShareLink).toHaveBeenCalledWith('c1', 'new'));
+    expect(coachService.setClassShareLink).not.toHaveBeenCalled();
   });
 });
 
