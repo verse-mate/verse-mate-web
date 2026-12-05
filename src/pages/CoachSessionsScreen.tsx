@@ -795,7 +795,7 @@ function recurrenceWord(r: string): string {
   return r === 'none' ? 'One-time' : (RECURRENCE_OPTIONS.find((o) => o.value === r)?.label ?? r);
 }
 
-const cardLabel: React.CSSProperties = { fontWeight: 700, color: dt.gold, flex: 'none', width: 44 };
+const cardLabel: React.CSSProperties = { fontWeight: 700, color: dt.gold, flex: 'none', width: 78 };
 
 function byDateDesc(a: { date: string }, b: { date: string }): number {
   return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;

@@ -52,7 +52,7 @@ export default function ClassRecordingsScreen() {
   const current = data?.recordings.find((r) => r.id === playing?.id);
 
   return (
-    <div style={{ minHeight: '100vh', background: dt.pageBg, color: dt.textPrimary, fontFamily: dt.sans, padding: 'clamp(16px, 4vw, 44px) clamp(12px, 4vw, 44px) 64px' }}>
+    <div style={{ minHeight: '100vh', width: '100%', boxSizing: 'border-box', background: dt.pageBg, color: dt.textPrimary, fontFamily: dt.sans, padding: 'clamp(16px, 4vw, 44px) clamp(12px, 4vw, 44px) 64px' }}>
       <div style={{ maxWidth: 880, margin: '0 auto', background: dt.cardBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 18, boxShadow: dt.shadow, padding: 'clamp(20px, 4vw, 40px)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 28 }}>
           <div aria-hidden style={{ width: 30, height: 30, borderRadius: 7, background: dt.darkBg, color: dt.darkText, display: 'grid', placeItems: 'center', fontFamily: dt.serif, fontSize: 18 }}>V</div>

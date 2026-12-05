@@ -969,12 +969,15 @@ export default function FeatureOnboarding() {
   const touchStartX = useRef<number | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
 
-  // Don't cover transient auth / redirect routes.
+  // Don't cover transient auth / redirect routes, nor a class's recordings
+  // page (a student came to watch one class, not to tour the app; their first
+  // visit to the app itself still shows the tour; ThorSPB/notetaker D33).
   const onAuthRoute =
     location.pathname.startsWith('/auth') ||
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/create-account') ||
-    location.pathname.startsWith('/logout');
+    location.pathname.startsWith('/logout') ||
+    location.pathname.startsWith('/class/');
 
   const open = visible && !onAuthRoute;
 
