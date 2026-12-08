@@ -3,14 +3,6 @@ import TokenizedVerse from '@/components/TokenizedVerse';
 import type { ChapterAlignment } from '@versemate/lexicon';
 import type { VerseToken } from '@/services/types';
 
-/**
- * Placeholder alignment passed to TokenizedVerse when the backend supplied
- * Strong's tokens but the legacy lexicon alignment hasn't loaded yet (or
- * doesn't exist for this book — e.g. non-English chapters where backend
- * tokens are the only source). TokenizedVerse short-circuits to the
- * wireTokens path before touching this object, so the empty bookId/verses
- * are never read.
- */
 const EMPTY_ALIGNMENT = {
   bookId: 0,
   book: '',
@@ -21,6 +13,7 @@ const EMPTY_ALIGNMENT = {
 } as unknown as ChapterAlignment;
 
 interface Props {
+  bookId: number;
   text: string;
   verseNumber: number;
   /** The bundled lexicon overlay for this chapter, once it has loaded. */
@@ -53,6 +46,7 @@ export default function LexicalVerseText({ englishDefinitions = true, ...props }
 }
 
 function VerseWords({
+  bookId,
   text,
   verseNumber,
   alignment,
@@ -61,6 +55,7 @@ function VerseWords({
   if (alignment) {
     return (
       <TokenizedVerse
+        bookId={bookId}
         text={text}
         verseNumber={verseNumber}
         alignment={alignment}
@@ -69,11 +64,9 @@ function VerseWords({
     );
   }
   if (wireTokens && wireTokens.length > 0) {
-    // Tagged tokens arrived before the lexicon alignment finished loading (or
-    // this book has none) — render them now. TokenizedVerse never reads the
-    // alignment on the wireTokens path, so the placeholder is harmless.
     return (
       <TokenizedVerse
+        bookId={bookId}
         text={text}
         verseNumber={verseNumber}
         alignment={EMPTY_ALIGNMENT}

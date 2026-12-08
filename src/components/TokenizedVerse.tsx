@@ -87,6 +87,7 @@ function tokenize(text: string, alignments: AlignedToken[]): Chunk[] {
 }
 
 interface TokenizedVerseProps {
+  bookId: number;
   text: string;
   verseNumber: number;
   alignment: ChapterAlignment;
@@ -163,6 +164,7 @@ function TaggedVerse({ tokens, bookId }: { tokens: VerseToken[]; bookId: number 
 }
 
 export default function TokenizedVerse({
+  bookId,
   text,
   verseNumber,
   alignment,
@@ -182,7 +184,7 @@ export default function TokenizedVerse({
   // (English versions whose alignment ships via `loadAlignmentFor`, or
   // non-English versions whose backend rows haven't been seeded yet).
   if (wireTokens && wireTokens.length > 0) {
-    return <TaggedVerse tokens={wireTokens} bookId={alignment.bookId} />;
+    return <TaggedVerse tokens={wireTokens} bookId={bookId} />;
   }
   if (tokens.length === 0) {
     return <>{text}</>;

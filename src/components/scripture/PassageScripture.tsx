@@ -118,6 +118,7 @@ export default function PassageScripture({ bookId, bookName, chapter, verses, fo
           if (number === null) return verse.text;
           return (
             <LexicalVerseText
+              bookId={bookId}
               text={verse.text}
               verseNumber={number}
               alignment={alignment}

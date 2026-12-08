@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import type { ChapterAlignment, LexEntry } from '@versemate/lexicon';
-import TokenizedVerse from './TokenizedVerse';
+import LexicalVerseText from './LexicalVerseText';
 
 const { JAMES_NOTE } = vi.hoisted(() => ({
   JAMES_NOTE: 'James deliberately exploits the ambiguity (v2, v13-14).',
@@ -27,28 +27,37 @@ vi.mock('./LexiconPopover', () => ({
   ),
 }));
 
-function renderTagged(bookId: number) {
-  const alignment = { bookId, book: '', chapter: 11, version: 'BSB', verses: {}, lexicon: {} } as ChapterAlignment;
+const LUKE = 42;
+const JAMES = 59;
+
+function loadedAlignment(bookId: number): ChapterAlignment {
+  return { bookId, book: '', chapter: 1, version: 'BSB', verses: {}, lexicon: {} };
+}
+
+async function tappedWordNotes(bookId: number, alignment: ChapterAlignment | null) {
   render(
-    <TokenizedVerse
+    <LexicalVerseText
+      bookId={bookId}
       text="temptation"
       verseNumber={4}
       alignment={alignment}
       wireTokens={[{ text: 'temptation', strongs: 'G3986' }]}
     />,
   );
+  const word = await screen.findByText('temptation', { selector: '[data-notes]' });
+  return word.getAttribute('data-notes');
 }
 
-describe('TokenizedVerse with backend-tagged tokens', () => {
-  it('hides a note written for James when reading Luke', async () => {
-    renderTagged(42);
-    const word = await screen.findByText('temptation', { selector: '[data-notes]' });
-    expect(word.getAttribute('data-notes')).toBe('');
+describe('a backend-tagged word only carries a note written for the book being read', () => {
+  it('hides the James note in Luke', async () => {
+    expect(await tappedWordNotes(LUKE, loadedAlignment(LUKE))).toBe('');
   });
 
   it('keeps it in James', async () => {
-    renderTagged(59);
-    const word = await screen.findByText('temptation', { selector: '[data-notes]' });
-    expect(word.getAttribute('data-notes')).toBe(JAMES_NOTE);
+    expect(await tappedWordNotes(JAMES, loadedAlignment(JAMES))).toBe(JAMES_NOTE);
+  });
+
+  it('keeps it in James while the chapter alignment is still loading', async () => {
+    expect(await tappedWordNotes(JAMES, null)).toBe(JAMES_NOTE);
   });
 });
