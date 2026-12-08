@@ -41,7 +41,7 @@ describe("vite dev server serves the lexicon", () => {
   it("serves the lemma table as a valid ES module", async () => {
     const reader = "/src/pages/ReadingScreen.tsx";
     readerCode = (await server.transformRequest(reader))?.code ?? "";
-    const [lexiconSpecifier] = importsOf(readerCode, /lexicon/);
+    const [lexiconSpecifier] = importsOf(readerCode, /@versemate[/_]lexicon/);
     expect(lexiconSpecifier).toBeDefined();
 
     const lexiconUrl = resolveUrl(lexiconSpecifier, reader);
