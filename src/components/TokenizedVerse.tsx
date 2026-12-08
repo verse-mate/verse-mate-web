@@ -1,7 +1,7 @@
 import React from 'react';
 import LexiconPopover from './LexiconPopover';
 import type { AlignedToken, ChapterAlignment, LexEntry } from '@versemate/lexicon';
-import { loadStrongsIndex } from '@versemate/lexicon';
+import { entryForBook, loadStrongsIndex } from '@versemate/lexicon';
 import type { VerseToken } from '@/services/types';
 
 interface Chunk {
@@ -87,6 +87,7 @@ function tokenize(text: string, alignments: AlignedToken[]): Chunk[] {
 }
 
 interface TokenizedVerseProps {
+  bookId: number;
   text: string;
   verseNumber: number;
   alignment: ChapterAlignment;
@@ -110,7 +111,7 @@ interface TokenizedVerseProps {
  * backend enforces at seed time), so the visible text is identical to
  * what the legacy renderer would have produced.
  */
-function TaggedVerse({ tokens }: { tokens: VerseToken[] }) {
+function TaggedVerse({ tokens, bookId }: { tokens: VerseToken[]; bookId: number }) {
   // `loadStrongsIndex` is cached, so concurrent verses share one fetch.
   // Suspense-style ergonomics aren't available here without a refactor,
   // so we render plain text on the first tick, then hydrate to popovers
@@ -135,8 +136,9 @@ function TaggedVerse({ tokens }: { tokens: VerseToken[] }) {
         if (!tok.strongs || !index) {
           return <React.Fragment key={idx}>{tok.text}</React.Fragment>;
         }
-        const entry = index[tok.strongs];
-        if (!entry) return <React.Fragment key={idx}>{tok.text}</React.Fragment>;
+        const bundled = index[tok.strongs];
+        if (!bundled) return <React.Fragment key={idx}>{tok.text}</React.Fragment>;
+        const entry = entryForBook(bundled, bookId);
         // Synthesize a minimal AlignedToken so LexiconPopover (currently
         // shaped around the lexicon-overlay path) keeps working. The
         // `surface` field is the displayed text; `lemma` is the slug-style
@@ -162,6 +164,7 @@ function TaggedVerse({ tokens }: { tokens: VerseToken[] }) {
 }
 
 export default function TokenizedVerse({
+  bookId,
   text,
   verseNumber,
   alignment,
@@ -181,7 +184,7 @@ export default function TokenizedVerse({
   // (English versions whose alignment ships via `loadAlignmentFor`, or
   // non-English versions whose backend rows haven't been seeded yet).
   if (wireTokens && wireTokens.length > 0) {
-    return <TaggedVerse tokens={wireTokens} />;
+    return <TaggedVerse tokens={wireTokens} bookId={bookId} />;
   }
   if (tokens.length === 0) {
     return <>{text}</>;

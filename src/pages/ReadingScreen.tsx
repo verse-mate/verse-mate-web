@@ -726,6 +726,7 @@ export default function ReadingScreen() {
                           {...{ [VERSE_TEXT_ATTR]: verse.number }}
                         >
                           <LexicalVerseText
+                            bookId={state.bookId}
                             text={verse.text}
                             verseNumber={verse.number}
                             alignment={lexAlignment}
