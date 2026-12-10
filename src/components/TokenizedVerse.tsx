@@ -111,7 +111,33 @@ interface TokenizedVerseProps {
  * backend enforces at seed time), so the visible text is identical to
  * what the legacy renderer would have produced.
  */
-function TaggedVerse({ tokens, bookId }: { tokens: VerseToken[]; bookId: number }) {
+const NO_TOKENS: AlignedToken[] = [];
+
+function strongsKey(strongs: string): string {
+  return strongs.replace(/[a-z]$/, '').replace(/^([GH])0+(?=\d)/, '$1');
+}
+
+function glossesByStrongs(
+  tokens: AlignedToken[],
+  lexicon: ChapterAlignment['lexicon'],
+): Readonly<Record<string, string>> {
+  const glosses: Record<string, string> = {};
+  for (const t of tokens) {
+    const strongs = lexicon[t.lemma]?.strongs;
+    if (t.contextual && strongs) glosses[strongsKey(strongs)] = t.contextual;
+  }
+  return glosses;
+}
+
+function TaggedVerse({
+  tokens,
+  bookId,
+  glosses,
+}: {
+  tokens: VerseToken[];
+  bookId: number;
+  glosses: Readonly<Record<string, string>>;
+}) {
   // `loadStrongsIndex` is cached, so concurrent verses share one fetch.
   // Suspense-style ergonomics aren't available here without a refactor,
   // so we render plain text on the first tick, then hydrate to popovers
@@ -139,15 +165,10 @@ function TaggedVerse({ tokens, bookId }: { tokens: VerseToken[]; bookId: number 
         const bundled = index[tok.strongs];
         if (!bundled) return <React.Fragment key={idx}>{tok.text}</React.Fragment>;
         const entry = entryForBook(bundled, bookId);
-        // Synthesize a minimal AlignedToken so LexiconPopover (currently
-        // shaped around the lexicon-overlay path) keeps working. The
-        // `surface` field is the displayed text; `lemma` is the slug-style
-        // key. This shape may be simplified once the lexicon overlay path
-        // is retired for non-English translations.
-        const aligned: AlignedToken = {
-          surface: tok.text,
-          lemma: entry.translit,
-        };
+        const contextual = glosses[strongsKey(tok.strongs)];
+        const aligned: AlignedToken = contextual
+          ? { surface: tok.text, lemma: entry.translit, contextual }
+          : { surface: tok.text, lemma: entry.translit };
         return (
           <LexiconPopover
             key={idx}
@@ -170,12 +191,14 @@ export default function TokenizedVerse({
   alignment,
   wireTokens,
 }: TokenizedVerseProps) {
-  // Hooks must run in the same order every render — hoist the useMemo
-  // above the early-return branches.
-  const tokens = alignment.verses[verseNumber] ?? [];
+  const tokens = alignment.verses[verseNumber] ?? NO_TOKENS;
   const chunks = React.useMemo(
     () => (tokens.length === 0 ? [] : tokenize(text, tokens)),
     [text, tokens],
+  );
+  const glosses = React.useMemo(
+    () => glossesByStrongs(tokens, alignment.lexicon),
+    [tokens, alignment.lexicon],
   );
 
   // When the backend supplied Strong's-tagged tokens, prefer those — they
@@ -184,7 +207,7 @@ export default function TokenizedVerse({
   // (English versions whose alignment ships via `loadAlignmentFor`, or
   // non-English versions whose backend rows haven't been seeded yet).
   if (wireTokens && wireTokens.length > 0) {
-    return <TaggedVerse tokens={wireTokens} bookId={bookId} />;
+    return <TaggedVerse tokens={wireTokens} bookId={bookId} glosses={glosses} />;
   }
   if (tokens.length === 0) {
     return <>{text}</>;

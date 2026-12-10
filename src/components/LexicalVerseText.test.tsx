@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import type { ChapterAlignment, LexEntry } from '@versemate/lexicon';
+import type { AlignedToken, ChapterAlignment, LexEntry } from '@versemate/lexicon';
 import LexicalVerseText from './LexicalVerseText';
 
 const { JAMES_NOTE } = vi.hoisted(() => ({
@@ -22,8 +22,18 @@ vi.mock('@versemate/lexicon', async (importOriginal) => {
 });
 
 vi.mock('./LexiconPopover', () => ({
-  default: ({ entry, children }: { entry: LexEntry; children: React.ReactNode }) => (
-    <span data-notes={entry.notes ?? ''}>{children}</span>
+  default: ({
+    entry,
+    token,
+    children,
+  }: {
+    entry: LexEntry;
+    token: AlignedToken;
+    children: React.ReactNode;
+  }) => (
+    <span data-notes={entry.notes ?? ''} data-contextual={token.contextual ?? ''}>
+      {children}
+    </span>
   ),
 }));
 
@@ -59,5 +69,39 @@ describe('a backend-tagged word only carries a note written for the book being r
 
   it('keeps it in James while the chapter alignment is still loading', async () => {
     expect(await tappedWordNotes(JAMES, null)).toBe(JAMES_NOTE);
+  });
+});
+
+describe('a backend-tagged word shows the in-this-verse gloss of its verse', () => {
+  const GLOSS = 'Here the trials are external pressures that test faith.';
+
+  function glossedAlignment(contextual?: string): ChapterAlignment {
+    return {
+      ...loadedAlignment(JAMES),
+      verses: { 4: [{ surface: 'trials', lemma: 'peirasmos', ...(contextual ? { contextual } : {}) }] },
+      lexicon: { peirasmos: { lemma: 'πειρασμός', translit: 'peirasmos', strongs: 'G3986', pos: '', basicGloss: '' } },
+    };
+  }
+
+  async function tappedWordGloss(alignment: ChapterAlignment) {
+    render(
+      <LexicalVerseText
+        bookId={JAMES}
+        text="pruebas"
+        verseNumber={4}
+        alignment={alignment}
+        wireTokens={[{ text: 'pruebas', strongs: 'G3986' }]}
+      />,
+    );
+    const word = await screen.findByText('pruebas', { selector: '[data-contextual]' });
+    return word.getAttribute('data-contextual');
+  }
+
+  it('carries the gloss of the aligned word with the same Strong\'s number', async () => {
+    expect(await tappedWordGloss(glossedAlignment(GLOSS))).toBe(GLOSS);
+  });
+
+  it('carries none when the verse has no gloss for that word', async () => {
+    expect(await tappedWordGloss(glossedAlignment())).toBe('');
   });
 });
