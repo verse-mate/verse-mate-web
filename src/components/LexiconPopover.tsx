@@ -33,13 +33,6 @@ interface LexiconPopoverProps {
   onActivate?: () => void;
 }
 
-// Renders a verse word that opens a Layer-1 lexical card on right-click or
-// press-and-hold. All six sections render in a fixed order so every card has the same
-// visual rhythm: header → in-this-verse → basic → semantic range →
-// related → note → loaded caveat. Sections present only when their data
-// exists. A plain click or tap passes through to the parent verse span,
-// which opens VerseInsightSheet.
-
 // Brand-constant gold (identical across themes) + a token reference for the
 // section body color so the popover follows the app's theme. The gold tint
 // for the highlight wash works as-is on both light and dark surfaces.
@@ -477,14 +470,8 @@ export default function LexiconPopover({
           </Section>
         )}
 
-        {/* ── BASIC SENSE ── */}
-        <Section label="Basic sense">
-          <p style={SECTION_BODY_STYLE}>{renderEntry.basicGloss}</p>
-        </Section>
-
-        {/* ── SEMANTIC RANGE ── */}
-        {renderEntry.semanticRange && renderEntry.semanticRange.length > 0 && (
-          <Section label="Semantic range">
+        <Section label="Definitions">
+          {renderEntry.semanticRange && renderEntry.semanticRange.length > 0 ? (
             <ul
               style={{
                 margin: 0,
@@ -500,8 +487,10 @@ export default function LexiconPopover({
                 </li>
               ))}
             </ul>
-          </Section>
-        )}
+          ) : (
+            <p style={SECTION_BODY_STYLE}>{renderEntry.basicGloss}</p>
+          )}
+        </Section>
 
         {/* ── RELATED WORDS ── */}
         {renderEntry.related && renderEntry.related.length > 0 && (

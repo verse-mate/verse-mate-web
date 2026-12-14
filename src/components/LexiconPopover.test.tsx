@@ -127,3 +127,28 @@ describe('LexiconPopover on a touch screen', () => {
     expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
   });
 });
+
+describe('LexiconPopover definitions', () => {
+  function openWith(entry: LexEntry) {
+    const { container } = render(
+      <LexiconPopover surface="loved" entry={entry} token={TOKEN}>
+        loved
+      </LexiconPopover>,
+    );
+    fireEvent.contextMenu(container.querySelector('[data-lex-word]') as HTMLElement);
+  }
+
+  it('lists the senses under Definitions, without a Basic sense section', () => {
+    openWith({ ...ENTRY, semanticRange: ['to love with commitment'] });
+    expect(screen.getByText('Definitions')).toBeInTheDocument();
+    expect(screen.getByText('to love with commitment')).toBeInTheDocument();
+    expect(screen.queryByText('Basic sense')).not.toBeInTheDocument();
+    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+  });
+
+  it('falls back to the gloss when a word has no list of senses', () => {
+    openWith(ENTRY);
+    expect(screen.getByText('Definitions')).toBeInTheDocument();
+    expect(screen.getByText(GLOSS)).toBeInTheDocument();
+  });
+});
