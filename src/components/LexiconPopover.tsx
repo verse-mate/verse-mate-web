@@ -123,6 +123,7 @@ export default function LexiconPopover({
     fetchLemmaCard(entry.strongs, lang).then((card) => {
       if (cancelled || !card) return;
       const merged: LexEntry = { ...entry, ...apiCardToLexEntry(card) };
+      if (card.basic_gloss && !card.semantic_range?.length) merged.semanticRange = undefined;
       // The API drops the Greek script on related words — restore it from the
       // bundled entry by position. When the API ships no related at all, keep
       // the bundled related untouched.

@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { AlignedToken, LexEntry } from '@versemate/lexicon';
 import LexiconPopover from './LexiconPopover';
 import { shouldSuppressVerseInsightClick } from '@/lib/verseInsightGuard';
 
-vi.mock('@/hooks/usePreferredLanguage', () => ({ usePreferredLanguage: () => 'en' }));
+const language = vi.hoisted(() => ({ current: 'en' }));
+vi.mock('@/hooks/usePreferredLanguage', () => ({ usePreferredLanguage: () => language.current }));
+const fetchLemmaCard = vi.hoisted(() => vi.fn());
+vi.mock('@/services/lemmaApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/lemmaApi')>()),
+  fetchLemmaCard,
+}));
 
 const ENTRY = {
   lemma: 'ἀγαπάω',
@@ -150,5 +156,30 @@ describe('LexiconPopover definitions', () => {
     openWith(ENTRY);
     expect(screen.getByText('Definitions')).toBeInTheDocument();
     expect(screen.getByText(GLOSS)).toBeInTheDocument();
+  });
+});
+
+describe("LexiconPopover definitions in the reader's own language", () => {
+  afterEach(() => {
+    language.current = 'en';
+  });
+
+  it('shows the translated gloss, not the English senses, when the card has no senses', async () => {
+    language.current = 'pt';
+    fetchLemmaCard.mockResolvedValue({
+      strongs: 'G0025',
+      loaded: false,
+      basic_gloss: 'amor firme e generoso',
+      semantic_range: null,
+      is_translated: true,
+    });
+    const { container } = render(
+      <LexiconPopover surface="amou" entry={{ ...ENTRY, semanticRange: ['to love with commitment'] }} token={TOKEN}>
+        amou
+      </LexiconPopover>,
+    );
+    fireEvent.contextMenu(container.querySelector('[data-lex-word]') as HTMLElement);
+    await waitFor(() => expect(screen.getByText('amor firme e generoso')).toBeInTheDocument());
+    expect(screen.queryByText('to love with commitment')).not.toBeInTheDocument();
   });
 });
