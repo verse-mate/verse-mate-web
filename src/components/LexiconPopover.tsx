@@ -123,7 +123,6 @@ export default function LexiconPopover({
     fetchLemmaCard(entry.strongs, lang).then((card) => {
       if (cancelled || !card) return;
       const merged: LexEntry = { ...entry, ...apiCardToLexEntry(card) };
-      if (card.basic_gloss && !card.semantic_range?.length) merged.semanticRange = undefined;
       // The API drops the Greek script on related words — restore it from the
       // bundled entry by position. When the API ships no related at all, keep
       // the bundled related untouched.
@@ -471,8 +470,8 @@ export default function LexiconPopover({
           </Section>
         )}
 
-        <Section label="Definitions">
-          {renderEntry.semanticRange && renderEntry.semanticRange.length > 0 ? (
+        {renderEntry.semanticRange && renderEntry.semanticRange.length > 0 && (
+          <Section label="Definitions">
             <ul
               style={{
                 margin: 0,
@@ -488,10 +487,8 @@ export default function LexiconPopover({
                 </li>
               ))}
             </ul>
-          ) : (
-            <p style={SECTION_BODY_STYLE}>{renderEntry.basicGloss}</p>
-          )}
-        </Section>
+          </Section>
+        )}
 
         {/* ── RELATED WORDS ── */}
         {renderEntry.related && renderEntry.related.length > 0 && (

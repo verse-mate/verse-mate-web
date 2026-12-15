@@ -1,16 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { AlignedToken, LexEntry } from '@versemate/lexicon';
 import LexiconPopover from './LexiconPopover';
 import { shouldSuppressVerseInsightClick } from '@/lib/verseInsightGuard';
 
-const language = vi.hoisted(() => ({ current: 'en' }));
-vi.mock('@/hooks/usePreferredLanguage', () => ({ usePreferredLanguage: () => language.current }));
-const fetchLemmaCard = vi.hoisted(() => vi.fn());
-vi.mock('@/services/lemmaApi', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/services/lemmaApi')>()),
-  fetchLemmaCard,
-}));
+vi.mock('@/hooks/usePreferredLanguage', () => ({ usePreferredLanguage: () => 'en' }));
 
 const ENTRY = {
   lemma: 'ἀγαπάω',
@@ -18,9 +12,11 @@ const ENTRY = {
   strongs: 'G0025',
   pos: 'verb',
   basicGloss: 'settled, self-giving love',
+  semanticRange: ['to love with commitment'],
 } as LexEntry;
 const TOKEN: AlignedToken = { surface: 'loved', lemma: 'agapao' };
 const GLOSS = 'settled, self-giving love';
+const SENSE = 'to love with commitment';
 
 function renderWord() {
   const onVerseClick = vi.fn();
@@ -43,7 +39,7 @@ describe('LexiconPopover with a mouse', () => {
     const { word } = renderWord();
     const notCancelled = fireEvent.contextMenu(word);
     expect(notCancelled).toBe(false);
-    expect(screen.getByText(GLOSS)).toBeInTheDocument();
+    expect(screen.getByText(SENSE)).toBeInTheDocument();
     expect(word).toHaveClass('lex-word-open');
   });
 
@@ -54,7 +50,7 @@ describe('LexiconPopover with a mouse', () => {
     window.getSelection()?.selectAllChildren(word);
     const notCancelled = fireEvent.contextMenu(word);
     expect(notCancelled).toBe(false);
-    expect(screen.getByText(GLOSS)).toBeInTheDocument();
+    expect(screen.getByText(SENSE)).toBeInTheDocument();
     expect(window.getSelection()?.isCollapsed).toBe(true);
   });
 
@@ -64,7 +60,7 @@ describe('LexiconPopover with a mouse', () => {
     fireEvent.mouseDown(word, { button: 2 });
     const notCancelled = fireEvent.contextMenu(word);
     expect(notCancelled).toBe(true);
-    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+    expect(screen.queryByText(SENSE)).not.toBeInTheDocument();
     window.getSelection()?.removeAllRanges();
   });
 
@@ -72,7 +68,7 @@ describe('LexiconPopover with a mouse', () => {
     const { word, onVerseClick } = renderWord();
     fireEvent.click(word);
     expect(onVerseClick).toHaveBeenCalled();
-    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+    expect(screen.queryByText(SENSE)).not.toBeInTheDocument();
   });
 });
 
@@ -88,7 +84,7 @@ describe('LexiconPopover on a touch screen', () => {
     // Some browsers still send a click on release; it must not reach the verse.
     fireEvent.click(word);
 
-    expect(screen.getByText(GLOSS)).toBeInTheDocument();
+    expect(screen.getByText(SENSE)).toBeInTheDocument();
     expect(onVerseClick).not.toHaveBeenCalled();
     expect(shouldSuppressVerseInsightClick()).toBe(true);
   });
@@ -105,7 +101,7 @@ describe('LexiconPopover on a touch screen', () => {
     fireEvent.pointerDown(document.body);
     fireEvent.click(document.body);
 
-    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+    expect(screen.queryByText(SENSE)).not.toBeInTheDocument();
     expect(onVerseClick).not.toHaveBeenCalled();
     act(() => vi.advanceTimersByTime(1000));
     // With the card gone, the next tap on a verse is the reader's again.
@@ -121,7 +117,7 @@ describe('LexiconPopover on a touch screen', () => {
     act(() => vi.advanceTimersByTime(1000));
 
     expect(onVerseClick).toHaveBeenCalled();
-    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+    expect(screen.queryByText(SENSE)).not.toBeInTheDocument();
   });
 
   it('does not open while the finger is scrolling', () => {
@@ -130,7 +126,7 @@ describe('LexiconPopover on a touch screen', () => {
     fireEvent.touchMove(word, touchAt(10, 40));
     act(() => vi.advanceTimersByTime(1000));
 
-    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+    expect(screen.queryByText(SENSE)).not.toBeInTheDocument();
   });
 });
 
@@ -145,41 +141,16 @@ describe('LexiconPopover definitions', () => {
   }
 
   it('lists the senses under Definitions, without a Basic sense section', () => {
-    openWith({ ...ENTRY, semanticRange: ['to love with commitment'] });
+    openWith(ENTRY);
     expect(screen.getByText('Definitions')).toBeInTheDocument();
-    expect(screen.getByText('to love with commitment')).toBeInTheDocument();
+    expect(screen.getByText(SENSE)).toBeInTheDocument();
     expect(screen.queryByText('Basic sense')).not.toBeInTheDocument();
     expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
   });
 
-  it('falls back to the gloss when a word has no list of senses', () => {
-    openWith(ENTRY);
-    expect(screen.getByText('Definitions')).toBeInTheDocument();
-    expect(screen.getByText(GLOSS)).toBeInTheDocument();
-  });
-});
-
-describe("LexiconPopover definitions in the reader's own language", () => {
-  afterEach(() => {
-    language.current = 'en';
-  });
-
-  it('shows the translated gloss, not the English senses, when the card has no senses', async () => {
-    language.current = 'pt';
-    fetchLemmaCard.mockResolvedValue({
-      strongs: 'G0025',
-      loaded: false,
-      basic_gloss: 'amor firme e generoso',
-      semantic_range: null,
-      is_translated: true,
-    });
-    const { container } = render(
-      <LexiconPopover surface="amou" entry={{ ...ENTRY, semanticRange: ['to love with commitment'] }} token={TOKEN}>
-        amou
-      </LexiconPopover>,
-    );
-    fireEvent.contextMenu(container.querySelector('[data-lex-word]') as HTMLElement);
-    await waitFor(() => expect(screen.getByText('amor firme e generoso')).toBeInTheDocument());
-    expect(screen.queryByText('to love with commitment')).not.toBeInTheDocument();
+  it('shows no Definitions and no gloss when a word has no list of senses', () => {
+    openWith({ ...ENTRY, semanticRange: undefined });
+    expect(screen.queryByText('Definitions')).not.toBeInTheDocument();
+    expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
   });
 });
