@@ -146,13 +146,7 @@ function LexiconPreview({ centered = false }: { centered?: boolean }) {
           </div>
         </div>
         <div style={sec}>
-          <div style={label}>Basic sense</div>
-          <div style={{ fontSize: 14, lineHeight: '20px', color: vmTokens.textPrimary }}>
-            generously / single-mindedly / without reservation
-          </div>
-        </div>
-        <div style={sec}>
-          <div style={label}>Semantic range</div>
+          <div style={label}>Definitions</div>
           <ul
             style={{
               margin: 0,
@@ -935,7 +929,7 @@ const FEATURES: Feature[] = [
     id: 'lexicon',
     eyebrow: 'Original Languages',
     title: 'Greek & Hebrew, one click away',
-    desc: 'Right-click any word to reveal its original-language definition: Strong’s number, pronunciation, semantic range, and related words. Read Scripture in the language it was written.',
+    desc: 'Right-click any word to reveal its original-language definition: Strong’s number, pronunciation, definitions, and related words. Read Scripture in the language it was written.',
     Preview: LexiconPreview,
   },
   {
