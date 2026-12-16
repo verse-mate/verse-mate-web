@@ -14164,13 +14164,13 @@ export type GetCoachAdminDuplicatesResponses = {
      */
     200: {
         duplicates: Array<{
-            against: 'upload' | 'host-report';
+            against: 'upload' | 'host-report' | 'another-copy';
             canScoreInstead: boolean;
             classKey: string | null;
             coachId: string | null;
             duplicateOf: string | null;
             sessionDate: string;
-            source: 'bot' | 'upload';
+            source: 'bot' | 'upload' | 'notetaker';
             sourceSessionId: string;
             title: string;
         }>;

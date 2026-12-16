@@ -42343,7 +42343,8 @@
                           "against": {
                             "enum": [
                               "upload",
-                              "host-report"
+                              "host-report",
+                              "another-copy"
                             ],
                             "type": "string"
                           },
@@ -42386,7 +42387,8 @@
                           "source": {
                             "enum": [
                               "bot",
-                              "upload"
+                              "upload",
+                              "notetaker"
                             ],
                             "type": "string"
                           },
