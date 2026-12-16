@@ -11,6 +11,7 @@
  */
 
 import { useMemo, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import {
   type CoachReport,
   type CoachReportSection,
@@ -18,7 +19,9 @@ import {
 import { useCoachReportDetail } from '@/hooks/useCoach';
 import { useRubric } from '@/hooks/useRubric';
 import { REPLAY_BLOCK_CLASS } from '@/lib/analyticsPrivacy';
-import { PdfDownload } from './CoachUi';
+import { PdfDownload, PipelineCopyTag } from './CoachUi';
+import { printTitleOf, printWithTitle } from './coachPrint';
+import './coachPrint.css';
 import RetainedRecording from './RetainedRecording';
 import { dt, letterGrade, ratingForScore, statusBand } from './dashboardTheme';
 
@@ -30,12 +33,16 @@ export default function CoachSessionDetail({
   prev,
   label = 'MOST RECENT SESSION',
   coachId,
+  held,
+  leaderName,
 }: {
   report: CoachReport;
   delta: number | null;
   prev?: CoachReport;
   label?: string;
   coachId?: string;
+  held?: boolean;
+  leaderName?: string;
 }) {
   const [tab, setTab] = useState<Tab>('report');
   // The band's colour follows its POSITION in the served order, so a renamed
@@ -56,8 +63,16 @@ export default function CoachSessionDetail({
     { key: 'nextsteps', label: 'Next steps' },
   ];
 
+  const [printing, setPrinting] = useState(false);
+  const printTitle = printTitleOf([leaderName, report.session, report.dateLabel]);
+  const print = () => {
+    if (printing) return;
+    flushSync(() => setPrinting(true));
+    printWithTitle(printTitle, () => setPrinting(false));
+  };
+
   return (
-    <div className={REPLAY_BLOCK_CLASS} style={{ marginTop: 34, borderTop: `1px solid ${dt.border2}`, paddingTop: 30 }}>
+    <div data-testid="coach-session-detail" className={REPLAY_BLOCK_CLASS} style={{ marginTop: 34, borderTop: `1px solid ${dt.border2}`, paddingTop: 30 }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
         <div>
@@ -72,7 +87,7 @@ export default function CoachSessionDetail({
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <PdfDownload reportId={report.id} pdfUrl={report.pdfUrl} />
+          <PdfDownload reportId={report.id} pdfUrl={report.pdfUrl} onPrint={print} />
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', color: band.c }}>{band.label}</div>
             {deltaText && <div style={{ fontSize: 12.5, color: dt.textLight }}>{deltaText} vs. last</div>}
@@ -140,13 +155,58 @@ export default function CoachSessionDetail({
       {tab === 'scorecard' && <Scorecard report={report} />}
       {tab === 'questions' && <QuestionCoaching report={report} />}
       {tab === 'nextsteps' && <NextSteps report={report} />}
+      {printing && createPortal(<PrintCopy report={report} delta={delta} held={held} />, document.body)}
     </div>
+  );
+}
+
+function PrintCopy({ report, delta, held }: { report: CoachReport; delta: number | null; held?: boolean }) {
+  const { rubric } = useRubric();
+  const band = statusBand(report.status, (rubric?.statusBands ?? []).map((b) => b.label));
+  const deltaText =
+    delta == null ? '' : delta > 0 ? `▲ ${delta} pts` : delta < 0 ? `▼ ${Math.abs(delta)} pts` : 'no change';
+  const hasQuestions = (report.sections ?? []).some(
+    (s) => /\bapplication questions?\b/i.test(s.title ?? '') && s.bullets?.length,
+  );
+  return (
+    <div className={`coach-print-root ${REPLAY_BLOCK_CLASS}`} data-testid="coach-print-region" style={{ fontFamily: dt.sans }}>
+      <PipelineCopyTag reportId={report.id} held={held} omitTestId />
+      <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 27, margin: '0 0 4px' }}>{report.session}</h2>
+      <div style={{ fontSize: 14, color: dt.textMuted }}>
+        {[report.topic, report.dateLabel].filter(Boolean).join(' · ')}
+      </div>
+      <div style={{ fontSize: 14, fontWeight: 700, margin: '8px 0 0', color: band.c }}>
+        {letterGrade(report.score)} · {Math.round(report.score)}/100 · {band.label}
+        {deltaText ? ` · ${deltaText} vs. last` : ''}
+      </div>
+      <FullReport report={report} print />
+      {(report.dimensions ?? []).length > 0 && (
+        <>
+          <PrintHeading>Scorecard</PrintHeading>
+          <PrintScorecard report={report} />
+        </>
+      )}
+      {hasQuestions && (
+        <>
+          <PrintHeading>Question coaching</PrintHeading>
+          <QuestionCoaching report={report} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function PrintHeading({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 23, margin: '34px 0 10px', borderBottom: `1px solid ${dt.border2}`, paddingBottom: 6 }}>
+      {children}
+    </h3>
   );
 }
 
 // ─── Full report ─────────────────────────────────────────────────────────────
 
-function FullReport({ report, onOpenMetrics }: { report: CoachReport; onOpenMetrics: () => void }) {
+function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onOpenMetrics?: () => void; print?: boolean }) {
   const snapshot = buildSnapshot(report);
   const strengths = feedbackPoints(report.feedback?.strengthsProse, report.feedback?.strengths);
   const improvements = feedbackPoints(report.feedback?.improvementsProse, report.feedback?.improvements);
@@ -197,7 +257,7 @@ function FullReport({ report, onOpenMetrics }: { report: CoachReport; onOpenMetr
           <SectionKicker>BIG IDEAS FROM THIS SESSION</SectionKicker>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, margin: '12px 0 30px' }}>
             {report.bigIdeas.map((b, i) => (
-              <div key={i} style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 12, padding: '20px 22px' }}>
+              <div key={i} className="coach-print-plain coach-print-card" style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 12, padding: '20px 22px' }}>
                 <div style={{ fontFamily: dt.serif, fontStyle: 'italic', fontSize: 18, lineHeight: 1.35 }}>“{b}”</div>
               </div>
             ))}
@@ -259,6 +319,7 @@ function FullReport({ report, onOpenMetrics }: { report: CoachReport; onOpenMetr
         </>
       )}
 
+      {!print && (
       <div
         data-testid="coach-metrics-link"
         style={{ marginTop: 24, fontSize: 13.5, color: dt.textLight, borderTop: `1px dashed ${dt.dashed}`, paddingTop: 16 }}
@@ -273,6 +334,7 @@ function FullReport({ report, onOpenMetrics }: { report: CoachReport; onOpenMetr
           Open the full metrics
         </button>
       </div>
+      )}
     </div>
   );
 }
@@ -371,13 +433,39 @@ function Scorecard({ report }: { report: CoachReport }) {
   );
 }
 
-function ScoreComposition({ report }: { report: CoachReport }) {
+function PrintScorecard({ report }: { report: CoachReport }) {
+  const { rubric } = useRubric();
+  return (
+    <div>
+      <ScoreComposition report={report} print />
+      {(report.dimensions ?? []).map((d) => {
+        const r = ratingForScore(d.score, rubric?.dimensionBands ?? []);
+        const target = rubric?.dimensions.find((x) => x.n === d.n)?.target ?? '';
+        const note = d.note?.trim();
+        return (
+          <div key={d.n} className="coach-print-card" style={{ borderBottom: `1px solid ${dt.rowDivider}`, padding: '11px 4px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'baseline' }}>
+              <div style={{ fontWeight: 600, fontSize: 15, color: dt.textPrimary }}>{d.name}</div>
+              <div style={{ fontWeight: 700, fontSize: 14, color: r.c, whiteSpace: 'nowrap' }}>
+                {d.score == null ? 'N/A' : `${d.score}/5`} · {r.label}
+              </div>
+            </div>
+            {target && <div style={{ fontSize: 12.5, color: dt.textLight }}>{target}</div>}
+            {note && <p style={{ margin: '6px 0 0', fontSize: 14, lineHeight: 1.6, color: dt.body }}>{note}</p>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ScoreComposition({ report, print }: { report: CoachReport; print?: boolean }) {
   const bonuses = [
     report.newcomerBonus ? ` + newcomer growth ${report.newcomerBonus}` : '',
     report.sizeBonus ? ` + group size ${report.sizeBonus}` : '',
   ].join('');
   return (
-    <div data-testid="coach-score-composition" style={{ paddingTop: 12 }}>
+    <div data-testid={print ? undefined : 'coach-score-composition'} style={{ paddingTop: 12 }}>
       <SectionKicker>SCORE COMPOSITION</SectionKicker>
       <p style={{ fontSize: 13.5, color: dt.textLight, margin: '6px 0 14px' }}>
         Base {report.base.toFixed(1)}
@@ -529,7 +617,7 @@ function PlayCard({ n, title, body }: { n: number; title: string; body: string }
   return (
     <div style={{ background: dt.innerBg, border: `1px solid ${dt.border2}`, borderRadius: 13, padding: '20px 22px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 13, marginBottom: body ? 12 : 0 }}>
-        <div style={{ width: 38, height: 38, borderRadius: 10, background: dt.darkBg, color: dt.brightGold, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: dt.serif, fontWeight: 600, fontSize: 18, flex: 'none' }}>
+        <div className="coach-print-plain" style={{ width: 38, height: 38, borderRadius: 10, background: dt.darkBg, color: dt.brightGold, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: dt.serif, fontWeight: 600, fontSize: 18, flex: 'none' }}>
           {n}
         </div>
         <div style={{ fontWeight: 700, fontSize: 16.5, lineHeight: 1.25, color: dt.textPrimary }}>{title}</div>

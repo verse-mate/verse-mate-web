@@ -1,0 +1,39 @@
+.coach-print-root {
+  display: none;
+}
+
+@media print {
+  html.coach-printing {
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  html.coach-printing body {
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  html.coach-printing body > *:not(.coach-print-root) {
+    display: none !important;
+  }
+
+  .coach-print-root {
+    display: block !important;
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  .coach-print-root .coach-print-plain {
+    background: #fff !important;
+    color: #1a1a1a !important;
+    border: 1px solid #1a1a1a;
+  }
+
+  .coach-print-root h3 {
+    break-after: avoid;
+  }
+
+  .coach-print-root .coach-print-card {
+    break-inside: avoid;
+  }
+}

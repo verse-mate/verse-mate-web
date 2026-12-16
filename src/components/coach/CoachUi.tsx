@@ -15,6 +15,7 @@ import { useRubric } from '@/hooks/useRubric';
 import { dateLabelOf, pdfDownloadUrl, statusColor } from '@/services/coachService';
 import { dt } from './dashboardTheme';
 import ConfirmEmailGate from './ConfirmEmailGate';
+import { isCoachInApp } from './coachInApp';
 import { useEmailCheck } from '@/hooks/useCoach';
 import type { CoachAuthReason, CoachReportSummary } from '@/services/coachService';
 
@@ -45,32 +46,55 @@ export function CoachCard({
   );
 }
 
-export function PdfDownload({ reportId, pdfUrl, style }: { reportId: string; pdfUrl?: string; style?: CSSProperties }) {
+export function PdfDownload({
+  reportId,
+  pdfUrl,
+  style,
+  onPrint,
+}: {
+  reportId: string;
+  pdfUrl?: string;
+  style?: CSSProperties;
+  onPrint?: () => void;
+}) {
   const href = pdfDownloadUrl(pdfUrl);
-  if (!href) return null;
+  const look: CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    padding: '8px 14px',
+    borderRadius: 9,
+    border: `1px solid ${vmTokens.gold}`,
+    color: vmTokens.gold,
+    fontSize: 13,
+    fontWeight: 600,
+    textDecoration: 'none',
+    ...style,
+  };
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        download
+        data-testid={`coach-report-pdf-${reportId}`}
+        style={look}
+      >
+        <Download size={15} strokeWidth={2} /> Download PDF
+      </a>
+    );
+  }
+  if (!onPrint || isCoachInApp()) return null;
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      download
+    <button
+      type="button"
+      onClick={onPrint}
       data-testid={`coach-report-pdf-${reportId}`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: '8px 14px',
-        borderRadius: 9,
-        border: `1px solid ${vmTokens.gold}`,
-        color: vmTokens.gold,
-        fontSize: 13,
-        fontWeight: 600,
-        textDecoration: 'none',
-        ...style,
-      }}
+      style={{ ...look, background: 'none', cursor: 'pointer' }}
     >
       <Download size={15} strokeWidth={2} /> Download PDF
-    </a>
+    </button>
   );
 }
 
@@ -91,11 +115,19 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   );
 }
 
-export function PipelineCopyTag({ reportId, held }: { reportId: string; held?: boolean }) {
+export function PipelineCopyTag({
+  reportId,
+  held,
+  omitTestId,
+}: {
+  reportId: string;
+  held?: boolean;
+  omitTestId?: boolean;
+}) {
   if (!held) return null;
   return (
     <span
-      data-testid={`coach-pipeline-copy-${reportId}`}
+      data-testid={omitTestId ? undefined : `coach-pipeline-copy-${reportId}`}
       style={{
         display: 'inline-block',
         fontSize: 11,
