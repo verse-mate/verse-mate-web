@@ -2850,6 +2850,672 @@ export type PostAdminExplanationsSetSpecificVersionActiveResponses = {
     200: unknown;
 };
 
+export type GetAdminFeaturesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/features';
+};
+
+export type GetAdminFeaturesErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetAdminFeaturesError = GetAdminFeaturesErrors[keyof GetAdminFeaturesErrors];
+
+export type GetAdminFeaturesResponses = {
+    /**
+     * Response for status 200
+     */
+    200: Array<{
+        declared: boolean;
+        description: string;
+        enabled: boolean;
+        key: string;
+        pinned_off: number;
+        pinned_on: number;
+        rollout: number;
+        updated_at: string;
+        updated_by_email: string | null;
+    }>;
+};
+
+export type GetAdminFeaturesResponse = GetAdminFeaturesResponses[keyof GetAdminFeaturesResponses];
+
+export type DeleteAdminFeaturesByKeyData = {
+    body?: never;
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/admin/features/{key}';
+};
+
+export type DeleteAdminFeaturesByKeyErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type DeleteAdminFeaturesByKeyError = DeleteAdminFeaturesByKeyErrors[keyof DeleteAdminFeaturesByKeyErrors];
+
+export type DeleteAdminFeaturesByKeyResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type DeleteAdminFeaturesByKeyResponse = DeleteAdminFeaturesByKeyResponses[keyof DeleteAdminFeaturesByKeyResponses];
+
+export type PutAdminFeaturesByKeyData = {
+    body: {
+        description?: string;
+        enabled?: boolean;
+        rollout?: string | number;
+    };
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/admin/features/{key}';
+};
+
+export type PutAdminFeaturesByKeyErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PutAdminFeaturesByKeyError = PutAdminFeaturesByKeyErrors[keyof PutAdminFeaturesByKeyErrors];
+
+export type PutAdminFeaturesByKeyResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PutAdminFeaturesByKeyResponse = PutAdminFeaturesByKeyResponses[keyof PutAdminFeaturesByKeyResponses];
+
+export type GetAdminFeaturesByKeyOverridesData = {
+    body?: never;
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/admin/features/{key}/overrides';
+};
+
+export type GetAdminFeaturesByKeyOverridesErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetAdminFeaturesByKeyOverridesError = GetAdminFeaturesByKeyOverridesErrors[keyof GetAdminFeaturesByKeyOverridesErrors];
+
+export type GetAdminFeaturesByKeyOverridesResponses = {
+    /**
+     * Response for status 200
+     */
+    200: Array<{
+        created_at: string;
+        created_by_email: string | null;
+        email: string;
+        enabled: boolean;
+        user_id: string;
+    }>;
+};
+
+export type GetAdminFeaturesByKeyOverridesResponse = GetAdminFeaturesByKeyOverridesResponses[keyof GetAdminFeaturesByKeyOverridesResponses];
+
+export type PutAdminFeaturesByKeyOverridesData = {
+    body: {
+        email: string;
+        enabled: boolean;
+    };
+    path: {
+        key: string;
+    };
+    query?: never;
+    url: '/admin/features/{key}/overrides';
+};
+
+export type PutAdminFeaturesByKeyOverridesErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PutAdminFeaturesByKeyOverridesError = PutAdminFeaturesByKeyOverridesErrors[keyof PutAdminFeaturesByKeyOverridesErrors];
+
+export type PutAdminFeaturesByKeyOverridesResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PutAdminFeaturesByKeyOverridesResponse = PutAdminFeaturesByKeyOverridesResponses[keyof PutAdminFeaturesByKeyOverridesResponses];
+
+export type DeleteAdminFeaturesByKeyOverridesByUserIdData = {
+    body?: never;
+    path: {
+        key: string;
+        userId: string;
+    };
+    query?: never;
+    url: '/admin/features/{key}/overrides/{userId}';
+};
+
+export type DeleteAdminFeaturesByKeyOverridesByUserIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type DeleteAdminFeaturesByKeyOverridesByUserIdError = DeleteAdminFeaturesByKeyOverridesByUserIdErrors[keyof DeleteAdminFeaturesByKeyOverridesByUserIdErrors];
+
+export type DeleteAdminFeaturesByKeyOverridesByUserIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type DeleteAdminFeaturesByKeyOverridesByUserIdResponse = DeleteAdminFeaturesByKeyOverridesByUserIdResponses[keyof DeleteAdminFeaturesByKeyOverridesByUserIdResponses];
+
 export type GetAdminHighlightThemesAllData = {
     body?: never;
     path?: never;
@@ -18618,6 +19284,183 @@ export type GetCoachAdminNotetakerActivityResponses = {
 
 export type GetCoachAdminNotetakerActivityResponse = GetCoachAdminNotetakerActivityResponses[keyof GetCoachAdminNotetakerActivityResponses];
 
+export type GetCoachAdminNotetakerComparisonData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/coach/admin/notetaker/comparison';
+};
+
+export type GetCoachAdminNotetakerComparisonErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetCoachAdminNotetakerComparisonError = GetCoachAdminNotetakerComparisonErrors[keyof GetCoachAdminNotetakerComparisonErrors];
+
+export type GetCoachAdminNotetakerComparisonResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        counts: {
+            compared: number;
+            flagged: number;
+            needsPairing: number;
+            pairs: number;
+            unmatchedFireflies: number;
+            unmatchedNotetaker: number;
+        };
+        enabled: boolean;
+        needsPairing: Array<{
+            coachId: string | null;
+            date: string;
+            fireflies: Array<{
+                composite: number | null;
+                reportId: string | null;
+                sourceSessionId: string;
+                state: string;
+            }>;
+            notetaker: Array<{
+                composite: number | null;
+                reportId: string | null;
+                sourceSessionId: string;
+                state: string;
+            }>;
+            rotatingClassId: number | null;
+        }>;
+        pairs: Array<{
+            classKey: string | null;
+            coachId: string | null;
+            comparison: {
+                comparable: number;
+                compositeDifference: number | null;
+                dimensions: Array<{
+                    difference: number | null;
+                    fireflies: number | null;
+                    n: number;
+                    notetaker: number | null;
+                }>;
+                flagReasons: Array<'composite' | 'dimension' | 'one-sided-not-applicable'>;
+                flagged: boolean;
+                withinOne: number;
+            } | null;
+            date: string;
+            fireflies: {
+                composite: number | null;
+                reportId: string | null;
+                sourceSessionId: string;
+                state: string;
+            };
+            notetaker: {
+                composite: number | null;
+                reportId: string | null;
+                sourceSessionId: string;
+                state: string;
+            };
+            rotatingClassId: number | null;
+        }>;
+        share: {
+            comparable: number;
+            ratio: number | null;
+            withinOne: number;
+        };
+        since: string | null;
+        unmatched: {
+            fireflies: Array<{
+                coachId: string | null;
+                composite: number | null;
+                date: string;
+                reportId: string | null;
+                rotatingClassId: number | null;
+                sourceSessionId: string;
+                state: string;
+            }>;
+            notetaker: Array<{
+                coachId: string | null;
+                composite: number | null;
+                date: string;
+                reportId: string | null;
+                rotatingClassId: number | null;
+                sourceSessionId: string;
+                state: string;
+            }>;
+        };
+    };
+};
+
+export type GetCoachAdminNotetakerComparisonResponse = GetCoachAdminNotetakerComparisonResponses[keyof GetCoachAdminNotetakerComparisonResponses];
+
 export type GetCoachAdminNotetakerZoomData = {
     body?: never;
     path?: never;
@@ -27644,6 +28487,92 @@ export type PutCoachZoomLinkResponses = {
 
 export type PutCoachZoomLinkResponse = PutCoachZoomLinkResponses[keyof PutCoachZoomLinkResponses];
 
+export type GetFeaturesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/features';
+};
+
+export type GetFeaturesErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetFeaturesError = GetFeaturesErrors[keyof GetFeaturesErrors];
+
+export type GetFeaturesResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        [key: string]: boolean;
+    };
+};
+
+export type GetFeaturesResponse = GetFeaturesResponses[keyof GetFeaturesResponses];
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -30785,6 +31714,18 @@ export type PostReadingPlansMeErrors = {
     } | {
         message: string;
         name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
     };
     /**
      * Response for status 404
