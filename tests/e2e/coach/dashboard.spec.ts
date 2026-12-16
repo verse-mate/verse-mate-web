@@ -139,6 +139,22 @@ test.describe('Coaching dashboard, as the leader', () => {
   });
 });
 
+test.describe('Coaching dashboard, inside the mobile app browser', () => {
+  test('offers no print control for a report with no stored PDF, and keeps it hidden on later pages', async ({ page }) => {
+    await useCoachApi(page);
+    await page.goto('/coach?in_app=1');
+    await expect(page.getByText('August 29, 2026').first()).toBeVisible();
+    await expect(page.getByTestId(`coach-report-pdf-${NEWEST_ID}`)).toHaveCount(0);
+
+    await page.goto('/coach');
+    await expect(page.getByText('August 29, 2026').first()).toBeVisible();
+    await expect(page.getByTestId(`coach-report-pdf-${NEWEST_ID}`)).toHaveCount(0);
+
+    await page.goto(`/coach?s=${OLDER_ID}`);
+    await expect(page.getByTestId(`coach-report-pdf-${OLDER_ID}`)).toHaveText('Download PDF');
+  });
+});
+
 test.describe("A session's retained recording", () => {
   test('is offered to the leader whose session it is', async ({ page }) => {
     // The component, its endpoint and its tests all existed while the component
