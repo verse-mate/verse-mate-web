@@ -132,6 +132,8 @@ export default function CoachDashboardScreen() {
               prev={prev}
               label={selected.id === latest.id ? 'MOST RECENT SESSION' : 'SELECTED SESSION'}
               coachId={coachId}
+              held={list.find((r) => r.id === selected.id)?.held}
+              leaderName={leaderName}
             />
             {selected.id !== latest.id && (
               <div style={{ marginTop: 16 }}>

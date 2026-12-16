@@ -459,6 +459,7 @@ function LeaderDetailView({
                   report={r}
                   study={study}
                   leaderId={leaderId}
+                  leaderName={name}
                   open={openClass === r.id}
                   onToggle={() => setOpenClass((o) => (o === r.id ? null : r.id))}
                 />
@@ -624,6 +625,7 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
 type ClassCardProps = {
   study: string;
   leaderId: string;
+  leaderName: string;
   open: boolean;
   onToggle: () => void;
 };
@@ -644,6 +646,7 @@ function ClassCardBody({
   report,
   study,
   leaderId,
+  leaderName,
   open,
   onToggle,
   held,
@@ -700,7 +703,7 @@ function ClassCardBody({
 
       {open && (
         <div style={{ padding: '16px 20px', borderBottom: `1px solid ${dt.rowDivider}` }}>
-          <CoachSessionDetail report={report} delta={null} label="FULL SESSION REPORT" coachId={leaderId} />
+          <CoachSessionDetail report={report} delta={null} label="FULL SESSION REPORT" coachId={leaderId} held={held} leaderName={leaderName} />
           <ReportReview key={report.id} report={report} coachId={leaderId} />
         </div>
       )}

@@ -45,32 +45,55 @@ export function CoachCard({
   );
 }
 
-export function PdfDownload({ reportId, pdfUrl, style }: { reportId: string; pdfUrl?: string; style?: CSSProperties }) {
+export function PdfDownload({
+  reportId,
+  pdfUrl,
+  style,
+  onPrint,
+}: {
+  reportId: string;
+  pdfUrl?: string;
+  style?: CSSProperties;
+  onPrint?: () => void;
+}) {
   const href = pdfDownloadUrl(pdfUrl);
-  if (!href) return null;
+  const look: CSSProperties = {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 6,
+    padding: '8px 14px',
+    borderRadius: 9,
+    border: `1px solid ${vmTokens.gold}`,
+    color: vmTokens.gold,
+    fontSize: 13,
+    fontWeight: 600,
+    textDecoration: 'none',
+    ...style,
+  };
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        download
+        data-testid={`coach-report-pdf-${reportId}`}
+        style={look}
+      >
+        <Download size={15} strokeWidth={2} /> Download PDF
+      </a>
+    );
+  }
+  if (!onPrint) return null;
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      download
+    <button
+      type="button"
+      onClick={onPrint}
       data-testid={`coach-report-pdf-${reportId}`}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 6,
-        padding: '8px 14px',
-        borderRadius: 9,
-        border: `1px solid ${vmTokens.gold}`,
-        color: vmTokens.gold,
-        fontSize: 13,
-        fontWeight: 600,
-        textDecoration: 'none',
-        ...style,
-      }}
+      style={{ ...look, background: 'none', cursor: 'pointer' }}
     >
       <Download size={15} strokeWidth={2} /> Download PDF
-    </a>
+    </button>
   );
 }
 

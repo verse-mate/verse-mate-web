@@ -1,0 +1,34 @@
+.coach-print-root {
+  display: none;
+}
+
+@page {
+  margin: 14mm;
+}
+
+@media print {
+  body > *:not(.coach-print-root) {
+    display: none !important;
+  }
+
+  .coach-print-root {
+    display: block !important;
+    background: #fff;
+    color: #1a1a1a;
+  }
+
+  .coach-print-root .coach-print-plain {
+    background: #fff !important;
+    color: #1a1a1a !important;
+    border: 1px solid #1a1a1a;
+  }
+
+  .coach-print-root h3,
+  .coach-print-root .coach-print-keep {
+    break-after: avoid;
+  }
+
+  .coach-print-root .coach-print-card {
+    break-inside: avoid;
+  }
+}
