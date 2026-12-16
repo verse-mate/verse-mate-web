@@ -14165,6 +14165,7 @@ export type GetCoachAdminDuplicatesResponses = {
     200: {
         duplicates: Array<{
             against: 'upload' | 'host-report' | 'another-copy';
+            canDismiss: boolean;
             canScoreInstead: boolean;
             classKey: string | null;
             coachId: string | null;

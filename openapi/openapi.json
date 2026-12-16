@@ -42348,6 +42348,9 @@
                             ],
                             "type": "string"
                           },
+                          "canDismiss": {
+                            "type": "boolean"
+                          },
                           "canScoreInstead": {
                             "type": "boolean"
                           },
@@ -42408,7 +42411,8 @@
                           "sessionDate",
                           "duplicateOf",
                           "against",
-                          "canScoreInstead"
+                          "canScoreInstead",
+                          "canDismiss"
                         ],
                         "type": "object"
                       },

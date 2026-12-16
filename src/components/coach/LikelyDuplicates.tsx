@@ -76,9 +76,11 @@ function DuplicateRow({ d, leader }: { d: LikelyDuplicate; leader: string }) {
         )}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" data-testid={`coach-duplicate-dismiss-${d.sourceSessionId}`} onClick={() => dismiss.mutate()} disabled={busy} style={btn}>
-          Drop as a repeat
-        </button>
+        {d.canDismiss && (
+          <button type="button" data-testid={`coach-duplicate-dismiss-${d.sourceSessionId}`} onClick={() => dismiss.mutate()} disabled={busy} style={btn}>
+            Drop as a repeat
+          </button>
+        )}
         {d.canScoreInstead && (
           <button type="button" data-testid={`coach-duplicate-score-${d.sourceSessionId}`} onClick={() => score.mutate()} disabled={busy} style={btn}>
             Score this one instead

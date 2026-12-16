@@ -18,6 +18,7 @@ const copy = (over: Partial<LikelyDuplicate>): LikelyDuplicate => ({
   against: 'another-copy',
   duplicateOf: 'notetaker:nt-1',
   canScoreInstead: true,
+  canDismiss: true,
   ...over,
 });
 
@@ -50,6 +51,14 @@ describe('another recorder\'s copy of a class meeting', () => {
     expect(screen.getByTestId('coach-duplicate-notetaker:nt-2')).toHaveTextContent(
       "The notetaker's session, another recorder's copy of a class meeting that ff-9 is the report of",
     );
+  });
+
+  it('offers dropping a copy as a repeat only once it is superseded', async () => {
+    vi.spyOn(coachService, 'fetchLikelyDuplicates').mockResolvedValue([copy({}), copy({ sourceSessionId: 'ff-2', canDismiss: false })]);
+    renderView();
+
+    expect(await screen.findByTestId('coach-duplicate-dismiss-ff-1')).toBeInTheDocument();
+    expect(screen.queryByTestId('coach-duplicate-dismiss-ff-2')).toBeNull();
   });
 
   it('offers score instead only while the backend says nobody was shown the report', async () => {
