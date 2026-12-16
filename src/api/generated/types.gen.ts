@@ -14164,14 +14164,13 @@ export type GetCoachAdminDuplicatesResponses = {
      */
     200: {
         duplicates: Array<{
-            against: 'upload' | 'host-report' | 'another-copy';
-            canDismiss: boolean;
+            against: 'upload' | 'host-report';
             canScoreInstead: boolean;
             classKey: string | null;
             coachId: string | null;
             duplicateOf: string | null;
             sessionDate: string;
-            source: 'bot' | 'upload' | 'notetaker';
+            source: 'bot' | 'upload';
             sourceSessionId: string;
             title: string;
         }>;
@@ -14409,6 +14408,230 @@ export type PostCoachAdminDuplicatesBySourceSessionIdScoreResponses = {
 };
 
 export type PostCoachAdminDuplicatesBySourceSessionIdScoreResponse = PostCoachAdminDuplicatesBySourceSessionIdScoreResponses[keyof PostCoachAdminDuplicatesBySourceSessionIdScoreResponses];
+
+export type PostCoachAdminHostReportsImportData = {
+    body: {
+        monthlySummaries?: {
+            [key: string]: unknown;
+        };
+        reports: Array<{
+            [key: string]: unknown;
+        }>;
+        slug: string;
+    } | {
+        narratives: {
+            [key: string]: unknown | {
+                executiveSummary?: unknown;
+                trends?: unknown;
+            };
+        };
+    };
+    path?: never;
+    query?: never;
+    url: '/coach/admin/host-reports/import';
+};
+
+export type PostCoachAdminHostReportsImportErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCoachAdminHostReportsImportError = PostCoachAdminHostReportsImportErrors[keyof PostCoachAdminHostReportsImportErrors];
+
+export type PostCoachAdminHostReportsImportResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        added: Array<string>;
+        changed: Array<string>;
+        leader: string | null;
+        months: {
+            added: Array<string>;
+            changed: Array<string>;
+            unchanged: Array<string>;
+        };
+        notWritten: Array<{
+            id: string;
+            reason: string;
+        }>;
+        refusal: string | null;
+        reportCount: number | null;
+        storeOnly: Array<string>;
+        unchanged: Array<string>;
+        version: string | null;
+    };
+};
+
+export type PostCoachAdminHostReportsImportResponse = PostCoachAdminHostReportsImportResponses[keyof PostCoachAdminHostReportsImportResponses];
+
+export type GetCoachAdminHostReportsByReportIdLiveData = {
+    body?: never;
+    path: {
+        reportId: string;
+    };
+    query?: never;
+    url: '/coach/admin/host-reports/{reportId}/live';
+};
+
+export type GetCoachAdminHostReportsByReportIdLiveErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetCoachAdminHostReportsByReportIdLiveError = GetCoachAdminHostReportsByReportIdLiveErrors[keyof GetCoachAdminHostReportsByReportIdLiveErrors];
+
+export type GetCoachAdminHostReportsByReportIdLiveResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        leader: string | null;
+        live: boolean;
+    };
+};
+
+export type GetCoachAdminHostReportsByReportIdLiveResponse = GetCoachAdminHostReportsByReportIdLiveResponses[keyof GetCoachAdminHostReportsByReportIdLiveResponses];
 
 export type GetCoachAdminIdentityAuditData = {
     body?: never;
