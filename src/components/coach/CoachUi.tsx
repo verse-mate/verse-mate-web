@@ -15,6 +15,7 @@ import { useRubric } from '@/hooks/useRubric';
 import { dateLabelOf, pdfDownloadUrl, statusColor } from '@/services/coachService';
 import { dt } from './dashboardTheme';
 import ConfirmEmailGate from './ConfirmEmailGate';
+import { isCoachInApp } from './coachInApp';
 import { useEmailCheck } from '@/hooks/useCoach';
 import type { CoachAuthReason, CoachReportSummary } from '@/services/coachService';
 
@@ -84,7 +85,7 @@ export function PdfDownload({
       </a>
     );
   }
-  if (!onPrint) return null;
+  if (!onPrint || isCoachInApp()) return null;
   return (
     <button
       type="button"

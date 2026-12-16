@@ -115,11 +115,21 @@ test.describe('Coaching dashboard, as the leader', () => {
       .toBe('rgb(154, 110, 31)');
   });
 
-  test("a host report that has a PDF offers it for download, and a machine report has no PDF button", async ({ page }, testInfo) => {
+  test("a host report that has a PDF offers it for download, and a machine report prints", async ({ page }, testInfo) => {
     await useCoachApi(page);
+    await page.addInitScript(() => {
+      (window as unknown as { __prints: number }).__prints = 0;
+      window.print = () => {
+        (window as unknown as { __prints: number }).__prints += 1;
+      };
+    });
     await page.goto('/coach');
     await expect(page.getByText('August 29, 2026').first()).toBeVisible();
-    await expect(page.getByTestId(`coach-report-pdf-${NEWEST_ID}`)).toHaveCount(0);
+    const newest = page.getByTestId(`coach-report-pdf-${NEWEST_ID}`);
+    await expect(newest).toHaveText('Download PDF');
+    await expect(newest).not.toHaveAttribute('href', /.+/);
+    await newest.click();
+    expect(await page.evaluate(() => (window as unknown as { __prints: number }).__prints)).toBe(1);
 
     await page.goto(`/coach?s=${OLDER_ID}`);
     const pdf = page.getByTestId(`coach-report-pdf-${OLDER_ID}`);
