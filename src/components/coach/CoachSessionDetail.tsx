@@ -66,6 +66,7 @@ export default function CoachSessionDetail({
   const [printing, setPrinting] = useState(false);
   const printTitle = printTitleOf([leaderName, report.session, report.dateLabel]);
   const print = () => {
+    if (printing) return;
     flushSync(() => setPrinting(true));
     printWithTitle(printTitle, () => setPrinting(false));
   };
@@ -168,8 +169,8 @@ function PrintCopy({ report, delta, held }: { report: CoachReport; delta: number
     (s) => /\bapplication questions?\b/i.test(s.title ?? '') && s.bullets?.length,
   );
   return (
-    <div className="coach-print-root" data-testid="coach-print-region" style={{ fontFamily: dt.sans }}>
-      <PipelineCopyTag reportId={report.id} held={held} />
+    <div className={`coach-print-root ${REPLAY_BLOCK_CLASS}`} data-testid="coach-print-region" style={{ fontFamily: dt.sans }}>
+      <PipelineCopyTag reportId={report.id} held={held} omitTestId />
       <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 27, margin: '0 0 4px' }}>{report.session}</h2>
       <div style={{ fontSize: 14, color: dt.textMuted }}>
         {[report.topic, report.dateLabel].filter(Boolean).join(' · ')}
@@ -179,8 +180,12 @@ function PrintCopy({ report, delta, held }: { report: CoachReport; delta: number
         {deltaText ? ` · ${deltaText} vs. last` : ''}
       </div>
       <FullReport report={report} print />
-      <PrintHeading>Scorecard</PrintHeading>
-      <PrintScorecard report={report} />
+      {(report.dimensions ?? []).length > 0 && (
+        <>
+          <PrintHeading>Scorecard</PrintHeading>
+          <PrintScorecard report={report} />
+        </>
+      )}
       {hasQuestions && (
         <>
           <PrintHeading>Question coaching</PrintHeading>

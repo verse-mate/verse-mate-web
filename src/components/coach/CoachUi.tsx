@@ -114,11 +114,19 @@ export function SectionLabel({ children }: { children: ReactNode }) {
   );
 }
 
-export function PipelineCopyTag({ reportId, held }: { reportId: string; held?: boolean }) {
+export function PipelineCopyTag({
+  reportId,
+  held,
+  omitTestId,
+}: {
+  reportId: string;
+  held?: boolean;
+  omitTestId?: boolean;
+}) {
   if (!held) return null;
   return (
     <span
-      data-testid={`coach-pipeline-copy-${reportId}`}
+      data-testid={omitTestId ? undefined : `coach-pipeline-copy-${reportId}`}
       style={{
         display: 'inline-block',
         fontSize: 11,

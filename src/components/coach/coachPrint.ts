@@ -1,3 +1,5 @@
+const PRINTING_CLASS = 'coach-printing';
+
 let pendingRestore: (() => void) | null = null;
 
 export function printWithTitle(title: string, onDone: () => void): void {
@@ -7,6 +9,7 @@ export function printWithTitle(title: string, onDone: () => void): void {
     window.clearTimeout(fallback);
     window.removeEventListener('afterprint', restore);
     document.title = previous;
+    document.documentElement.classList.remove(PRINTING_CLASS);
     pendingRestore = null;
     onDone();
   };
@@ -14,6 +17,7 @@ export function printWithTitle(title: string, onDone: () => void): void {
   pendingRestore = restore;
   window.addEventListener('afterprint', restore);
   document.title = title;
+  document.documentElement.classList.add(PRINTING_CLASS);
   window.print();
 }
 

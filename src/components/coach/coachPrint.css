@@ -2,12 +2,18 @@
   display: none;
 }
 
-@page {
-  margin: 14mm;
-}
-
 @media print {
-  body > *:not(.coach-print-root) {
+  html.coach-printing {
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  html.coach-printing body {
+    height: auto !important;
+    background: #fff !important;
+  }
+
+  html.coach-printing body > *:not(.coach-print-root) {
     display: none !important;
   }
 
@@ -23,8 +29,7 @@
     border: 1px solid #1a1a1a;
   }
 
-  .coach-print-root h3,
-  .coach-print-root .coach-print-keep {
+  .coach-print-root h3 {
     break-after: avoid;
   }
 
