@@ -6,9 +6,15 @@ import { dt } from './dashboardTheme';
 import { actionBtn as btn, h2, note, row, table } from './adminStyles';
 import { QueryState } from './PipelineHealth';
 
+function recorderOf(d: LikelyDuplicate): string {
+  return d.source === 'notetaker' ? "The notetaker's session" : "The recording bot's session";
+}
+
 function whatItIs(d: LikelyDuplicate): string {
   if (d.against === 'host-report') return 'An upload for a date the old system already reported';
-  return d.source === 'bot' ? "The recording bot's session, after an upload for the same class and date" : 'An upload for a class and date already uploaded';
+  if (d.against === 'another-copy')
+    return `${recorderOf(d)}, another recorder's copy of a class meeting that ${d.duplicateOf ?? 'another copy'} is the report of`;
+  return d.source === 'upload' ? 'An upload for a class and date already uploaded' : `${recorderOf(d)}, after an upload for the same class and date`;
 }
 
 export default function LikelyDuplicates() {
@@ -21,7 +27,7 @@ export default function LikelyDuplicates() {
       <h2 style={h2}>Likely duplicates</h2>
       <p style={{ fontSize: 15, color: dt.textMuted, margin: '0 0 20px' }}>
         Sessions held because another recording covers the same class and date. Drop one as a repeat of the session already
-        recorded, or score the recording bot's session instead of the upload while the upload's report is not delivered yet.
+        recorded, or score this copy instead of the one standing for the class meeting while nobody has been shown that report.
       </p>
       <QueryState query={duplicates} name="duplicates" label="the likely duplicates">
         {(list) =>
@@ -70,9 +76,11 @@ function DuplicateRow({ d, leader }: { d: LikelyDuplicate; leader: string }) {
         )}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" data-testid={`coach-duplicate-dismiss-${d.sourceSessionId}`} onClick={() => dismiss.mutate()} disabled={busy} style={btn}>
-          Drop as a repeat
-        </button>
+        {d.canDismiss && (
+          <button type="button" data-testid={`coach-duplicate-dismiss-${d.sourceSessionId}`} onClick={() => dismiss.mutate()} disabled={busy} style={btn}>
+            Drop as a repeat
+          </button>
+        )}
         {d.canScoreInstead && (
           <button type="button" data-testid={`coach-duplicate-score-${d.sourceSessionId}`} onClick={() => score.mutate()} disabled={busy} style={btn}>
             Score this one instead

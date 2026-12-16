@@ -39,6 +39,7 @@ const BOT_DUP = {
   duplicateOf: 'upload:00000000-0000-4000-8000-000000000001',
   against: 'upload',
   canScoreInstead: true,
+  canDismiss: true,
 };
 const HOST_DUP = {
   sourceSessionId: 'upload:00000000-0000-4000-8000-000000000002',
@@ -50,11 +51,24 @@ const HOST_DUP = {
   duplicateOf: 'host-2031-02-25',
   against: 'host-report',
   canScoreInstead: false,
+  canDismiss: true,
+};
+const COPY_DUP = {
+  sourceSessionId: 'notetaker:bot_harbor_0308',
+  source: 'notetaker',
+  coachId: LEADER_ID,
+  classKey: 'class:saturday',
+  title: 'Saturday Morning Study',
+  sessionDate: '2031-03-08',
+  duplicateOf: 'ff-bot-harbor-0308',
+  against: 'another-copy',
+  canScoreInstead: true,
+  canDismiss: false,
 };
 
-async function duplicatesApi(page: Page, opts: { scoreRefusal?: string } = {}) {
+async function duplicatesApi(page: Page, opts: { scoreRefusal?: string; list?: Array<Record<string, unknown>> } = {}) {
   const calls: Call[] = [];
-  let list = [BOT_DUP, HOST_DUP];
+  let list = opts.list ?? [BOT_DUP, HOST_DUP];
   await serve(page, (url) => url.href.startsWith(`${API}/coach/admin/duplicates`), (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname;
@@ -141,6 +155,19 @@ test.describe('Admin surfaces for rotating classes and likely duplicates (8.11)'
       `/coach/admin/duplicates/${encodeURIComponent(HOST_DUP.sourceSessionId)}/dismiss`,
       `/coach/admin/duplicates/${BOT_DUP.sourceSessionId}/score`,
     ]);
+  });
+
+  test("Another recorder's copy of a class meeting names the copy of record, and is dropped only once it is superseded", async ({ page }) => {
+    await useCoachApi(page, { admin: true, leaderAdmin: true });
+    const calls = await duplicatesApi(page, { list: [COPY_DUP] });
+    await page.goto('/coach');
+    await page.getByTestId('oversight-nav-duplicates').click();
+    const copy = page.getByTestId(`coach-duplicate-${COPY_DUP.sourceSessionId}`);
+    await expect(copy).toContainText("The notetaker's session, another recorder's copy of a class meeting that ff-bot-harbor-0308 is the report of");
+    await expect(copy.getByTestId(`coach-duplicate-dismiss-${COPY_DUP.sourceSessionId}`)).toHaveCount(0);
+    await copy.getByTestId(`coach-duplicate-score-${COPY_DUP.sourceSessionId}`).click();
+    await expect(page.getByTestId('coach-duplicates-empty')).toBeVisible();
+    expect(calls.map((c) => c.path)).toEqual([`/coach/admin/duplicates/${encodeURIComponent(COPY_DUP.sourceSessionId)}/score`]);
   });
 
   test("An admin scores the bot session instead of the upload: refused once the upload's report was delivered", async ({ page }) => {
