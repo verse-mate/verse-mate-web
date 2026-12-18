@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/contexts/AppContext';
 import { ApiError } from '@/api/client';
 import { checkSession, deleteAuthAccount } from '@/services/bibleService';
+import { forgetBadgeAccount } from '@/lib/badgeActivity';
 
 export type DeleteOutcome = 'deleted' | 'password-refused' | 'signed-out' | 'refused';
 
@@ -18,7 +19,7 @@ async function sessionState(): Promise<'valid' | 'expired' | 'unknown'> {
 }
 
 export function useDeleteAccount() {
-  const { signOut } = useApp();
+  const { state, signOut } = useApp();
   const navigate = useNavigate();
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +74,7 @@ export function useDeleteAccount() {
         return outcome;
       }
 
+      if (state.userId) forgetBadgeAccount(state.userId);
       await signOut();
       navigate('/login', { replace: true });
       setIsDeleting(false);
