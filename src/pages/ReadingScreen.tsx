@@ -125,7 +125,7 @@ export default function ReadingScreen() {
   const chapterEndRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const end = chapterEndRef.current;
-    if (!end || !chapter || typeof IntersectionObserver === 'undefined') return;
+    if (!end || !chapter?.verses.length || typeof IntersectionObserver === 'undefined') return;
     if (chapter.bookId !== state.bookId || chapter.chapter !== state.chapter) return;
     const observer = new IntersectionObserver(
       (entries) => {

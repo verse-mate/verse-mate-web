@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { nextArrow, renderAt } from './readingScreenArrows.harness';
 import { recordChapterRead } from '@/lib/badgeActivity';
+import { fetchChapter } from '@/services/bibleService';
 
 const observers = vi.hoisted(() => {
   window.history.replaceState(null, '', '/bible/romans/12');
@@ -79,5 +80,16 @@ describe('a chapter read to the end', { timeout: 20_000 }, () => {
     await screen.findByText('Romans 13, verse 1.', {}, { timeout: 10_000 });
     sentinelComesIntoView();
     await waitFor(() => expect(vi.mocked(recordChapterRead).mock.calls).toEqual([[45, 13]]));
+  });
+});
+
+describe('a chapter whose text never loaded', { timeout: 20_000 }, () => {
+  it('is not recorded when the end of the empty page comes into view', async () => {
+    vi.mocked(fetchChapter).mockImplementation(async (book, chapter) => ({ book, bookId: 45, chapter, verses: [] }));
+    renderAt('/bible/romans/12');
+    await waitFor(() => expect(vi.mocked(fetchChapter)).toHaveBeenCalled());
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+    sentinelComesIntoView();
+    expect(vi.mocked(recordChapterRead)).not.toHaveBeenCalled();
   });
 });
