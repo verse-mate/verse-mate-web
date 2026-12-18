@@ -159,7 +159,7 @@ describe('LexiconPopover definitions', () => {
 });
 
 describe('LexiconPopover badge activity', () => {
-  it('records the padded Strong’s number of the word whose definition opened', () => {
+  it('records the entry’s Strong’s number when a word’s definition opens', () => {
     const { word } = renderWord();
     fireEvent.contextMenu(word);
     expect(vi.mocked(recordWordLookedUp)).toHaveBeenCalledWith('G0025');
