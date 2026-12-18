@@ -176,4 +176,16 @@ describe('badge activity of a deleted account', () => {
     await waitFor(() => expect(account.signOut).toHaveBeenCalled());
     expect(JSON.parse(localStorage.getItem('versemate-badge-activity') ?? '{}').pending).toEqual({ u2: pendingFor(2) });
   });
+
+  it('stays dropped when a record lands while signing out', async () => {
+    const pendingFor = (book: number) => ({ chapters_read: [{ book_id: book, chapter_number: 1 }], chapters_heard: [], words_looked_up: [] });
+    account.signOut.mockImplementationOnce(async () => {
+      localStorage.setItem('versemate-badge-activity', JSON.stringify({ guest: pendingFor(0), pending: { u1: pendingFor(1) } }));
+    });
+    deleteAuthAccount.mockResolvedValueOnce({ ok: true, status: 200 });
+    await startDeletion();
+    await confirmWithPassword('secret');
+    await waitFor(() => expect(account.signOut).toHaveBeenCalled());
+    await waitFor(() => expect(JSON.parse(localStorage.getItem('versemate-badge-activity') ?? '{}').pending).toEqual({}));
+  });
 });

@@ -74,8 +74,9 @@ export function useDeleteAccount() {
         return outcome;
       }
 
-      if (state.userId) forgetBadgeAccount(state.userId);
+      const deletedUserId = state.userId;
       await signOut();
+      if (deletedUserId) forgetBadgeAccount(deletedUserId);
       navigate('/login', { replace: true });
       setIsDeleting(false);
       return 'deleted';
