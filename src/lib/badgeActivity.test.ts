@@ -8,7 +8,7 @@ const KEY = 'versemate-badge-activity';
 let calls: FetchCall[] = [];
 let answer: () => Promise<Response>;
 
-const ok = (rejected = { chapters_read: [], chapters_heard: [], words_looked_up: [] }) =>
+const ok = (rejected: { chapters_read: unknown[]; chapters_heard: unknown[]; words_looked_up: string[] } = { chapters_read: [], chapters_heard: [], words_looked_up: [] }) =>
   Promise.resolve(
     new Response(JSON.stringify({ chapters_read: 1, chapters_heard: 0, words_looked_up: 1, rejected }), {
       status: 200,
