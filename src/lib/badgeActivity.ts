@@ -80,6 +80,9 @@ function batchFor(userId: string): Activity | null {
   };
 }
 
+const size = (activity: Activity | undefined) =>
+  activity ? activity.chapters_read.length + activity.words_looked_up.length : 0;
+
 async function post(userId: string, batch: Activity, keepalive: boolean): Promise<boolean> {
   if (decodeJwtSub(getAccessToken() ?? '') !== userId) return false;
   const { response } = await postUserBadgeActivity({
@@ -87,7 +90,7 @@ async function post(userId: string, batch: Activity, keepalive: boolean): Promis
     body: { chapters_read: batch.chapters_read, words_looked_up: batch.words_looked_up },
     keepalive,
   });
-  if (!response.ok) return false;
+  if (!response.ok && response.status !== 400 && response.status !== 422) return false;
   const store = read();
   if (store.pending[userId]) store.pending[userId] = without(store.pending[userId], batch);
   write(store);
@@ -101,12 +104,14 @@ export async function sendBadgeActivity(): Promise<void> {
   }
   inFlight = true;
   try {
-    let userId = account;
-    let batch = userId ? batchFor(userId) : null;
-    while (userId && batch && (await post(userId, batch, false).catch(() => false))) {
+    for (;;) {
+      const userId = account;
+      const batch = userId ? batchFor(userId) : null;
+      if (!userId || !batch) break;
+      const before = size(read().pending[userId]);
+      if (!(await post(userId, batch, false).catch(() => false))) break;
+      if (size(read().pending[userId]) >= before) break;
       sendAgain = false;
-      userId = account;
-      batch = userId ? batchFor(userId) : null;
     }
   } finally {
     inFlight = false;

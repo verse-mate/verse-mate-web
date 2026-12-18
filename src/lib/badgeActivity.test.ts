@@ -21,6 +21,12 @@ const bodyOf = (call: FetchCall) => JSON.parse(String(call.init?.body));
 const stored = () => JSON.parse(localStorage.getItem(KEY) ?? 'null');
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const tokenFor = (sub: string) => `header.${btoa(JSON.stringify({ sub }))}.signature`;
+const pendingOf = (activity: Partial<{ chapters_read: unknown[]; words_looked_up: string[] }>) => ({
+  chapters_read: [],
+  chapters_heard: [],
+  words_looked_up: [],
+  ...activity,
+});
 
 function signedInAs(userId: string | null) {
   return renderHook(({ id }) => useBadgeActivity(id), { initialProps: { id: userId } });
@@ -107,6 +113,49 @@ describe('sending badge activity', () => {
     await vi.waitFor(() => expect(sends()).toHaveLength(2));
     expect(sends()[1].init?.keepalive).toBe(true);
     expect(bodyOf(sends()[1]).chapters_read).toEqual([{ book_id: 19, chapter_number: 23 }]);
+    hook.unmount();
+  });
+});
+
+describe('answers that settle a batch', () => {
+  it.each([401, 404, 429])('keeps a record the server answered with a %i', async (status) => {
+    answer = () => Promise.resolve(new Response('{}', { status }));
+    const hook = signedInAs('a');
+    recordChapterRead(1, 1);
+    await vi.waitFor(() => expect(sends()).toHaveLength(1));
+    await settle();
+    expect(stored().pending.a.chapters_read).toEqual([{ book_id: 1, chapter_number: 1 }]);
+    hook.unmount();
+  });
+
+  it.each([400, 422])('drops a batch the server refused as invalid with a %i', async (status) => {
+    answer = () => Promise.resolve(new Response('{}', { status }));
+    const hook = signedInAs('a');
+    recordWordLookedUp('G0025');
+    await vi.waitFor(() => expect(sends()).toHaveLength(1));
+    await vi.waitFor(() => expect(stored().pending.a.words_looked_up).toEqual([]));
+    hook.unmount();
+  });
+
+  it('drops the items a 200 answer lists as rejected', async () => {
+    answer = () => ok({ chapters_read: [], chapters_heard: [], words_looked_up: ['G0025'] });
+    const hook = signedInAs('a');
+    recordWordLookedUp('G0025');
+    await vi.waitFor(() => expect(sends()).toHaveLength(1));
+    await vi.waitFor(() => expect(stored().pending.a.words_looked_up).toEqual([]));
+    hook.unmount();
+  });
+
+  it('stops sending when a taken batch could not be cleared from storage', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ guest: pendingOf({}), pending: { a: pendingOf({ words_looked_up: ['G0025'] }) } }));
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError');
+    });
+    const hook = signedInAs('a');
+    await vi.waitFor(() => expect(sends()).toHaveLength(1));
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(sends()).toHaveLength(1);
+    setItem.mockRestore();
     hook.unmount();
   });
 });
