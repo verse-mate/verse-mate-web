@@ -5,6 +5,7 @@ import { postUserBadgeActivity } from '@/api/generated/sdk.gen';
 const KEY = 'versemate-badge-activity';
 const MAX_CHAPTERS = 1189;
 const MAX_WORDS = 1000;
+const LONGEST_WORD = 64;
 
 type Chapter = { book_id: number; chapter_number: number };
 type Activity = { chapters_read: Chapter[]; chapters_heard: Chapter[]; words_looked_up: string[] };
@@ -67,7 +68,7 @@ export function recordChapterRead(bookId: number, chapter: number) {
 }
 
 export function recordWordLookedUp(strongs: string) {
-  if (strongs) record({ ...empty(), words_looked_up: [strongs] });
+  if (strongs && strongs.length <= LONGEST_WORD) record({ ...empty(), words_looked_up: [strongs] });
 }
 
 function batchFor(userId: string): Activity | null {

@@ -159,6 +159,20 @@ describe('answers that settle a batch', () => {
     hook.unmount();
   });
 
+  it('never sends a word the server would refuse, so the rest of the batch still counts', async () => {
+    const hook = signedInAs('a');
+    answer = () => Promise.reject(new TypeError('offline'));
+    recordWordLookedUp(`G${'1'.repeat(70)}`);
+    recordWordLookedUp('G26');
+    recordChapterRead(43, 3);
+    await settle();
+    answer = () => ok();
+    window.dispatchEvent(new Event('online'));
+    await vi.waitFor(() => expect(stored().pending.a.chapters_read).toEqual([]));
+    expect(sends().map((call) => bodyOf(call).words_looked_up).flat()).not.toContain(`G${'1'.repeat(70)}`);
+    hook.unmount();
+  });
+
   it('sends more words than one request takes in several requests', async () => {
     const words = Array.from({ length: 1500 }, (_, i) => `G${i}`);
     localStorage.setItem(KEY, JSON.stringify({ guest: pendingOf({}), pending: { a: pendingOf({ words_looked_up: words }) } }));
