@@ -53,6 +53,17 @@ export function getAccessToken(): string | null {
   return readCookie(ACCESS_COOKIE);
 }
 
+export function decodeJwtSub(token: string): string | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof payload?.sub === 'string' ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
+
 export function setAccessToken(token: string | null) {
   if (token) writeCookie(ACCESS_COOKIE, token, SESSION_LIFETIME_SECONDS);
   else deleteCookie(ACCESS_COOKIE);

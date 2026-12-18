@@ -20,6 +20,7 @@ const sends = () => calls.filter((c) => c.url.endsWith('/user/badge-activity') &
 const bodyOf = (call: FetchCall) => JSON.parse(String(call.init?.body));
 const stored = () => JSON.parse(localStorage.getItem(KEY) ?? 'null');
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+const tokenFor = (sub: string) => `header.${btoa(JSON.stringify({ sub }))}.signature`;
 
 function signedInAs(userId: string | null) {
   return renderHook(({ id }) => useBadgeActivity(id), { initialProps: { id: userId } });
@@ -29,7 +30,7 @@ beforeEach(() => {
   localStorage.clear();
   calls = [];
   answer = () => ok();
-  setAccessToken('reader-token');
+  setAccessToken(tokenFor('a'));
   vi.stubGlobal(
     'fetch',
     vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -110,6 +111,19 @@ describe('sending badge activity', () => {
   });
 });
 
+describe('a tab whose account is not the signed-in one', () => {
+  it('sends nothing under another account’s token and keeps its records', async () => {
+    setAccessToken(tokenFor('b'));
+    const hook = signedInAs('a');
+    recordChapterRead(1, 1);
+    window.dispatchEvent(new Event('pagehide'));
+    await settle();
+    expect(sends()).toHaveLength(0);
+    expect(stored().pending.a.chapters_read).toEqual([{ book_id: 1, chapter_number: 1 }]);
+    hook.unmount();
+  });
+});
+
 describe('signed-out reading', () => {
   it('goes to the first account to sign in, and not to a second one', async () => {
     const hook = signedInAs(null);
@@ -141,6 +155,7 @@ describe('signed-out reading', () => {
 
     answer = () => ok();
     hook.rerender({ id: null });
+    setAccessToken(tokenFor('b'));
     hook.rerender({ id: 'b' });
     recordChapterRead(2, 2);
     await vi.waitFor(() => expect(sends()).toHaveLength(2));

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { apiClient } from '@/api/client';
+import { apiClient, decodeJwtSub, getAccessToken } from '@/api/client';
 import { postUserBadgeActivity } from '@/api/generated/sdk.gen';
 
 const KEY = 'versemate-badge-activity';
@@ -81,6 +81,7 @@ function batchFor(userId: string): Activity | null {
 }
 
 async function post(userId: string, batch: Activity, keepalive: boolean): Promise<boolean> {
+  if (decodeJwtSub(getAccessToken() ?? '') !== userId) return false;
   const { response } = await postUserBadgeActivity({
     client: apiClient,
     body: { chapters_read: batch.chapters_read, words_looked_up: batch.words_looked_up },

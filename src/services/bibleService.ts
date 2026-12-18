@@ -17,7 +17,7 @@ import {
   MostQuotedVerse,
   ExplanationType,
 } from './types';
-import { clearTokens, setAccessToken, getAccessToken, ApiError, API_BASE_URL } from '@/api/client';
+import { clearTokens, setAccessToken, getAccessToken, ApiError, API_BASE_URL, decodeJwtSub } from '@/api/client';
 import { apiClient, publicClient, quietClient, unwrap } from '@/api/client';
 import { textOrUndefined } from '@/api/values';
 import type { GetBibleSearchResponse, PostBibleHighlightAddResponse } from '@/api/generated/types.gen';
@@ -1086,17 +1086,6 @@ export interface AuthUser {
   hasPassword?: boolean;
   /** Stored language preference from /user/me (locale string like "en-US"). */
   preferredLanguage?: string;
-}
-
-function decodeJwtSub(token: string): string | null {
-  try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return typeof payload?.sub === 'string' ? payload.sub : null;
-  } catch {
-    return null;
-  }
 }
 
 async function identifyAfterAuth(
