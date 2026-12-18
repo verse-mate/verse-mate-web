@@ -33914,6 +33914,251 @@ export type GetUserResponses = {
 
 export type GetUserResponse = GetUserResponses[keyof GetUserResponses];
 
+export type GetUserBadgeActivityData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/badge-activity';
+};
+
+export type GetUserBadgeActivityErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetUserBadgeActivityError = GetUserBadgeActivityErrors[keyof GetUserBadgeActivityErrors];
+
+export type GetUserBadgeActivityResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        chapters_heard: Array<{
+            /**
+             * Book id, 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+        }>;
+        chapters_read: Array<{
+            /**
+             * Book id, 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+        }>;
+        /**
+         * Strong's numbers, 4-digit zero-padded (G0026)
+         */
+        words_looked_up: Array<string>;
+    };
+};
+
+export type GetUserBadgeActivityResponse = GetUserBadgeActivityResponses[keyof GetUserBadgeActivityResponses];
+
+export type PostUserBadgeActivityData = {
+    body: {
+        /**
+         * Bible chapters listened to the end
+         */
+        chapters_heard?: Array<{
+            /**
+             * Book id, 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+        }>;
+        /**
+         * Chapters read to the end
+         */
+        chapters_read?: Array<{
+            /**
+             * Book id, 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+        }>;
+        /**
+         * Strong's numbers whose definition was opened, e.g. G26, g0026 or H430
+         */
+        words_looked_up?: Array<string>;
+    };
+    path?: never;
+    query?: never;
+    url: '/user/badge-activity';
+};
+
+export type PostUserBadgeActivityErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostUserBadgeActivityError = PostUserBadgeActivityErrors[keyof PostUserBadgeActivityErrors];
+
+export type PostUserBadgeActivityResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * Chapters the account has heard
+         */
+        chapters_heard: string | number;
+        /**
+         * Chapters the account has read
+         */
+        chapters_read: string | number;
+        /**
+         * Items not counted: no such Bible chapter, or not a Strong's number
+         */
+        rejected: {
+            chapters_heard: Array<{
+                /**
+                 * Book id, 1 (Genesis) to 66 (Revelation)
+                 */
+                book_id: string | number;
+                chapter_number: string | number;
+            }>;
+            chapters_read: Array<{
+                /**
+                 * Book id, 1 (Genesis) to 66 (Revelation)
+                 */
+                book_id: string | number;
+                chapter_number: string | number;
+            }>;
+            words_looked_up: Array<string>;
+        };
+        /**
+         * Words the account has looked up
+         */
+        words_looked_up: string | number;
+    };
+};
+
+export type PostUserBadgeActivityResponse = PostUserBadgeActivityResponses[keyof PostUserBadgeActivityResponses];
+
 export type GetUserMeData = {
     body?: never;
     path?: never;
