@@ -158,6 +158,16 @@ describe('answers that settle a batch', () => {
     setItem.mockRestore();
     hook.unmount();
   });
+
+  it('sends more words than one request takes in several requests', async () => {
+    const words = Array.from({ length: 1500 }, (_, i) => `G${i}`);
+    localStorage.setItem(KEY, JSON.stringify({ guest: pendingOf({}), pending: { a: pendingOf({ words_looked_up: words }) } }));
+    const hook = signedInAs('a');
+    await vi.waitFor(() => expect(sends()).toHaveLength(2));
+    expect(sends().map((call) => bodyOf(call).words_looked_up.length)).toEqual([1000, 500]);
+    await vi.waitFor(() => expect(stored().pending.a.words_looked_up).toEqual([]));
+    hook.unmount();
+  });
 });
 
 describe('a tab whose account is not the signed-in one', () => {
