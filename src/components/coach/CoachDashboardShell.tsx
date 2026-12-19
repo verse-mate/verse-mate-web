@@ -21,6 +21,7 @@ import { useCoachMe, useEmailCheck } from '@/hooks/useCoach';
 import { useLearningOpen } from '@/hooks/useCoachLearning';
 import LearningOffer from './learning/LearningOffer';
 import { LEARN } from './learning/ui';
+import { isCoachInApp } from './coachInApp';
 
 type Page = 'home' | 'sessions' | 'trends';
 
@@ -325,9 +326,11 @@ export function CoachGate({
           This account isn’t set up for Bible-study coaching yet. If you lead a group and expect feedback here,
           reach out to your coach.
         </p>
-        <button style={secondaryBtn} onClick={() => navigate('/read')}>
-          Back to reading
-        </button>
+        {!isCoachInApp() && (
+          <button style={secondaryBtn} onClick={() => navigate('/read')}>
+            Back to reading
+          </button>
+        )}
       </div>
       } />
     );

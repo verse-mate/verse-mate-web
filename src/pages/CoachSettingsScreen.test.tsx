@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
@@ -59,7 +59,18 @@ beforeEach(() => {
   vi.mocked(coachService.saveCoachBibleCoach).mockResolvedValue('Bryan Bailey');
 });
 
+afterEach(() => {
+  sessionStorage.clear();
+});
+
 describe('CoachSettingsScreen', () => {
+  it('offers no way into the reading app when opened inside the mobile app, which has its own settings and sign-out', async () => {
+    sessionStorage.setItem('coach_in_app', '1');
+    renderScreen();
+    expect(await screen.findByTestId('coach-settings-email-input')).toBeInTheDocument();
+    expect(screen.queryByTestId('coach-settings-app-settings')).not.toBeInTheDocument();
+  });
+
   it('shows profile, church affiliation, and Bible-coach picker (no Bible-app prefs)', async () => {
     renderScreen();
 

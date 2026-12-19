@@ -39,6 +39,7 @@ import {
 import { CoachAuthError } from '@/services/coachService';
 import { sendVerificationEmail } from '@/services/emailVerification';
 import { type Check, type Continue, type Grade, type Lesson, type ProgramState, learning, refusalOf } from '@/services/coachLearning';
+import { isCoachInApp } from '@/components/coach/coachInApp';
 
 const card: CSSProperties = { border: `1px solid ${dt.cardBorder}`, borderRadius: 14, padding: 'clamp(18px, 3vw, 26px)', background: dt.cardBg };
 const panel: CSSProperties = { background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 14, padding: '20px 22px' };
@@ -117,7 +118,7 @@ function NotOpen({ p, viewer }: { p: ProgramState; viewer: { nav: NavKey; active
             </p>
           </div>
         )}
-        <Btn kind="outline" to="/read">Back to reading</Btn>
+        {!isCoachInApp() && <Btn kind="outline" to="/read">Back to reading</Btn>}
       </Centered>
     </Shell>
   );

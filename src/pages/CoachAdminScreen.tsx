@@ -322,7 +322,7 @@ function RosterView({
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {alpha.map((l) => (
-            <RosterRow key={l.id} leader={l} last3={(series.get(l.id) ?? []).slice(-3)} onOpen={() => onOpenLeader(l.id)} />
+            <RosterRow key={l.id} leader={l} last3={(series.get(l.id) ?? []).slice(-3)} onOpen={() => onOpenLeader(l.id)} phone={phone} />
           ))}
         </div>
       )}
@@ -330,7 +330,7 @@ function RosterView({
   );
 }
 
-function RosterRow({ leader, last3, onOpen }: { leader: CoachSummary; last3: number[]; onOpen: () => void }) {
+function RosterRow({ leader, last3, onOpen, phone }: { leader: CoachSummary; last3: number[]; onOpen: () => void; phone: boolean }) {
   const { rubric } = useRubric();
   const bandLabels = bandLabelsOf(rubric);
   const st = leader.latest
@@ -339,7 +339,6 @@ function RosterRow({ leader, last3, onOpen }: { leader: CoachSummary; last3: num
   const score = leader.latest ? Math.round(leader.latest.score) : null;
   // Prefer the real last-3 monthly composites; fall back to the latest score.
   const chips = (last3.length > 0 ? last3 : score != null ? [score] : []).map((v) => ({ v: Math.round(v), ...compBand(v, rubric) }));
-  const phone = useMediaQuery(PHONE);
   return (
     <button type="button" onClick={onOpen} data-testid={`oversight-roster-${leader.id}`} style={phone ? rosterRowPhone : rosterRow}>
       <div style={{ width: phone ? 44 : 52, height: phone ? 44 : 52, borderRadius: 12, background: st.bg, color: st.c, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 15 }}>{initialsOf(leader.name)}</div>
@@ -1419,8 +1418,7 @@ const PHONE = '(max-width: 640px)';
 const rosterRowPhone: React.CSSProperties = {
   ...rosterRow,
   gridTemplateColumns: '44px minmax(0, 1fr) auto',
-  columnGap: 12,
-  rowGap: 10,
+  gap: '10px 12px',
   padding: '14px 16px',
 };
 

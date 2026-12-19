@@ -39,6 +39,7 @@ describe('FeatureOnboarding', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    sessionStorage.clear();
   });
 
   it('shows the welcome screen first on a fresh visit', () => {
@@ -90,7 +91,6 @@ describe('FeatureOnboarding', () => {
       </MemoryRouter>,
     );
     expect(screen.queryByText(SCREEN_TITLES[0])).toBeNull();
-    sessionStorage.clear();
   });
 
   it('does not show once the seen flag is already set', () => {

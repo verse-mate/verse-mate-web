@@ -335,7 +335,7 @@ export function CoachStateBoundary({ loading, authError, error, onRetry, childre
           This account isn’t set up for Bible-study coaching yet. If you lead a group and expect feedback here,
           reach out to your coach.
         </p>
-        <button style={secondaryBtn} onClick={() => navigate('/read')}>Back to reading</button>
+        {!isCoachInApp() && <button style={secondaryBtn} onClick={() => navigate('/read')}>Back to reading</button>}
       </div>
     );
   }

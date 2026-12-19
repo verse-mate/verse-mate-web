@@ -4,6 +4,7 @@ import { dt } from '@/components/coach/dashboardTheme';
 import { useLearningState } from '@/hooks/useCoachLearning';
 import type { ProgramState } from '@/services/coachLearning';
 import { Btn, LEARN, Progress, h2, lead, muted } from './ui';
+import { isCoachInApp } from '../coachInApp';
 
 const card: CSSProperties = { border: `1px solid ${dt.cardBorder}`, borderRadius: 14, padding: 'clamp(18px, 3vw, 26px)', background: dt.cardBg };
 
@@ -77,7 +78,7 @@ export default function LearningOffer({ confirm, fallback }: { confirm?: boolean
           <Btn kind={confirm ? 'outline' : 'primary'} to={LEARN.path}>
             {started ? 'Open the program' : 'Start the learning program'}
           </Btn>
-          <Btn kind="outline" to="/read">Back to reading</Btn>
+          {!isCoachInApp() && <Btn kind="outline" to="/read">Back to reading</Btn>}
         </div>
       </div>
     </div>
