@@ -63,6 +63,18 @@ describe('sending badge activity', () => {
     hook.unmount();
   });
 
+  it('sends what an earlier visit kept when the reader opens the page again', async () => {
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ guest: pendingOf({}), pending: { a: pendingOf({ chapters_read: [{ book_id: 8, chapter_number: 2 }] }) } }),
+    );
+    const hook = signedInAs('a');
+    await vi.waitFor(() => expect(sends()).toHaveLength(1));
+    expect(bodyOf(sends()[0])).toEqual({ chapters_read: [{ book_id: 8, chapter_number: 2 }], words_looked_up: [] });
+    await vi.waitFor(() => expect(stored().pending.a.chapters_read).toEqual([]));
+    hook.unmount();
+  });
+
   it('keeps a record whose send failed and sends it when the browser is back online', async () => {
     answer = () => Promise.reject(new TypeError('Failed to fetch'));
     const hook = signedInAs('a');
