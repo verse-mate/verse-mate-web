@@ -362,12 +362,16 @@ export function LessonContent({ lesson, place, admin = false }: { lesson: Lesson
         {lesson.passages.length > 0 && (
           <aside aria-labelledby="learning-passages" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
             <h2 id="learning-passages" style={{ fontSize: 14, fontWeight: 700, margin: '0 6px 0 0' }}>Passages</h2>
-            {lesson.passages.map((ps) => (
-              <a key={passageRef(ps)} href={passageHref(ps)} data-testid="learning-passage" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', minHeight: 44, padding: '10px 14px', border: `1px solid ${dt.cardBorder}`, borderRadius: 10, textDecoration: 'none', color: dt.textPrimary, background: dt.innerBg }}>
-                <span style={{ fontFamily: dt.serif, fontSize: 17, whiteSpace: 'nowrap' }}>{passageRef(ps)}</span>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: dt.goldHover, whiteSpace: 'nowrap' }}>Open in the reader</span>
-              </a>
-            ))}
+            {lesson.passages.map((ps) =>
+              isCoachInApp() ? (
+                <span key={passageRef(ps)} data-testid="learning-passage" style={{ ...passageChip, fontFamily: dt.serif, fontSize: 17, whiteSpace: 'nowrap' }}>{passageRef(ps)}</span>
+              ) : (
+                <a key={passageRef(ps)} href={passageHref(ps)} data-testid="learning-passage" style={{ ...passageChip, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', textDecoration: 'none' }}>
+                  <span style={{ fontFamily: dt.serif, fontSize: 17, whiteSpace: 'nowrap' }}>{passageRef(ps)}</span>
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: dt.goldHover, whiteSpace: 'nowrap' }}>Open in the reader</span>
+                </a>
+              ),
+            )}
           </aside>
         )}
         <div style={{ minWidth: 0, display: 'grid', gap: 24 }}>
@@ -785,3 +789,7 @@ function ConfirmButton() {
     </span>
   );
 }
+
+const passageChip: React.CSSProperties = {
+  minHeight: 44, padding: '10px 14px', border: `1px solid ${dt.cardBorder}`, borderRadius: 10, color: dt.textPrimary, background: dt.innerBg, boxSizing: 'border-box',
+};
