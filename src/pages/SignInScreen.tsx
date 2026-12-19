@@ -8,6 +8,7 @@ import { Mail, ArrowLeft } from 'lucide-react';
 import ScreenHeader from '@/components/ScreenHeader';
 import { vmTokens } from '@/styles/themeStyles';
 import { startSSOSignIn } from '@/lib/ssoCallback';
+import { isCoachInApp } from '@/components/coach/coachInApp';
 import {
   login as apiLogin,
   signup as apiSignup,
@@ -329,7 +330,7 @@ export default function SignInScreen({ initialMode = 'signin' }: SignInScreenPro
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
       <ScreenHeader
         title={isSignup ? 'Create Account' : 'Sign In'}
-        onBack={() => navigate('/menu')}
+        onBack={() => navigate(isCoachInApp() ? '/coach' : '/menu')}
         backTestId="login-back-button"
       />
 
