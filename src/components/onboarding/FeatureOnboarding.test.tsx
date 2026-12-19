@@ -82,6 +82,17 @@ describe('FeatureOnboarding', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
+  it('stays off the coaching portal opened from the mobile app, which runs its own onboarding', () => {
+    sessionStorage.setItem('coach_in_app', '1');
+    render(
+      <MemoryRouter initialEntries={['/coach']}>
+        <FeatureOnboarding />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(SCREEN_TITLES[0])).toBeNull();
+    sessionStorage.clear();
+  });
+
   it('does not show once the seen flag is already set', () => {
     localStorage.setItem(STORAGE_KEY, '1');
     renderOnboarding();
