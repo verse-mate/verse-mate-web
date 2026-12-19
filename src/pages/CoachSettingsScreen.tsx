@@ -38,6 +38,7 @@ import {
   textInputStyle,
   vmTokens,
 } from '@/styles/themeStyles';
+import { isCoachInApp } from '@/components/coach/coachInApp';
 
 export default function CoachSettingsScreen() {
   const navigate = useNavigate();
@@ -91,34 +92,34 @@ export default function CoachSettingsScreen() {
               </>
             )}
 
-            {/* Bridge to the app-wide reading preferences we intentionally
-                leave off this page. */}
-            <button
-              type="button"
-              onClick={() => navigate('/menu/settings')}
-              data-testid="coach-settings-app-settings"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 8,
-                padding: '14px 16px',
-                borderRadius: 12,
-                border: `1px solid ${vmTokens.divider}`,
-                background: vmTokens.surfaceRaisedBg,
-                color: vmTokens.textPrimary,
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
-            >
-              <span style={{ fontSize: 13.5, fontWeight: 600 }}>
-                VerseMate app settings
-                <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: vmTokens.textTertiary, marginTop: 2 }}>
-                  Bible version, language, font size, theme
+            {!isCoachInApp() && (
+              <button
+                type="button"
+                onClick={() => navigate('/menu/settings')}
+                data-testid="coach-settings-app-settings"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  padding: '14px 16px',
+                  borderRadius: 12,
+                  border: `1px solid ${vmTokens.divider}`,
+                  background: vmTokens.surfaceRaisedBg,
+                  color: vmTokens.textPrimary,
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                }}
+              >
+                <span style={{ fontSize: 13.5, fontWeight: 600 }}>
+                  VerseMate app settings
+                  <span style={{ display: 'block', fontSize: 12, fontWeight: 400, color: vmTokens.textTertiary, marginTop: 2 }}>
+                    Bible version, language, font size, theme
+                  </span>
                 </span>
-              </span>
-              <ArrowUpRight size={16} style={{ color: vmTokens.textTertiary }} />
-            </button>
+                <ArrowUpRight size={16} style={{ color: vmTokens.textTertiary }} />
+              </button>
+            )}
           </div>
         </CoachStateBoundary>
       </div>

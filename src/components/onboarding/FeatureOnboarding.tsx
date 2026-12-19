@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { vmTokens } from '@/styles/themeStyles';
+import { isCoachInApp } from '@/components/coach/coachInApp';
 
 /**
  * FeatureOnboarding — first-run onboarding shown the first time a visitor opens
@@ -973,7 +974,7 @@ export default function FeatureOnboarding() {
     location.pathname.startsWith('/logout') ||
     location.pathname.startsWith('/class/');
 
-  const open = visible && !onAuthRoute;
+  const open = visible && !onAuthRoute && !isCoachInApp();
 
   const finish = useCallback(() => {
     setVisible(false);

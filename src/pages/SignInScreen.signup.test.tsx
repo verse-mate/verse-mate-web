@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { login, signup } from '@/services/bibleService';
@@ -96,5 +96,24 @@ describe('the email sign-up form', () => {
     fireEvent.click(screen.getByTestId('login-submit'));
 
     await waitFor(() => expect(login).toHaveBeenCalledWith('ruth@example.com', 'an old long passphrase'));
+  });
+});
+
+describe('the sign-in back button', () => {
+  afterEach(() => sessionStorage.clear());
+
+  it('returns to the coaching portal, not the reading app, when opened inside the mobile app', () => {
+    sessionStorage.setItem('coach_in_app', '1');
+    render(
+      <MemoryRouter initialEntries={['/login']}>
+        <Routes>
+          <Route path="/login" element={<SignInScreen initialMode="signin" />} />
+          <Route path="/coach" element={<p>coach portal</p>} />
+          <Route path="/menu" element={<p>reading app menu</p>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByTestId('login-back-button'));
+    expect(screen.getByText('coach portal')).toBeInTheDocument();
   });
 });

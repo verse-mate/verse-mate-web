@@ -216,6 +216,19 @@ describe('a lesson', () => {
     expect(L.video).not.toHaveBeenCalled();
   });
 
+  it('names each passage without a link into the reader when opened inside the mobile app', async () => {
+    sessionStorage.setItem('coach_in_app', '1');
+    try {
+      L.lesson.mockResolvedValue(lesson());
+      at('/coach/learning/lessons/13', learner);
+      const passage = await screen.findByTestId('learning-passage');
+      expect(passage.textContent).toContain('John 3:16–18');
+      expect(passage.closest('a')).toBeNull();
+    } finally {
+      sessionStorage.clear();
+    }
+  });
+
   it('plays the video from the address the playback call returns', async () => {
     L.lesson.mockResolvedValue(lesson({ hasVideo: true }));
     L.video.mockResolvedValue({ url: 'https://store.test/v?sig=1', type: 'video/webm' });

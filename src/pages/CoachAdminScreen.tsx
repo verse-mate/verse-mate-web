@@ -23,6 +23,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useApp } from '@/contexts/AppContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   useAdminCoaches,
   useAdminMonthly,
@@ -212,6 +213,7 @@ function RosterView({
   onInvite: () => void;
   onViewTrends: () => void;
 }) {
+  const phone = useMediaQuery(PHONE);
   const month = currentMonth();
   const monthlyQuery = useAdminMonthly(month);
   const monthly = monthlyQuery.data;
@@ -281,7 +283,7 @@ function RosterView({
       </div>
 
       {/* Status mix */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 300px', gap: 20, marginBottom: 34 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: phone ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 300px', gap: 20, marginBottom: 34 }}>
         <div style={{ ...innerCard, padding: '20px 22px 12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
             <span style={{ ...kicker, marginBottom: 0 }}>PROGRAM COMPOSITE · LAST {programLine.length || 3} MONTHS</span>
@@ -320,7 +322,7 @@ function RosterView({
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {alpha.map((l) => (
-            <RosterRow key={l.id} leader={l} last3={(series.get(l.id) ?? []).slice(-3)} onOpen={() => onOpenLeader(l.id)} />
+            <RosterRow key={l.id} leader={l} last3={(series.get(l.id) ?? []).slice(-3)} onOpen={() => onOpenLeader(l.id)} phone={phone} />
           ))}
         </div>
       )}
@@ -328,7 +330,7 @@ function RosterView({
   );
 }
 
-function RosterRow({ leader, last3, onOpen }: { leader: CoachSummary; last3: number[]; onOpen: () => void }) {
+function RosterRow({ leader, last3, onOpen, phone }: { leader: CoachSummary; last3: number[]; onOpen: () => void; phone: boolean }) {
   const { rubric } = useRubric();
   const bandLabels = bandLabelsOf(rubric);
   const st = leader.latest
@@ -338,13 +340,13 @@ function RosterRow({ leader, last3, onOpen }: { leader: CoachSummary; last3: num
   // Prefer the real last-3 monthly composites; fall back to the latest score.
   const chips = (last3.length > 0 ? last3 : score != null ? [score] : []).map((v) => ({ v: Math.round(v), ...compBand(v, rubric) }));
   return (
-    <button type="button" onClick={onOpen} data-testid={`oversight-roster-${leader.id}`} style={rosterRow}>
-      <div style={{ width: 52, height: 52, borderRadius: 12, background: st.bg, color: st.c, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 15 }}>{initialsOf(leader.name)}</div>
+    <button type="button" onClick={onOpen} data-testid={`oversight-roster-${leader.id}`} style={phone ? rosterRowPhone : rosterRow}>
+      <div style={{ width: phone ? 44 : 52, height: phone ? 44 : 52, borderRadius: 12, background: st.bg, color: st.c, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 15 }}>{initialsOf(leader.name)}</div>
       <div style={{ minWidth: 0 }}>
         <div style={{ fontWeight: 700, fontSize: 17 }}>{leader.name}</div>
         <div style={{ fontSize: 13.5, color: dt.textLight, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{leader.group} · {leader.sessionCount} session{leader.sessionCount === 1 ? '' : 's'}</div>
       </div>
-      <div>
+      <div style={phone ? { gridColumn: '2 / -1' } : undefined}>
         <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '.08em', color: dt.textLighter, marginBottom: 5 }}>LAST 3 CLASSES</div>
         {chips.length > 0 ? (
           <div style={{ display: 'flex', gap: 6 }}>
@@ -356,13 +358,13 @@ function RosterRow({ leader, last3, onOpen }: { leader: CoachSummary; last3: num
           <div style={{ fontSize: 12.5, color: '#B0A992' }}>Awaiting first session</div>
         )}
       </div>
-      <div style={{ textAlign: 'right' }}>
+      <div style={{ textAlign: 'right', ...(phone ? { gridRow: 1, gridColumn: 3 } : {}) }}>
         <div style={{ fontWeight: 700, fontSize: 22, fontVariantNumeric: 'tabular-nums', lineHeight: 1, marginBottom: 6 }}>{score ?? '—'}</div>
         {leader.latest && (
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700, color: st.c, background: st.bg, padding: '4px 10px', borderRadius: 99 }}>{leader.latest.status}</div>
         )}
       </div>
-      <div style={{ color: '#C4BDAE', fontSize: 16 }}>›</div>
+      {!phone && <div style={{ color: '#C4BDAE', fontSize: 16 }}>›</div>}
     </button>
   );
 }
@@ -524,6 +526,7 @@ function StrengthsGrowth({ summary }: { summary: LeaderMonthlySummary }) {
 function Development({ trends, latest, monthly }: { trends: CoachTrends | undefined; latest: CoachReport; monthly: LeaderMonthlySummary | null }) {
   // Cluster names and order from the served rubric (task 8.2).
   const { rubric } = useRubric();
+  const phone = useMediaQuery(PHONE);
   const scoreSeries = trends?.scoreSeries ?? [];
   const trendValues = scoreSeries.slice(-7).map((p) => Math.round(p.score));
   const trendLabels = scoreSeries.slice(-7).map((p) => shortDate(p.date));
@@ -571,7 +574,7 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
         {trendValues.length > 0 ? <BandedTrend values={trendValues} labels={trendLabels} bands={rubric?.statusBands ?? []} /> : <div style={{ padding: '30px 0', textAlign: 'center', color: dt.textLight, fontSize: 13 }}>Trend appears after a couple of scored sessions.</div>}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 380px) minmax(0, 1fr)', gap: 16, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: phone ? 'minmax(0, 1fr)' : 'minmax(0, 380px) minmax(0, 1fr)', gap: 16, marginBottom: 16 }}>
         <div style={innerCard}>
           <div style={{ ...kicker, marginBottom: 6 }}>{`${vals.length}-DIMENSION SHAPE`}</div>
           <RadarChart vals={vals} avg={avg} />
@@ -1408,6 +1411,15 @@ const rosterRow: React.CSSProperties = {
   cursor: 'pointer',
   width: '100%',
   textAlign: 'left',
+};
+
+const PHONE = '(max-width: 640px)';
+
+const rosterRowPhone: React.CSSProperties = {
+  ...rosterRow,
+  gridTemplateColumns: '44px minmax(0, 1fr) auto',
+  gap: '10px 12px',
+  padding: '14px 16px',
 };
 
 // Leader names render as buttons that open the leader's dedicated page.
