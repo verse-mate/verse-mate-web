@@ -21721,6 +21721,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -21747,6 +21752,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -21773,6 +21783,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -22040,6 +22055,11 @@
             "name": "insight_type",
             "required": false,
             "schema": {
+              "enum": [
+                "summary",
+                "byline",
+                "detailed"
+              ],
               "type": "string"
             }
           }
@@ -22273,6 +22293,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -22299,6 +22324,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -22325,6 +22355,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -104297,7 +104332,7 @@
                   "words_looked_up": {
                     "description": "Strong's numbers whose definition was opened, e.g. G26, g0026 or H430",
                     "items": {
-                      "maxLength": 16,
+                      "maxLength": 64,
                       "type": "string"
                     },
                     "maxItems": 1000,
@@ -104394,7 +104429,7 @@
                   "words_looked_up": {
                     "description": "Strong's numbers whose definition was opened, e.g. G26, g0026 or H430",
                     "items": {
-                      "maxLength": 16,
+                      "maxLength": 64,
                       "type": "string"
                     },
                     "maxItems": 1000,
@@ -104491,7 +104526,7 @@
                   "words_looked_up": {
                     "description": "Strong's numbers whose definition was opened, e.g. G26, g0026 or H430",
                     "items": {
-                      "maxLength": 16,
+                      "maxLength": 64,
                       "type": "string"
                     },
                     "maxItems": 1000,

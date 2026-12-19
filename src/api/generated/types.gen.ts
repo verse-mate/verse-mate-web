@@ -7227,7 +7227,7 @@ export type PostBibleBookBookmarkAddData = {
     body: {
         book_id: number;
         chapter_number: number;
-        insight_type?: string;
+        insight_type?: 'summary' | 'byline' | 'detailed';
         user_id: string;
     };
     path?: never;
@@ -7330,7 +7330,7 @@ export type DeleteBibleBookBookmarkRemoveData = {
         user_id: string;
         book_id: string;
         chapter_number: string;
-        insight_type?: string;
+        insight_type?: 'summary' | 'byline' | 'detailed';
     };
     url: '/bible/book/bookmark/remove';
 };
@@ -7427,7 +7427,7 @@ export type PostBibleBookBookmarkRemoveData = {
     body: {
         book_id: number;
         chapter_number: number;
-        insight_type?: string;
+        insight_type?: 'summary' | 'byline' | 'detailed';
         user_id: string;
     };
     path?: never;
