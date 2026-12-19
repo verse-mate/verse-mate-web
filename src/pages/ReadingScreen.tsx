@@ -36,6 +36,7 @@ import { DEFAULT_LANGUAGE } from '@/edge/config';
 import { OVERLAY_MODAL_WIDTH, OVERLAY_MODAL_HEIGHT } from '@/constants/overlayModal';
 import { loadAlignmentFor, type ChapterAlignment } from '@versemate/lexicon';
 import { vmTokens } from '@/styles/themeStyles';
+import { recordChapterRead } from '@/lib/badgeActivity';
 
 // Style primitives come from @/styles/themeStyles so colors flip with the
 // active theme. Hex values that are intentionally constant across themes
@@ -120,6 +121,23 @@ export default function ReadingScreen() {
   useEffect(() => {
     fetchBooks().then(setBooks);
   }, []);
+
+  const chapterEndRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const end = chapterEndRef.current;
+    if (!end || !chapter?.verses.length || typeof IntersectionObserver === 'undefined') return;
+    if (chapter.bookId !== state.bookId || chapter.chapter !== state.chapter) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        recordChapterRead(chapter.bookId, chapter.chapter);
+      },
+      { root: scrollRef.current },
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [chapter, state.bookId, state.chapter]);
 
   useEffect(() => {
     fetchChapter(state.book, state.chapter, state.version).then(setChapter);
@@ -742,6 +760,7 @@ export default function ReadingScreen() {
             ));
           })()}
         </div>
+        <div ref={chapterEndRef} aria-hidden="true" />
 
         </main>{/* end .reading-inner */}
         </div>{/* end .reading-scroll */}

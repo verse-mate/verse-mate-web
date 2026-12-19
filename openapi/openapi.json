@@ -21721,6 +21721,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -21747,6 +21752,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -21773,6 +21783,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -22040,6 +22055,11 @@
             "name": "insight_type",
             "required": false,
             "schema": {
+              "enum": [
+                "summary",
+                "byline",
+                "detailed"
+              ],
               "type": "string"
             }
           }
@@ -22273,6 +22293,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -22299,6 +22324,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -22325,6 +22355,11 @@
                     "type": "number"
                   },
                   "insight_type": {
+                    "enum": [
+                      "summary",
+                      "byline",
+                      "detailed"
+                    ],
                     "type": "string"
                   },
                   "user_id": {
@@ -103909,6 +103944,937 @@
           }
         },
         "summary": "Get all users",
+        "tags": [
+          "User"
+        ]
+      }
+    },
+    "/user/badge-activity": {
+      "get": {
+        "description": "Every chapter the signed-in account has read to the end or listened to the end, and every Strong's word it has looked up",
+        "operationId": "getUserBadge-activity",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "chapters_heard": {
+                      "items": {
+                        "properties": {
+                          "book_id": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                          },
+                          "chapter_number": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "book_id",
+                          "chapter_number"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "chapters_read": {
+                      "items": {
+                        "properties": {
+                          "book_id": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                          },
+                          "chapter_number": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "book_id",
+                          "chapter_number"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "words_looked_up": {
+                      "description": "Strong's numbers, 4-digit zero-padded (G0026)",
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "chapters_read",
+                    "chapters_heard",
+                    "words_looked_up"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 200"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 400"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {},
+                        "details": {
+                          "additionalProperties": true,
+                          "properties": {},
+                          "type": "object"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "retryAfter": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Response for status 401"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 422"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 429"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 500"
+          }
+        },
+        "summary": "Get badge activity",
+        "tags": [
+          "User"
+        ]
+      },
+      "post": {
+        "description": "Adds chapters read or heard to the end and Strong's words looked up to the signed-in account. Each counts once; sending one again changes nothing. Items that are not a Bible chapter or a Strong's number come back in rejected and the rest is saved.",
+        "operationId": "postUserBadge-activity",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "chapters_heard": {
+                    "description": "Bible chapters listened to the end",
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "book_id",
+                        "chapter_number"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1189,
+                    "type": "array"
+                  },
+                  "chapters_read": {
+                    "description": "Chapters read to the end",
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "book_id",
+                        "chapter_number"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1189,
+                    "type": "array"
+                  },
+                  "words_looked_up": {
+                    "description": "Strong's numbers whose definition was opened, e.g. G26, g0026 or H430",
+                    "items": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "chapters_heard": {
+                    "description": "Bible chapters listened to the end",
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "book_id",
+                        "chapter_number"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1189,
+                    "type": "array"
+                  },
+                  "chapters_read": {
+                    "description": "Chapters read to the end",
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "book_id",
+                        "chapter_number"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1189,
+                    "type": "array"
+                  },
+                  "words_looked_up": {
+                    "description": "Strong's numbers whose definition was opened, e.g. G26, g0026 or H430",
+                    "items": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "chapters_heard": {
+                    "description": "Bible chapters listened to the end",
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "book_id",
+                        "chapter_number"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1189,
+                    "type": "array"
+                  },
+                  "chapters_read": {
+                    "description": "Chapters read to the end",
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "book_id",
+                        "chapter_number"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1189,
+                    "type": "array"
+                  },
+                  "words_looked_up": {
+                    "description": "Strong's numbers whose definition was opened, e.g. G26, g0026 or H430",
+                    "items": {
+                      "maxLength": 64,
+                      "type": "string"
+                    },
+                    "maxItems": 1000,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "chapters_heard": {
+                      "anyOf": [
+                        {
+                          "default": 0,
+                          "format": "integer",
+                          "type": "string"
+                        },
+                        {
+                          "description": "Chapters the account has heard",
+                          "type": "integer"
+                        }
+                      ],
+                      "description": "Chapters the account has heard"
+                    },
+                    "chapters_read": {
+                      "anyOf": [
+                        {
+                          "default": 0,
+                          "format": "integer",
+                          "type": "string"
+                        },
+                        {
+                          "description": "Chapters the account has read",
+                          "type": "integer"
+                        }
+                      ],
+                      "description": "Chapters the account has read"
+                    },
+                    "rejected": {
+                      "description": "Items not counted: no such Bible chapter, or not a Strong's number",
+                      "properties": {
+                        "chapters_heard": {
+                          "items": {
+                            "properties": {
+                              "book_id": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                                    "type": "integer"
+                                  }
+                                ],
+                                "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                              },
+                              "chapter_number": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "integer"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "book_id",
+                              "chapter_number"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "chapters_read": {
+                          "items": {
+                            "properties": {
+                              "book_id": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "description": "Book id, 1 (Genesis) to 66 (Revelation)",
+                                    "type": "integer"
+                                  }
+                                ],
+                                "description": "Book id, 1 (Genesis) to 66 (Revelation)"
+                              },
+                              "chapter_number": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "integer"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": [
+                              "book_id",
+                              "chapter_number"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "words_looked_up": {
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "chapters_read",
+                        "chapters_heard",
+                        "words_looked_up"
+                      ],
+                      "type": "object"
+                    },
+                    "words_looked_up": {
+                      "anyOf": [
+                        {
+                          "default": 0,
+                          "format": "integer",
+                          "type": "string"
+                        },
+                        {
+                          "description": "Words the account has looked up",
+                          "type": "integer"
+                        }
+                      ],
+                      "description": "Words the account has looked up"
+                    }
+                  },
+                  "required": [
+                    "chapters_read",
+                    "chapters_heard",
+                    "words_looked_up",
+                    "rejected"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 200"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 400"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {},
+                        "details": {
+                          "additionalProperties": true,
+                          "properties": {},
+                          "type": "object"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "retryAfter": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Response for status 401"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 422"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 429"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 500"
+          }
+        },
+        "summary": "Record badge activity",
         "tags": [
           "User"
         ]

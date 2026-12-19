@@ -8,6 +8,7 @@ import { OVERLAY_MODAL_WIDTH } from '@/constants/overlayModal';
 import { usePreferredLanguage } from '@/hooks/usePreferredLanguage';
 import { fetchLemmaCard, apiCardToLexEntry } from '@/services/lemmaApi';
 import { holdVerseInsightWhileCardOpen, suppressVerseInsightClick } from '@/lib/verseInsightGuard';
+import { recordWordLookedUp } from '@/lib/badgeActivity';
 
 // How long a finger rests on a word before its card opens. Kept below the
 // verse's own 400ms long-press (ReadingScreen) so the word claims the gesture
@@ -162,7 +163,8 @@ export default function LexiconPopover({
     suppressVerseInsightClick();
     onActivate?.();
     setOpen(true);
-  }, [onActivate]);
+    recordWordLookedUp(entry.strongs);
+  }, [onActivate, entry.strongs]);
 
   // Right-click opens the card in place of the browser menu — unless the
   // reader has text selected, where the browser menu (Copy, etc.) is what they

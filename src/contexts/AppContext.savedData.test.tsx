@@ -324,3 +324,23 @@ describe('the signed-in account', () => {
     expect(app.current.state.userHasPassword).toBe(false);
   });
 });
+
+describe('badge activity recorded while signed out', () => {
+  it('goes to the account that signs in, and is sent under it', async () => {
+    const activity = { chapters_read: [{ book_id: 43, chapter_number: 3 }], chapters_heard: [], words_looked_up: ['G0025'] };
+    const empty = { chapters_read: [], chapters_heard: [], words_looked_up: [] };
+    localStorage.setItem('versemate-badge-activity', JSON.stringify({ guest: activity, pending: {} }));
+    setAccessToken(`header.${btoa(JSON.stringify({ sub: 'u1' }))}.signature`);
+    writes['POST /user/badge-activity'] = () =>
+      json({ chapters_read: 1, chapters_heard: 0, words_looked_up: 1, rejected: empty });
+    await signedIn();
+    await waitFor(() => {
+      const sent = calls.find(c => c.init?.method === 'POST' && new URL(c.url).pathname === '/user/badge-activity');
+      expect(JSON.parse(String(sent?.init?.body))).toEqual({ chapters_read: activity.chapters_read, words_looked_up: ['G0025'] });
+    });
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem('versemate-badge-activity') ?? '{}')).toEqual({ guest: empty, pending: { u1: empty } }),
+    );
+    localStorage.clear();
+  });
+});

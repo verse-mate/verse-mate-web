@@ -3,6 +3,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { AlignedToken, LexEntry } from '@versemate/lexicon';
 import LexiconPopover from './LexiconPopover';
 import { shouldSuppressVerseInsightClick } from '@/lib/verseInsightGuard';
+import { recordWordLookedUp } from '@/lib/badgeActivity';
+
+vi.mock('@/lib/badgeActivity', () => ({ recordWordLookedUp: vi.fn() }));
 
 vi.mock('@/hooks/usePreferredLanguage', () => ({ usePreferredLanguage: () => 'en' }));
 
@@ -152,5 +155,13 @@ describe('LexiconPopover definitions', () => {
     openWith({ ...ENTRY, semanticRange: undefined });
     expect(screen.queryByText('Definitions')).not.toBeInTheDocument();
     expect(screen.queryByText(GLOSS)).not.toBeInTheDocument();
+  });
+});
+
+describe('LexiconPopover badge activity', () => {
+  it('records the entry’s Strong’s number when a word’s definition opens', () => {
+    const { word } = renderWord();
+    fireEvent.contextMenu(word);
+    expect(vi.mocked(recordWordLookedUp)).toHaveBeenCalledWith('G0025');
   });
 });

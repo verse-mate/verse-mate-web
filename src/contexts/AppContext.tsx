@@ -5,6 +5,7 @@ import React, { createContext, useContext, useReducer, useEffect, useRef, ReactN
 import { BibleVersion, Bookmark, Note, Highlight, HighlightColor } from '@/services/types';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 import { getBookIdFromSlug } from '@/lib/bookSlugs';
+import { useBadgeActivity } from '@/lib/badgeActivity';
 import {
   loadSettings,
   saveSettings,
@@ -289,6 +290,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  useBadgeActivity(state.userId);
 
   // Read the latest state inside async callbacks to dodge stale closures.
   // VER-71: the effect below captures state.book / state.chapter / state.bookId
