@@ -1,0 +1,26 @@
+{
+  "issue": "NOTICKET-93-design",
+  "screens": [],
+  "flows": [],
+  "components": [],
+  "options": [
+    {
+      "id": "invitation-first",
+      "title": "Invitation first",
+      "route": "/noticket-93-design/option/invitation-first",
+      "fixtures": "open"
+    },
+    {
+      "id": "reading-first",
+      "title": "Reading first",
+      "route": "/noticket-93-design/option/reading-first",
+      "fixtures": "open"
+    },
+    {
+      "id": "cover-first",
+      "title": "Written on the cover",
+      "route": "/noticket-93-design/option/cover-first",
+      "fixtures": "open"
+    }
+  ]
+}

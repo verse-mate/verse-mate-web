@@ -1,0 +1,29 @@
+{
+  "GET /plan-invitations/:code": {
+    "host": {
+      "first_name": "Ana",
+      "hidden": false
+    },
+    "plan": {
+      "slug": "hope",
+      "title": "Hope",
+      "duration_days": 7,
+      "cover": "hope.webp"
+    },
+    "start_date": "2027-01-08",
+    "today": "2027-01-07",
+    "people_count": 2,
+    "full": false,
+    "day_one": {
+      "title": "Hope that does not disappoint",
+      "devotional": "# Hope that does not disappoint\n\nGod did not wait for you to improve before he loved you, so he will not stop loving you when you fall apart.\n\nPaul describes us four ways in Romans 5, and none of them flatters. We were powerless and ungodly (Romans 5:6). We were sinners (Romans 5:8). We were enemies of God (Romans 5:10). That is who Christ died for, and God proves his love in exactly this: \"While we were still sinners, Christ died for us\" (Romans 5:8).\n\nPaul does not promise the Romans that their suffering will end. He says suffering produces perseverance, perseverance produces character, and character produces hope (Romans 5:3-4). That hope does not disappoint, because God has poured out his love into our hearts through the Holy Spirit (Romans 5:5). Paul reasons that if God's enemies were reconciled to him through the death of his Son, those now reconciled will much more be saved through his life (Romans 5:10).\n\nThe scan comes back worse than you hoped, and a quiet thought arrives: maybe God has changed his mind about you. Romans 5 answers it from the other end. His love was proved when there was nothing in you to deserve it. Your worst day cannot reach back and cancel the cross.\n\n> What do you tend to read as a sign that God's love for you has cooled?",
+      "credit": "VerseMate",
+      "passages": [
+        {
+          "label": "Romans 5:1-11",
+          "href": "/bible/romans/5"
+        }
+      ]
+    }
+  }
+}
