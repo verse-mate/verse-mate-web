@@ -27,7 +27,7 @@ export function InvitationPage({ theme }: { theme?: Theme }) {
         <Nothing
           icon={<Link2 size={40} strokeWidth={1.5} aria-hidden />}
           title="This invitation is no longer available"
-          text="You can still pick a plan and start reading today."
+          text="Ask the person who sent it for a new link, or pick a plan and start reading today."
           action={
             <a className="inv-button main" href={PLANS} onClick={(event) => event.preventDefault()}>
               Find Plans
@@ -71,7 +71,7 @@ export function MessagePreview() {
           </div>
           <div className="words">
             <p className="title">{headline(data)}</p>
-            <p>{`${data.plan.duration_days} days, starting January 8. Read day 1 now, no account needed.`}</p>
+            <p>{`Read day 1 now, no account needed. ${data.plan.duration_days} days, starting January 8.`}</p>
             <p>app.versemate.org</p>
           </div>
         </div>

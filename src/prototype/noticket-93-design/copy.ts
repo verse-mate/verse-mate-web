@@ -16,8 +16,9 @@ export const headline = (i: Invitation) => `${hostOf(i)} invited you to read ${i
 export function when(i: Invitation) {
   const ahead = daysUntil(i);
   const verb = ahead < 0 ? 'started' : 'starting';
-  const hint =
-    ahead === 0
+  const hint = i.full
+    ? 'These are the group’s dates. On your own, start any day.'
+    : ahead === 0
       ? 'That’s today.'
       : ahead === 1
         ? 'That’s tomorrow.'
@@ -34,12 +35,16 @@ export function whoIsIn(i: Invitation) {
   return `${i.host.first_name} and ${others} ${others === 1 ? 'other' : 'others'} are in`;
 }
 
+export function dayOfPlan(i: Invitation) {
+  const today = 1 - daysUntil(i);
+  const title = `Day 1 of ${i.plan.duration_days}`;
+  return today > 1 ? `${title}. The group is on day ${today}.` : title;
+}
+
 export function theRest(i: Invitation) {
-  const rest = i.plan.duration_days - 1;
-  if (i.full) return `That was day 1. Read the other ${rest} on your own.`;
-  return i.host.hidden
-    ? `That was day 1. Read the other ${rest} together.`
-    : `That was day 1. Read the other ${rest} with ${i.host.first_name}.`;
+  const read = i.day_one.devotional ? 'That was day 1.' : 'That’s day 1.';
+  const company = i.full ? 'on your own' : i.host.hidden ? 'together' : `with ${i.host.first_name}`;
+  return `${read} Read the other ${i.plan.duration_days - 1} ${company}.`;
 }
 
 export function splitDevotional(markdown: string) {

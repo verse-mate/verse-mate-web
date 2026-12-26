@@ -17,8 +17,8 @@
   background: var(--page);
   color: var(--ink);
   font-family: system-ui, -apple-system, Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 400;
 }
 .inv[data-theme="dark"] {
@@ -31,7 +31,8 @@
   --rule: #505050;
   --gold-text: #b09a6d;
 }
-body:has(.inv) {
+body:has(.inv),
+body:has(.inv-chat) {
   background: #ffffff;
 }
 body:has(.inv[data-theme="dark"]) {
@@ -57,14 +58,18 @@ body:has(.inv[data-theme="dark"]) {
   outline: 2px solid var(--gold-text);
   outline-offset: 2px;
 }
+.inv .inv-row:focus-visible {
+  outline-offset: -4px;
+  border-radius: 14px;
+}
 .inv .label {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   color: var(--ink-2);
 }
 .inv .caption {
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 0.75rem;
+  line-height: 1rem;
   color: var(--ink-2);
 }
 
@@ -83,20 +88,20 @@ body:has(.inv[data-theme="dark"]) {
 }
 
 .inv-title {
-  font-size: 24px;
-  line-height: 32px;
+  font-size: 1.5rem;
+  line-height: 2rem;
   font-weight: 600;
   text-wrap: balance;
 }
 .inv-heading {
-  font-size: 20px;
-  line-height: 28px;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
   font-weight: 600;
   text-wrap: balance;
 }
 .inv-section {
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   font-weight: 600;
   color: var(--ink-2);
 }
@@ -189,8 +194,22 @@ li + li > .inv-row {
   flex-direction: column;
   gap: 8px;
 }
-.inv-way.app {
-  padding-top: 12px;
+.inv-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.inv-pair > * {
+  flex: 1 1 8rem;
+}
+.inv-pair > .inv-button {
+  padding: 12px;
+}
+.inv-text > .inv-title {
+  scroll-margin-top: 40px;
+}
+.inv-text > .inv-title:focus {
+  outline: none;
 }
 
 .inv-day {
@@ -199,7 +218,7 @@ li + li > .inv-row {
   gap: 32px;
 }
 .inv-text {
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
@@ -300,8 +319,8 @@ li + li > .inv-row {
   background: #ffffff;
   color: #1a1a1a;
   font-family: system-ui, -apple-system, Roboto, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
 }
 .inv-chat h1,
 .inv-chat p {
@@ -352,13 +371,13 @@ li + li > .inv-row {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
   color: #4a4a4a;
 }
 .inv-chat .words .title {
-  font-size: 16px;
-  line-height: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 600;
   color: #1a1a1a;
 }
@@ -393,8 +412,8 @@ li + li > .inv-row {
   }
   .inv-first .top > h1 {
     grid-column: 1 / -1;
-    font-size: 32px;
-    line-height: 40px;
+    font-size: 2rem;
+    line-height: 2.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

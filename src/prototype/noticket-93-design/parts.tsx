@@ -1,7 +1,7 @@
 import { BookOpen, Calendar, ChevronRight, User, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { type Invitation, media, useIsPhone } from './api';
-import { headline, splitDevotional, theRest, when, whoIsIn } from './copy';
+import { dayOfPlan, headline, splitDevotional, theRest, when, whoIsIn } from './copy';
 import './invitation.css';
 
 export type Theme = 'light' | 'dark';
@@ -61,8 +61,7 @@ export function FullNote({ invitation }: { invitation: Invitation }) {
   );
 }
 
-export function MainWay({ invitation }: { invitation: Invitation }) {
-  const phone = useIsPhone();
+export function MainWay({ invitation, besideTheApp }: { invitation: Invitation; besideTheApp?: boolean }) {
   if (invitation.full) {
     return (
       <a className="inv-button main" href={`https://mobile.versemate.org/plans/${invitation.plan.slug}`} onClick={stay}>
@@ -72,7 +71,7 @@ export function MainWay({ invitation }: { invitation: Invitation }) {
   }
   return (
     <a className="inv-button main" href={JOIN} onClick={stay}>
-      {phone ? 'Continue in the Browser' : 'Continue to Join'}
+      {besideTheApp ? 'Continue in the Browser' : 'Continue to Join'}
     </a>
   );
 }
@@ -80,7 +79,7 @@ export function MainWay({ invitation }: { invitation: Invitation }) {
 function OpenInApp() {
   return (
     <a className="inv-link" href={APP} onClick={stay}>
-      Open in the VerseMate App
+      Open in the App
     </a>
   );
 }
@@ -92,10 +91,13 @@ export function Ways({ invitation }: { invitation: Invitation }) {
       <div className="inv-ways">
         <MainWay invitation={invitation} />
         <div className="inv-way">
-          <a className="inv-link" href={JOIN} onClick={stay}>
-            Already in this group? Open the Plan
-          </a>
-          {phone ? <OpenInApp /> : null}
+          <p className="label">Already in this group?</p>
+          <div className="inv-pair">
+            <a className="inv-link" href={JOIN} onClick={stay}>
+              Open the Plan
+            </a>
+            {phone ? <OpenInApp /> : null}
+          </div>
         </div>
       </div>
     );
@@ -103,16 +105,23 @@ export function Ways({ invitation }: { invitation: Invitation }) {
   return (
     <div className="inv-ways">
       <div className="inv-way">
-        <MainWay invitation={invitation} />
-        <p className="label">Free. You join on the next page.</p>
+        <MainWay invitation={invitation} besideTheApp={phone} />
+        <p className="label">Free. You need an account to join, not to read day 1.</p>
+        {phone ? (
+          <a className="inv-link" href="#day-1">
+            Read Day 1 First
+          </a>
+        ) : null}
       </div>
       {phone ? (
         <div className="inv-way app">
-          <a className="inv-button" href={STORE} onClick={stay}>
-            Get the App
-          </a>
+          <div className="inv-pair">
+            <a className="inv-button" href={STORE} onClick={stay}>
+              Get the App
+            </a>
+            <OpenInApp />
+          </div>
           <p className="label">After installing, come back to the message and open the link again.</p>
-          <OpenInApp />
         </div>
       ) : null}
     </div>
@@ -120,14 +129,16 @@ export function Ways({ invitation }: { invitation: Invitation }) {
 }
 
 export function DayOne({ invitation, children }: { invitation: Invitation; children?: ReactNode }) {
-  const { day_one, plan } = invitation;
-  const dayOfPlan = `Day 1 of ${plan.duration_days}`;
+  const { day_one } = invitation;
+  const day = dayOfPlan(invitation);
   const devotional = day_one.devotional ? splitDevotional(day_one.devotional) : null;
   return (
-    <main className="inv-day">
+    <section className="inv-day" aria-labelledby="day-1">
       <article className="inv-text">
-        {day_one.title ? <p className="label">{dayOfPlan}</p> : null}
-        <h2 className="inv-title">{day_one.title ?? dayOfPlan}</h2>
+        {day_one.title ? <p className="label">{day}</p> : null}
+        <h2 className="inv-title" id="day-1" tabIndex={-1}>
+          {day_one.title ?? day}
+        </h2>
         {devotional?.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {devotional?.meditation ? (
           <div className="inv-meditation">
@@ -156,7 +167,7 @@ export function DayOne({ invitation, children }: { invitation: Invitation; child
         {children}
         <p className="label">VerseMate is a free app for reading the Bible and understanding it.</p>
       </section>
-    </main>
+    </section>
   );
 }
 

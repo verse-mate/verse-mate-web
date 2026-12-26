@@ -3,7 +3,7 @@ import { Cover, DayOne, Facts, FullNote, headline, MainWay, Ways } from './parts
 
 export function InvitationFirst({ invitation }: { invitation: Invitation }) {
   return (
-    <div className="inv-first">
+    <main className="inv-first">
       <section className="top">
         <h1 className="inv-title">{headline(invitation)}</h1>
         <Cover invitation={invitation} />
@@ -16,6 +16,6 @@ export function InvitationFirst({ invitation }: { invitation: Invitation }) {
       <DayOne invitation={invitation}>
         <MainWay invitation={invitation} />
       </DayOne>
-    </div>
+    </main>
   );
 }
