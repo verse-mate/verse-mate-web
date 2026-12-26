@@ -322,7 +322,6 @@ li + li > .inv-row {
   font-size: 1rem;
   line-height: 1.5rem;
 }
-.inv-chat h1,
 .inv-chat p {
   margin: 0;
 }
@@ -384,14 +383,6 @@ li + li > .inv-row {
 .inv-chat .address {
   overflow-wrap: anywhere;
   text-decoration: underline;
-}
-.inv-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 @media (min-width: 900px) {

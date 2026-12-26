@@ -60,8 +60,7 @@ export function MessagePreview() {
   const { data } = useInvitation();
   if (!data) return null;
   return (
-    <main className="inv-chat">
-      <h1 className="inv-hidden">The invitation in a message</h1>
+    <main className="inv-chat" aria-label="The invitation in a message">
       <div className="bubble">
         <p>{`Would you read ${data.plan.title} with me? ${data.plan.duration_days} days, starting January 8.`}</p>
         <div className="preview">
