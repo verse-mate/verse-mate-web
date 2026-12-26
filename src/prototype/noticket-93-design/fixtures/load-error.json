@@ -1,0 +1,8 @@
+{
+  "GET /plan-invitations/:code": {
+    "$status": 503,
+    "$body": {
+      "error": "unavailable"
+    }
+  }
+}

@@ -209,6 +209,12 @@ li + li > .inv-row {
 .inv-text > .inv-title {
   margin: 4px 0 12px;
 }
+.inv-text > .inv-title:last-child {
+  margin: 0;
+}
+.inv-text > .caption {
+  margin-top: 16px;
+}
 .inv-meditation {
   position: relative;
   margin-top: 24px;
@@ -260,98 +266,113 @@ li + li > .inv-row {
   gap: 16px;
 }
 
-.inv-reading {
+.inv-nothing {
+  flex: 1;
   width: 100%;
-  max-width: 672px;
+  max-width: 408px;
   margin: 0 auto;
-  padding: 16px 16px 32px;
+  padding: 32px 24px 96px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
-}
-.inv-brief {
-  display: flex;
-  gap: 12px;
   align-items: center;
-  padding: 12px;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
 }
-.inv-brief img {
-  width: 72px;
-  height: 72px;
-  flex: none;
-  border-radius: 8px;
-  object-fit: cover;
+.inv-nothing svg {
+  color: var(--ink-2);
+  margin-bottom: 8px;
 }
-.inv-brief .words {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.inv-brief h1 {
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 600;
+.inv-nothing p {
+  color: var(--ink-2);
   text-wrap: balance;
 }
-.inv-dock {
-  position: sticky;
-  bottom: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 12px 16px max(8px, env(safe-area-inset-bottom));
-  background: var(--page);
-  border-top: 1px solid var(--line);
+.inv-nothing .inv-button {
+  align-self: stretch;
+  margin-top: 16px;
 }
 
-.inv-picture {
-  position: relative;
+.inv-chat {
   width: 100%;
-  min-height: 390px;
+  min-height: 100dvh;
+  align-self: flex-start;
+  padding: 24px 16px;
+  background: #ffffff;
+  color: #1a1a1a;
+  font-family: system-ui, -apple-system, Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+.inv-chat h1,
+.inv-chat p {
+  margin: 0;
+}
+.inv-chat .bubble {
+  max-width: 326px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #e9e9e9;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  background: var(--control);
+  gap: 12px;
 }
-.inv-picture img {
-  position: absolute;
-  inset: 0;
+.inv-chat .preview {
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f5f5f5;
+}
+.inv-chat .picture {
+  position: relative;
+  aspect-ratio: 1200 / 630;
+}
+.inv-chat .picture img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.inv-picture h1 {
-  position: relative;
-  padding: 72px 16px 16px;
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.66) 72px);
-  color: #ffffff;
-  font-size: 32px;
-  line-height: 40px;
+.inv-chat .picture .logo {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  width: auto;
+  height: 20px;
+}
+.inv-chat .picture::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.66));
+}
+.inv-chat .picture .logo {
+  z-index: 1;
+}
+.inv-chat .words {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: #4a4a4a;
+}
+.inv-chat .words .title {
+  font-size: 16px;
+  line-height: 24px;
   font-weight: 600;
-  text-wrap: balance;
+  color: #1a1a1a;
 }
-.inv-written {
-  width: 100%;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
+.inv-chat .address {
+  overflow-wrap: anywhere;
+  text-decoration: underline;
 }
-.inv-written .side {
-  display: flex;
-  flex-direction: column;
-}
-.inv-written .under {
-  padding: 16px 16px 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.inv-written .text {
-  padding: 0 16px 48px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
+.inv-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (min-width: 900px) {
@@ -374,44 +395,6 @@ li + li > .inv-row {
     grid-column: 1 / -1;
     font-size: 32px;
     line-height: 40px;
-  }
-  .inv-reading {
-    max-width: 1040px;
-    padding: 48px 32px 64px;
-    display: grid;
-    grid-template-columns: minmax(0, 640px) 304px;
-    column-gap: 64px;
-    align-items: start;
-  }
-  .inv-aside {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    position: sticky;
-    top: 32px;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .inv-written {
-    max-width: 1168px;
-    padding: 48px 32px 64px;
-    display: grid;
-    grid-template-columns: 416px minmax(0, 640px);
-    column-gap: 64px;
-    align-items: start;
-  }
-  .inv-written .side {
-    position: sticky;
-    top: 32px;
-  }
-  .inv-written .inv-picture {
-    border-radius: 14px;
-  }
-  .inv-written .under {
-    padding: 16px 0 0;
-  }
-  .inv-written .text {
-    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

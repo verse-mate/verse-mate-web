@@ -1,0 +1,41 @@
+{
+  "GET /plan-invitations/:code": {
+    "host": {
+      "first_name": "Maria Fernanda",
+      "hidden": false
+    },
+    "plan": {
+      "slug": "mcheyne",
+      "title": "The M’Cheyne Bible Reading Plan",
+      "duration_days": 365,
+      "cover": "mcheyne.webp"
+    },
+    "start_date": "2027-01-11",
+    "today": "2027-01-07",
+    "people_count": 4,
+    "full": false,
+    "day_one": {
+      "title": null,
+      "devotional": null,
+      "credit": null,
+      "passages": [
+        {
+          "label": "Genesis 1",
+          "href": "/bible/genesis/1"
+        },
+        {
+          "label": "Matthew 1",
+          "href": "/bible/matthew/1"
+        },
+        {
+          "label": "Ezra 1",
+          "href": "/bible/ezra/1"
+        },
+        {
+          "label": "Acts 1",
+          "href": "/bible/acts/1"
+        }
+      ]
+    }
+  }
+}

@@ -77,41 +77,57 @@ export function MainWay({ invitation }: { invitation: Invitation }) {
   );
 }
 
-export function AppWays() {
+function OpenInApp() {
   return (
-    <div className="inv-way app" id="app">
-      <a className="inv-button" href={STORE} onClick={stay}>
-        Get the App
-      </a>
-      <p className="label">After installing, come back to the message and open the link again.</p>
-      <a className="inv-link" href={APP} onClick={stay}>
-        Open in the VerseMate App
-      </a>
-    </div>
+    <a className="inv-link" href={APP} onClick={stay}>
+      Open in the VerseMate App
+    </a>
   );
 }
 
 export function Ways({ invitation }: { invitation: Invitation }) {
   const phone = useIsPhone();
+  if (invitation.full) {
+    return (
+      <div className="inv-ways">
+        <MainWay invitation={invitation} />
+        <div className="inv-way">
+          <a className="inv-link" href={JOIN} onClick={stay}>
+            Already in this group? Open the Plan
+          </a>
+          {phone ? <OpenInApp /> : null}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="inv-ways">
       <div className="inv-way">
         <MainWay invitation={invitation} />
-        {invitation.full ? null : <p className="label">Free. You join on the next page.</p>}
+        <p className="label">Free. You join on the next page.</p>
       </div>
-      {phone && !invitation.full ? <AppWays /> : null}
+      {phone ? (
+        <div className="inv-way app">
+          <a className="inv-button" href={STORE} onClick={stay}>
+            Get the App
+          </a>
+          <p className="label">After installing, come back to the message and open the link again.</p>
+          <OpenInApp />
+        </div>
+      ) : null}
     </div>
   );
 }
 
 export function DayOne({ invitation, children }: { invitation: Invitation; children?: ReactNode }) {
   const { day_one, plan } = invitation;
+  const dayOfPlan = `Day 1 of ${plan.duration_days}`;
   const devotional = day_one.devotional ? splitDevotional(day_one.devotional) : null;
   return (
     <main className="inv-day">
       <article className="inv-text">
-        <p className="label">{`Day 1 of ${plan.duration_days}`}</p>
-        <h2 className="inv-title">{day_one.title}</h2>
+        {day_one.title ? <p className="label">{dayOfPlan}</p> : null}
+        <h2 className="inv-title">{day_one.title ?? dayOfPlan}</h2>
         {devotional?.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         {devotional?.meditation ? (
           <div className="inv-meditation">
@@ -119,6 +135,7 @@ export function DayOne({ invitation, children }: { invitation: Invitation; child
             <p>{devotional.meditation}</p>
           </div>
         ) : null}
+        {day_one.credit ? <p className="caption">{day_one.credit}</p> : null}
       </article>
       <section className="inv-passages">
         <h3 className="inv-section">{day_one.passages.length === 1 ? 'Read the passage' : 'Read the passages'}</h3>

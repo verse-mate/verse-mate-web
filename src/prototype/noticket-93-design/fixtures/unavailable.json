@@ -1,0 +1,8 @@
+{
+  "GET /plan-invitations/:code": {
+    "$status": 404,
+    "$body": {
+      "error": "not_found"
+    }
+  }
+}

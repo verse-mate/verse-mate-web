@@ -11,7 +11,7 @@ export type Invitation = {
   today: string;
   people_count: number;
   full: boolean;
-  day_one: { title: string; devotional: string | null; credit: string | null; passages: Passage[] };
+  day_one: { title: string | null; devotional: string | null; credit: string | null; passages: Passage[] };
 };
 
 export class Unavailable extends Error {}
