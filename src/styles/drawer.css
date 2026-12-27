@@ -1,0 +1,135 @@
+/*
+ * The mobile app's drawer: sizes from `drawerSpecs`, `controlSpecs` and
+ * `shapeSpecs`, colours from `getElevatedColors`, all in verse-mate-mobile's
+ * theme/tokens.ts. Change the two together.
+ */
+:root {
+  --dr-bg: #ffffff;
+  --dr-control: #f5f5f5;
+  --dr-edge: #e0e0e0;
+  --dr-text: #1a1a1a;
+  --dr-text-2: #4a4a4a;
+  --dr-gold: #b09a6d;
+  --dr-gold-text: #7a6639;
+}
+.dark {
+  --dr-bg: #222222;
+  --dr-control: #2d2d2d;
+  --dr-edge: #424242;
+  --dr-text: #ffffff;
+  --dr-text-2: #b7b7b7;
+  --dr-gold-text: #b09a6d;
+}
+
+.dr-backdrop { background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(6px); }
+.dark .dr-backdrop { background: rgba(0, 0, 0, 0.7); }
+
+.dr-surface {
+  display: flex;
+  flex-direction: column;
+  background: var(--dr-bg);
+  color: var(--dr-text);
+  border: 1px solid var(--dr-edge);
+  border-bottom: 0;
+  border-radius: 32px 32px 0 0;
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+.dr-surface--floating { border-bottom: 1px solid var(--dr-edge); border-radius: 32px; }
+.dr-surface button:focus-visible { outline: 2px solid var(--dr-gold); outline-offset: 2px; }
+
+.dr-header { flex-shrink: 0; padding-top: 8px; touch-action: none; }
+.dr-handle { width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--dr-edge); }
+.dr-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 12px;
+  padding: 0 24px;
+}
+.dr-header-row h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--dr-gold-text); }
+.dr-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--dr-control);
+  color: var(--dr-text);
+  flex-shrink: 0;
+}
+.dr-round:disabled { opacity: 0.4; }
+
+.dr-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  margin-top: 24px;
+  padding: 0 24px;
+}
+.dr-title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dr-title-row h3 { flex: 1; margin: 0; font-size: 20px; line-height: 28px; font-weight: 600; }
+.dr-quote { position: relative; margin: 0; padding-left: 16px; color: var(--dr-text-2); }
+.dr-quote::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--dr-gold);
+}
+.dr-label { margin: 24px 0 8px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--dr-text-2); }
+
+/* Text from the API's Markdown: one size, two weights. */
+.dr-surface .dr-text p { margin: 0 0 8px; font-size: 16px; line-height: 24px; }
+.dr-surface .dr-text :is(h4, h5, h6) {
+  margin: 8px 0 4px !important;
+  font-size: 16px !important;
+  line-height: 24px !important;
+  color: var(--dr-text) !important;
+}
+.dr-surface .dr-text > :first-child { margin-top: 0 !important; }
+
+.dr-actions { flex-shrink: 0; padding: 24px 24px max(24px, env(safe-area-inset-bottom)); }
+.dr-actions-row { display: flex; gap: 12px; }
+.dr-action {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: var(--dr-control);
+  color: var(--dr-text);
+  font-size: 16px;
+  line-height: 20px;
+}
+.dr-action:hover, .dr-round:hover:not(:disabled) { filter: brightness(0.96); }
+.dark .dr-action:hover, .dark .dr-round:hover:not(:disabled) { filter: brightness(1.15); }
+.dr-error { margin: 12px 0 0; text-align: center; font-size: 14px; line-height: 20px; color: var(--fg-destructive); }
+
+/* Four labels at 16px need 360px; the sheet is also short when a browser is zoomed in. */
+@media (max-width: 420px) {
+  .dr-actions-row { gap: 8px; }
+  .dr-action { font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .dr-action { font-size: 13px; }
+}
+@media (max-height: 640px) {
+  .dr-body { margin-top: 12px; }
+  .dr-actions { padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .dr-action { min-height: 48px; padding: 4px; gap: 2px; }
+}

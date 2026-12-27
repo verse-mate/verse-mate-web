@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/contexts/AppContext';
-import { Bookmark, Highlighter, StickyNote, Copy, X, BookOpen, Lightbulb } from 'lucide-react';
+import { Bookmark, Brain, Check, Highlighter, StickyNote, Copy, X, BookOpen, Lightbulb } from 'lucide-react';
 import { HighlightColor } from '@/services/types';
 import { getBookSlug } from '@/lib/bookSlugs';
 import AddNoteSheet from '@/components/AddNoteSheet';
-import MemorizeButton from '@/components/memorize/MemorizeButton';
+import { useMemorizeVerse } from '@/hooks/useMemorizeVerse';
 
 interface Props {
   verse: number;
@@ -27,6 +27,10 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
   const { state, addBookmark, removeBookmark, addHighlight: ctxAddHighlight, updateHighlight, removeHighlight } = useApp();
   const navigate = useNavigate();
   const [showAddNote, setShowAddNote] = useState(false);
+
+  const memorize = useMemorizeVerse({
+    bookId: state.bookId, book: state.book, chapter: state.chapter, verse, version: state.version, onOpen: onClose,
+  });
 
   const isBookmarked = state.bookmarks.some(
     b => b.bookId === state.bookId && b.chapter === state.chapter && b.verse === verse
@@ -124,18 +128,7 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
           </button>
         </div>
 
-        <div className="px-4 pt-3">
-          <MemorizeButton
-            bookId={state.bookId}
-            book={state.book}
-            chapter={state.chapter}
-            verse={verse}
-            version={state.version}
-            onOpen={onClose}
-          />
-        </div>
-
-        <div className="grid grid-cols-3 gap-1 p-3">
+        <div className="grid grid-cols-4 gap-1 p-3">
           <button onClick={toggleBookmark} data-testid="verse-action-bookmark" className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-secondary transition-colors">
             <Bookmark size={20} className={isBookmarked ? 'fill-accent text-accent' : 'text-foreground'} />
             <span className="text-[11px] text-muted-foreground">{isBookmarked ? 'Unbookmark' : 'Bookmark'}</span>
@@ -163,6 +156,10 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
           >
             <Highlighter size={20} className="text-foreground" />
             <span className="text-[11px] text-muted-foreground">Highlight</span>
+          </button>
+          <button onClick={memorize.onClick} data-testid="memorize-button" className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-secondary transition-colors">
+            {memorize.listed ? <Check size={20} className="text-foreground" /> : <Brain size={20} className="text-foreground" />}
+            <span className="text-[11px] text-muted-foreground" aria-live="polite">{memorize.label}</span>
           </button>
         </div>
 

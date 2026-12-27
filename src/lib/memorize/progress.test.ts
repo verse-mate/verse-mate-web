@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { canMoveOn, covers, isDue, isUnlocked, localDay, moveOn, newItem, nextMethod, recordTry, reference, startAgain, upNext, type MemorizeItem } from './progress';
+import { canMoveOn, covers, isDue, isUnlocked, localDay, moveOn, newItem, nextMethod, recordTry, reference, upNext, type MemorizeItem } from './progress';
 import { changeItems, readItems } from './store';
 import { popularVerses, TOP_100 } from './suggestions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
@@ -36,12 +36,6 @@ describe('the four steps', () => {
     for (let i = 0; i < 3; i++) item = recordTry(item, 'write', false);
     expect(canMoveOn(item, 'write')).toBe(false);
     expect(item.drafts.write?.text).toBe('Thy');
-  });
-
-  it('start again keeps the counts', () => {
-    const item = startAgain(memorized());
-    expect(item).toMatchObject({ step: 0, memorizedAt: null, nextRefresh: null });
-    expect(item.right.write).toBe(1);
   });
 });
 

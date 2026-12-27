@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ScreenHeader from '@/components/ScreenHeader';
+import { TABS, type Tab } from '@/components/memorize/labels';
 import ListView from '@/components/memorize/ListView';
 import PracticeView from '@/components/memorize/PracticeView';
 import VerseView from '@/components/memorize/VerseView';
@@ -21,6 +22,9 @@ export default function MemorizeScreen() {
   const memorize = useMemorize();
   const item = memorize.items.find(i => i.id === view.itemId);
   const method = item && view.method && isUnlocked(item, view.method) ? view.method : undefined;
+
+  // Kept here so that coming back from a verse returns to the tab it was opened from.
+  const [tab, setTab] = useState<Tab>('add');
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -43,7 +47,7 @@ export default function MemorizeScreen() {
               arrow closes it, so the way up a level lives here. */}
           {inPanel && item && (
             <button className="mz-back" onClick={back} data-testid="memorize-panel-back">
-              <ArrowLeft size={16} /> {method ? reference(item) : 'My verses'}
+              <ArrowLeft size={16} /> {method ? reference(item) : TABS[tab]}
             </button>
           )}
           {item && method ? (
@@ -65,7 +69,7 @@ export default function MemorizeScreen() {
               onLeave={leave}
             />
           ) : (
-            <ListView memorize={memorize} onOpenItem={itemId => go({ itemId })} onLeave={leave} />
+            <ListView tab={tab} onTab={setTab} memorize={memorize} onOpenItem={itemId => go({ itemId })} onLeave={leave} />
           )}
         </div>
       </div>

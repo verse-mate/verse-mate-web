@@ -1,8 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { toast } from 'sonner';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import MemorizeButton from '@/components/memorize/MemorizeButton';
 import { AppProvider } from '@/contexts/AppContext';
+import { useMemorizeVerse } from '@/hooks/useMemorizeVerse';
 import { newItem, type MemorizeItem } from '@/lib/memorize/progress';
 import { changeItems, readItems } from '@/lib/memorize/store';
 import MemorizeScreen from './MemorizeScreen';
@@ -16,6 +17,8 @@ vi.mock('@/services/bibleService', async original => ({
   fetchPassageText: (...args: unknown[]) => passage(...args),
   fetchVerseOfTheDay: (...args: unknown[]) => verseOfTheDay(...args),
 }));
+
+const toastError = vi.spyOn(toast, 'error');
 
 const PSALM = { version: 'KJV', bookId: 19, book: 'Psalms', chapter: 119, verseStart: 11, verseEnd: 11 };
 const TEXT = 'Thy word have I hid in mine heart, that I might not sin against thee.';
@@ -52,15 +55,17 @@ afterEach(() => {
 });
 
 describe('the Memorize button', () => {
-  const button = (onOpen = vi.fn()) => (
-    <MemorizeButton bookId={19} book="Psalms" chapter={119} verse={11} version="KJV" onOpen={onOpen} />
-  );
+  function Button({ onOpen }: { onOpen: () => void }) {
+    const { label, onClick } = useMemorizeVerse({ bookId: 19, book: 'Psalms', chapter: 119, verse: 11, version: 'KJV', onOpen });
+    return <button data-testid="memorize-button" onClick={onClick}>{label}</button>;
+  }
+  const button = (onOpen = vi.fn()) => <Button onOpen={onOpen} />;
 
   it('adds the verse once, then opens it', async () => {
     const onOpen = vi.fn();
     open('/read', button(onOpen));
     fireEvent.click(screen.getByTestId('memorize-button'));
-    await screen.findByText('On your list. Practice now');
+    await screen.findByText('Practice');
     expect(readItems('guest')).toHaveLength(1);
     expect(saved()).toMatchObject({ ...PSALM, text: TEXT, step: 0 });
 
@@ -74,7 +79,7 @@ describe('the Memorize button', () => {
     passage.mockResolvedValue(null);
     open('/read', button());
     fireEvent.click(screen.getByTestId('memorize-button'));
-    expect(await screen.findByRole('alert')).toHaveTextContent("couldn't be loaded");
+    await waitFor(() => expect(toastError).toHaveBeenCalledWith(expect.stringContaining("couldn't be loaded")));
     expect(readItems('guest')).toHaveLength(0);
   });
 });
@@ -164,6 +169,7 @@ describe('the list', () => {
   it('puts a verse due for a refresh up next', () => {
     put({ step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2020-01-02' });
     open('/memorize');
+    fireEvent.click(screen.getByTestId('memorize-tab-mine'));
     expect(screen.getByTestId('memorize-up-next')).toHaveTextContent('Psalms 119:11');
     expect(screen.getByTestId('memorize-up-next')).toHaveTextContent('Refresh');
   });
@@ -216,6 +222,7 @@ describe('the list', () => {
       ]),
     );
     open('/memorize');
+    fireEvent.click(screen.getByTestId('memorize-tab-mine'));
     // Five is one more than the limit, which is not worth a button.
     expect(screen.getAllByTestId('memorize-item')).toHaveLength(5 + 3);
     fireEvent.click(screen.getByText('Show all 20'));
@@ -235,10 +242,37 @@ describe('the list', () => {
     expect(saved().text).toBe('As for God, his way is perfect, and more. and more.');
   });
 
+  it('opens on Add a verse, and comes back from a verse to the tab it was opened from', () => {
+    put();
+    open('/memorize');
+    expect(screen.getByTestId('memorize-top-100')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('memorize-tab-mine'));
+    fireEvent.click(screen.getByTestId('memorize-item'));
+    fireEvent.click(screen.getByTestId('memorize-back-button'));
+    expect(screen.getByTestId('memorize-item')).toBeInTheDocument();
+  });
+
+  it('offers the next step, and asks nothing of a memorized verse until it is due', () => {
+    put({ step: 1, right: { blanks: 2, rebuild: 0, letters: 0, write: 0 } });
+    open('/memorize/v');
+    expect(screen.getByTestId('memorize-status')).toHaveTextContent('Step 2 of 4');
+    expect(screen.getByTestId('memorize-step-blanks')).toHaveTextContent('Right 2 times');
+    expect(screen.getByTestId('memorize-step-letters')).toBeDisabled();
+    expect(screen.getByTestId('memorize-continue')).toHaveTextContent('Continue: Rebuild it');
+
+    put({ step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2999-01-01' });
+    expect(screen.queryByTestId('memorize-continue')).toBeNull();
+    expect(screen.getByTestId('memorize-step-write')).toBeEnabled();
+
+    put({ step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2020-01-02' });
+    fireEvent.click(screen.getByTestId('memorize-continue'));
+    expect(screen.queryByTestId('memorize-verse')).toBeNull();
+  });
+
   it('removes a verse after asking', async () => {
     put();
     open('/memorize/v');
-    fireEvent.click(screen.getByText('Remove from my list'));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove from my list' }));
     expect(readItems('guest')).toHaveLength(1);
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
     expect(readItems('guest')).toHaveLength(0);

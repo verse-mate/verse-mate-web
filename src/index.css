@@ -502,16 +502,6 @@
   margin: 0;
 }
 
-/* The Copy/Share/Save/Close strip scales with the viewport height so it
-   shrinks on short / zoomed-in viewports (where the chrome otherwise crowds
-   the summary out) and stays a comfortable tap size on tall ones — no
-   breakpoint guessing. `vh` tracks the CSS-pixel viewport, which shrinks under
-   browser zoom, so the buttons get smaller exactly when the user complains
-   they're too large. */
-.verse-insight-sheet .vis-actions button {
-  height: clamp(30px, 5vh, 38px);
-}
-
 /* Verse-actions sheet (long-press / verse-tap menu). Mirrors the insight
    sheet's centering + cap so it stays sheet-sized instead of full-bleed on
    wide or zoomed-in viewports, and caps its height with internal scroll so
@@ -522,20 +512,6 @@
   margin-left: auto;
   margin-right: auto;
   max-height: 90%;
-}
-
-/* Short viewports (zoomed-in desktop, landscape phones): use more of the
-   screen height so the single Copy/Share/Save/Close strip and the header
-   don't crowd the summary. Button heights are handled by the responsive
-   clamp() above; here we only claw back a little surrounding padding. */
-@media (max-height: 760px) {
-  .verse-insight-sheet {
-    max-height: 100%;
-  }
-  .verse-insight-sheet .vis-actions {
-    padding-top: 6px;
-    padding-bottom: 4px;
-  }
 }
 
 /* ─── Tablet+ : VerseInsightSheet emerges over the Bible reading panel ───
@@ -550,7 +526,6 @@
     right: calc(100% - var(--reading-pct, 65%)) !important;
     max-width: 480px;
     margin: 0 auto;
-    border-radius: 24px 24px 0 0;
   }
   .verse-actions-sheet {
     left: 0 !important;
