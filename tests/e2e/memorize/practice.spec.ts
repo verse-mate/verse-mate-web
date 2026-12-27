@@ -88,7 +88,7 @@ test('a verse added from Verse Insight is practiced from the menu, with a count 
   // Back to the Bible, then in again from the menu: everything is still there.
   await page.goto('/bible/genesis/1');
   await openFromMenu(page);
-  await expect(page.getByTestId('memorize-item')).toContainText('Memorized');
+  await expect(page.getByTestId('memorize-section-memorized')).toContainText('Refresh tomorrow');
   await page.getByTestId('memorize-item').click();
   await expect(page.getByTestId('memorize-count-blanks')).toHaveText('Right 2 times');
   for (const step of ['rebuild', 'letters', 'write'])
@@ -109,4 +109,17 @@ test('leaving a step partway keeps the place', async ({ page }) => {
   await page.getByTestId('memorize-item').click();
   await page.getByRole('button', { name: 'Continue Fill the blanks' }).click();
   expect(await hiddenWords(page, verse)).toEqual(rest);
+});
+
+test('a verse is added from the top 100', async ({ page }) => {
+  await page.goto('/bible/genesis/1');
+  await openFromMenu(page);
+  const first = page.getByTestId('memorize-popular').first();
+  await expect(first).toContainText('John 3:16');
+  await first.getByRole('button', { name: 'Memorize John 3:16' }).click();
+  await expect(first.getByRole('button', { name: /is on your list/ })).toBeVisible();
+  await page.getByTestId('memorize-tab-mine').click();
+  await expect(page.getByTestId('memorize-up-next')).toContainText('John 3:16');
+  await page.getByTestId('memorize-item').click();
+  await expect(page.getByTestId('memorize-verse')).toContainText('John 3:16');
 });

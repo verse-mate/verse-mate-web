@@ -168,11 +168,58 @@ describe('the list', () => {
     expect(screen.getByTestId('memorize-up-next')).toHaveTextContent('Refresh');
   });
 
-  it('adds the Verse of the Day, and hides it when there is none', async () => {
+  it('adds the Verse of the Day in place, then opens it from the check', async () => {
     verseOfTheDay.mockResolvedValue({ version: 'KJV', bookId: 43, chapter: 11, verseStart: 35, verseEnd: 35, text: 'Jesus wept.' });
     open('/memorize');
-    fireEvent.click((await screen.findByTestId('memorize-idea-verse_of_the_day')).querySelector('.mz-btn')!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Memorize John 11:35' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'John 11:35 is on your list. Practice it' }));
     await waitFor(() => expect(screen.getByTestId('memorize-verse')).toHaveTextContent('John 11:35'));
+    expect(readItems('guest')).toHaveLength(1);
+  });
+
+  it('opens on the top 100 when there are no verses, and adds from it', async () => {
+    open('/memorize');
+    expect(screen.queryByTestId('memorize-verse-of-the-day')).toBeNull();
+    expect(screen.getAllByTestId('memorize-popular')).toHaveLength(10);
+    const first = screen.getAllByTestId('memorize-popular')[0];
+    expect(first).toHaveTextContent('John 3:16');
+    fireEvent.click(first.querySelector('button')!);
+    await waitFor(() => expect(first.querySelector('.mz-verse')).toHaveTextContent(TEXT));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Memorize John 3:16' }));
+    await screen.findByText('1 on your list');
+    expect(saved()).toMatchObject({ bookId: 43, chapter: 3, verseStart: 16, text: TEXT });
+    fireEvent.click(screen.getByTestId('memorize-show-more'));
+    expect(screen.getAllByTestId('memorize-popular')).toHaveLength(30);
+
+    fireEvent.click(screen.getByTestId('memorize-tab-mine'));
+    expect(screen.getByTestId('memorize-item')).toHaveTextContent('John 3:16');
+  });
+
+  it('says so when a top 100 verse cannot be loaded, and adds nothing', async () => {
+    passage.mockResolvedValue(null);
+    open('/memorize');
+    expect(await screen.findAllByText("This verse couldn't be loaded.")).toHaveLength(10);
+    fireEvent.click(screen.getByRole('button', { name: 'Memorize John 3:16' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Memorize John 3:16' })).toBeEnabled());
+    expect(readItems('guest')).toHaveLength(0);
+  });
+
+  it('keeps a long list short until asked', () => {
+    act(() =>
+      changeItems('guest', () => [
+        ...Array.from({ length: 5 }, (_, i) => ({ ...newItem({ ...PSALM, verseStart: i + 1, verseEnd: i + 1 }, TEXT), id: `l${i}` })),
+        ...Array.from({ length: 20 }, (_, i) => ({
+          ...newItem({ ...PSALM, verseStart: i + 50, verseEnd: i + 50 }, TEXT),
+          id: `m${i}`, step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2999-01-01',
+        })),
+      ]),
+    );
+    open('/memorize');
+    // Five is one more than the limit, which is not worth a button.
+    expect(screen.getAllByTestId('memorize-item')).toHaveLength(5 + 3);
+    fireEvent.click(screen.getByText('Show all 20'));
+    expect(screen.getAllByTestId('memorize-item')).toHaveLength(25);
   });
 
   it('grows a new verse into a passage, up to three', async () => {

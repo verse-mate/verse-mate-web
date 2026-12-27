@@ -34,6 +34,55 @@
 .mz-card + .mz-card { margin-top: 10px; }
 .mz-card--next { border-color: var(--vm-dust); background: rgba(212, 176, 90, 0.12); }
 
+/* Rows that share one card. */
+.mz-group {
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  background: var(--card-bg);
+  overflow: hidden;
+}
+.mz-item { width: 100%; padding: 11px 14px 11px 16px; }
+.mz-item + .mz-item { border-top: 1px solid var(--divider-strong); }
+.dark .mz-item + .mz-item { border-top-color: #454545; }
+button.mz-item:hover { background: var(--hover-bg); }
+.mz-page .mz-item:focus-visible, .mz-page .mz-item button.mz-grow:focus-visible { outline-offset: -2px; }
+.mz-ref { display: block; font-size: 15px; line-height: 1.45; font-weight: 500; }
+.mz-line { display: block; }
+.mz-page .mz-verse--small { display: block; font-size: 1rem; margin-top: 4px; }
+.mz-chevron { color: var(--fg-muted); flex-shrink: 0; }
+.mz-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.mz-plus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--vm-dust);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mz-plus:hover { background: rgba(212, 176, 90, 0.16); }
+.mz-plus:disabled { opacity: 0.45; }
+.mz-plus--added, .mz-plus--added:hover { background: var(--vm-dust); color: var(--fg-on-gold); }
+
+.mz-tabs { display: flex; margin-bottom: 16px; padding: 3px; border-radius: 100px; background: var(--pill-bg); }
+.mz-tabs button {
+  flex: 1;
+  min-height: 38px;
+  border-radius: 100px;
+  font-size: 14px;
+  color: var(--pill-inactive-fg);
+}
+.mz-tabs button[aria-pressed='true'] { background: var(--pill-active); color: var(--pill-active-fg); font-weight: 500; }
+
 .mz-btn {
   display: inline-flex;
   align-items: center;
@@ -129,6 +178,7 @@
 
 .mz-row { display: flex; align-items: center; gap: 12px; }
 .mz-row > .mz-grow { flex: 1; min-width: 0; text-align: left; }
+.mz-row--top { align-items: flex-start; }
 .mz-snippet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mz-icon-btn {
   display: inline-flex;

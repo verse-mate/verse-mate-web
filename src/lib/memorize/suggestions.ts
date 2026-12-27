@@ -1,10 +1,12 @@
-import type { MemorizeItem, VerseRef } from './progress';
+import type { VerseRef } from './progress';
 import { isEnglishVersion } from '@/constants/bible-versions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 
 /**
- * "Choose for me" picks from these 100 popular verses, most popular first.
- * References only; the text comes from the reader's own Bible version.
+ * The 100 popular verses offered under "Add a verse", most popular first.
+ * References only; the text comes from the reader's own Bible version. The
+ * backend's verse of the day picks from the same list (its migration
+ * 20261227180000-daily-verses-top-100), so change both together.
  *
  * The list was supplied by the team, from Bible Gateway's analysis of verses
  * people searched for one at a time. Acts 18:9-11 is replaced by Psalm 23:1,
@@ -37,20 +39,13 @@ const ISAIAH = 23;
 const isNumberedAlike = (version: string, bookId: number, chapter: number) =>
   isEnglishVersion(version) || (bookId !== PSALMS && !(bookId === ISAIAH && chapter === 9));
 
-/** One of the top 100 not yet on the list and not just shown, or null when none is left. */
-export function chooseForMe(
-  version: string,
-  items: MemorizeItem[],
-  shown: VerseRef[] = [],
-  random: () => number = Math.random,
-): VerseRef | null {
-  const taken = [...items, ...shown];
-  const open = TOP_100.filter(
-    ([bookId, chapter, verse]) =>
-      isNumberedAlike(version, bookId, chapter) &&
-      !taken.some(t => t.bookId === bookId && t.chapter === chapter && t.verseStart <= verse && t.verseEnd >= verse),
-  );
-  if (open.length === 0) return null;
-  const [bookId, chapter, verse] = open[Math.floor(random() * open.length)];
-  return { version, bookId, book: BIBLE_BOOKS[bookId - 1].name, chapter, verseStart: verse, verseEnd: verse };
-}
+/** The top 100 for a version, without the ones it may number differently. */
+export const popularVerses = (version: string): VerseRef[] =>
+  TOP_100.filter(([bookId, chapter]) => isNumberedAlike(version, bookId, chapter)).map(([bookId, chapter, verse]) => ({
+    version,
+    bookId,
+    book: BIBLE_BOOKS[bookId - 1].name,
+    chapter,
+    verseStart: verse,
+    verseEnd: verse,
+  }));
