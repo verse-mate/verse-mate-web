@@ -1033,7 +1033,7 @@ function TrendsDetail({
       <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 12, overflow: 'hidden', marginBottom: 30 }}>
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 640 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: leaderboardGrid, gap: 8, padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
+            <div style={{ display: 'grid', gridTemplateColumns: leaderboardGrid, gap: 8, alignItems: 'center', padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
               {phone ? <div style={stickyLabel(phone, '#F6EFD8')}>LEADER</div> : <><div>#</div><div>LEADER</div></>}
               {['SESS', ...clusterCodes, 'COMP'].map((h) => (
                 <button key={h} type="button" onClick={onToggleKey} className={TAP} style={{ textAlign: 'right', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{h}</button>
@@ -1092,7 +1092,7 @@ function TrendsDetail({
       <p style={{ margin: '0 0 12px', fontSize: 12.5, color: dt.textLight }}>Tap any <strong style={{ color: dt.gold }}>D#</strong> column header to see what it measures.</p>
       <div style={{ overflowX: 'auto', border: `1px solid ${dt.cardBorder}`, borderRadius: 12, marginBottom: 30 }}>
         <div style={{ minWidth: 760 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, padding: '10px 12px', background: '#F6EFD8', fontSize: 10, fontWeight: 700, color: dt.gold }}>
+          <div style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, alignItems: 'center', padding: '10px 12px', background: '#F6EFD8', fontSize: 10, fontWeight: 700, color: dt.gold }}>
             <div style={stickyLabel(phone, '#F6EFD8')}>LEADER</div>
             {heatDims.map((d) => (
               <button key={d.n} type="button" onClick={onToggleKey} className={TAP} style={{ textAlign: 'center', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{`D${d.n}`}</button>
@@ -1145,7 +1145,7 @@ function TrendsDetail({
               const pri = priorityFor(l);
               const weak = [...l.dimensions].filter((d) => d.avg != null).sort((a, b) => (a.avg ?? 0) - (b.avg ?? 0))[0];
               return (
-                <div key={l.id} data-testid="oversight-priority-row" data-layout={phone ? 'stacked' : 'row'} style={{ display: 'grid', gridTemplateColumns: priorityColumns, gap: phone ? '6px 12px' : 12, padding: '12px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'start' }}>
+                <div key={l.id} data-testid="oversight-priority-row" data-layout={phone ? 'stacked' : 'row'} style={{ display: 'grid', gridTemplateColumns: priorityColumns, gap: phone ? '6px 12px' : 12, padding: '12px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: phone ? 'center' : 'start' }}>
                   <button type="button" onClick={() => onOpenLeader(l.id)} title={`Open ${l.name}'s page`} className={TAP} style={{ ...leaderNameButton, fontWeight: 600, paddingTop: 1, ...(phone ? { overflowWrap: 'anywhere' } : null) }}>{l.name}</button>
                   <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', paddingTop: 1 }}>{l.avgScore?.toFixed(1) ?? '—'}</div>
                   <div><span style={{ fontSize: 10.5, fontWeight: 700, color: pri.c, background: pri.bg, padding: '4px 8px', borderRadius: 6, display: 'inline-block' }}>{pri.label}</span></div>
