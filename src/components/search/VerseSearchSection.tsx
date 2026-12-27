@@ -68,7 +68,7 @@ export default function VerseSearchSection({ query, search, activeId, compact, o
       aria-pressed={selected}
       data-testid={testId}
       className={`shrink-0 h-8 px-3 rounded-full border text-[13px] whitespace-nowrap transition-colors ${
-        selected ? 'bg-gold text-[#1A1A1A] border-transparent' : 'border-border text-foreground/80'
+        selected ? 'bg-gold text-ongold border-transparent' : 'border-border text-foreground/80'
       }`}
     >
       {label}

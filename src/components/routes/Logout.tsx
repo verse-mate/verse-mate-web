@@ -36,9 +36,9 @@ export default function Logout() {
   return (
     <div
       className="flex flex-col items-center justify-center h-full"
-      style={{ backgroundColor: '#1B1B1B', color: '#E7E7E7' }}
+      style={{ backgroundColor: 'var(--bg-reading)', color: 'var(--fg-primary)' }}
     >
-      <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14 }}>Signing you out…</p>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14 }}>Signing you out…</p>
     </div>
   );
 }

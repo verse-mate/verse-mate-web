@@ -17,7 +17,7 @@ import { fetchJesusCompare } from '@/services/jesusService';
 import type { Commentary, JesusCompare, JesusEventDetail } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * The right-pane bodies for a Jesus event — the same four tabs the Bible side
@@ -99,7 +99,7 @@ function SummaryBody({ detail }: { detail: JesusEventDetail }) {
                       fontWeight: 700,
                       letterSpacing: '0.08em',
                       textTransform: 'uppercase',
-                      color: vmTokens.gold,
+                      color: vmTokens.goldText,
                       margin: '0 0 5px',
                     }}
                   >
@@ -359,7 +359,7 @@ function CompareBody({ detail }: { detail: JesusEventDetail }) {
                   fontWeight: 700,
                   letterSpacing: '0.08em',
                   textTransform: 'uppercase',
-                  color: a.records_it ? vmTokens.gold : vmTokens.textSecondary,
+                  color: a.records_it ? vmTokens.goldText : vmTokens.textSecondary,
                 }}
               >
                 {a.gospel}
@@ -385,7 +385,7 @@ function CompareBody({ detail }: { detail: JesusEventDetail }) {
                     <p
                       key={p.display}
                       style={{
-                        fontFamily: "'Roboto Serif', Georgia, serif",
+                        fontFamily: 'var(--font-ui)',
                         fontSize: '0.85em',
                         lineHeight: 1.6,
                         color: vmTokens.textPrimary,
@@ -399,7 +399,7 @@ function CompareBody({ detail }: { detail: JesusEventDetail }) {
             ) : (
               <p
                 style={{
-                  fontFamily: "'Roboto Serif', Georgia, serif",
+                  fontFamily: 'var(--font-ui)',
                   fontSize: '0.85em',
                   lineHeight: 1.6,
                   fontStyle: 'italic',

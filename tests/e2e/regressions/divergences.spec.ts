@@ -32,15 +32,12 @@ test.describe('Divergences — current behavior snapshots', () => {
    */
   test('#2 /create-account shows signup-specific copy and a /login cross-link', async ({ page }) => {
     await page.goto('/create-account');
-    // Signup-specific heading
-    await expect(page.getByText(/Create your VerseMate account/i)).toBeVisible({ timeout: 10_000 });
-    // Signup-specific subcopy
-    await expect(page.getByText(/Sign up to save your bookmarks/i)).toBeVisible();
-    // Email button reflects signup mode
-    await expect(page.getByTestId('login-email-button')).toContainText(/Sign up with Email/i);
+    await expect(page.getByRole('heading', { name: 'Create your account' })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByText(/Save your bookmarks, notes and highlights/i)).toBeVisible();
+    await expect(page.getByTestId('signup-submit')).toBeVisible();
     // Cross-link back to sign-in
-    await expect(page.getByTestId('login-providers-mode-toggle')).toBeVisible();
-    await expect(page.getByTestId('login-providers-mode-toggle')).toContainText(/Already have an account/i);
+    await expect(page.getByText(/Already have an account/i)).toBeVisible();
+    await expect(page.getByTestId('login-mode-toggle')).toBeVisible();
     // Provider buttons still present
     await expect(page.getByTestId('login-google-button')).toBeVisible();
     await expect(page.getByTestId('login-apple-button')).toBeVisible();
@@ -48,10 +45,9 @@ test.describe('Divergences — current behavior snapshots', () => {
 
   test('#2 /login still shows signin-specific copy', async ({ page }) => {
     await page.goto('/login');
-    await expect(page.getByText(/Welcome to VerseMate/i)).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByText(/Sign in to sync/i)).toBeVisible();
-    await expect(page.getByTestId('login-email-button')).toContainText(/Continue with Email/i);
-    await expect(page.getByTestId('login-providers-mode-toggle')).toContainText(/Don't have an account/i);
+    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId('login-submit')).toBeVisible();
+    await expect(page.getByText(/Don't have an account/i)).toBeVisible();
   });
 
   /**

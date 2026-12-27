@@ -126,7 +126,7 @@ function QABody({ step, isOpen, toggle }: { step: StepQA; isOpen: (id: string) =
             heading={
               <span style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                 {item.tag && <Tag label={item.tag} />}
-                <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: 15, fontWeight: 500, color: vmTokens.textPrimary }}>
+                <span style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 500, color: vmTokens.textPrimary }}>
                   {item.q}
                 </span>
               </span>
@@ -159,7 +159,7 @@ function KeywordsBody({ step }: { step: StepKeywords }) {
         >
           {/* Top line: word — greek — count pill on the right */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
-            <span style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 15, color: vmTokens.textPrimary }}>
+            <span style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 15, color: vmTokens.textPrimary }}>
               {row.word}
             </span>
             {row.greek && (
@@ -177,8 +177,8 @@ function KeywordsBody({ step }: { step: StepKeywords }) {
                 padding: '0 8px',
                 borderRadius: 11,
                 backgroundColor: vmTokens.surfaceRaisedBg,
-                border: '1px solid #B09A6D',
-                color: vmTokens.gold,
+                border: '1px solid var(--vm-dust)',
+                color: vmTokens.goldText,
                 fontSize: 11,
                 fontWeight: 700,
                 marginLeft: 'auto',
@@ -219,7 +219,7 @@ function ListsBody({ step, isOpen, toggle }: { step: StepLists; isOpen: (id: str
             open={open}
             onToggle={() => toggle(id)}
             heading={
-              <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: 15, fontWeight: 600, color: vmTokens.textPrimary }}>
+              <span style={{ fontFamily: 'var(--font-ui)', fontSize: 15, fontWeight: 600, color: vmTokens.textPrimary }}>
                 {list.title}
               </span>
             }
@@ -266,7 +266,7 @@ function ContrastsBody({ step }: { step: StepContrasts }) {
               background: vmTokens.surfaceRaisedBg,
               border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
               borderRadius: 10,
-              fontFamily: "'Roboto Serif', Georgia, serif",
+              fontFamily: 'var(--font-ui)',
               fontSize: 14.5,
               lineHeight: 1.5,
             }}
@@ -279,7 +279,7 @@ function ContrastsBody({ step }: { step: StepContrasts }) {
                 padding: '3px 10px',
                 background: vmTokens.gold,
                 borderRadius: 999,
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 11,
                 fontWeight: 700,
                 color: vmTokens.goldOnLight,
@@ -298,11 +298,11 @@ function ContrastsBody({ step }: { step: StepContrasts }) {
                 background: 'transparent',
                 border: `1px ${isComparison ? 'dashed' : 'solid'} ${vmTokens.gold}`,
                 borderRadius: 999,
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 10,
                 fontWeight: 700,
                 letterSpacing: '0.05em',
-                color: vmTokens.gold,
+                color: vmTokens.goldText,
                 flexShrink: 0,
                 textTransform: 'uppercase',
               }}
@@ -337,7 +337,7 @@ function BulletsBody({ step }: { step: StepBullets }) {
             gap: 12,
             paddingTop: 12,
             paddingBottom: 12,
-            borderTop: i === 0 ? '1px solid #1f1f1f' : 'none',
+            borderTop: i === 0 ? '1px solid var(--divider)' : 'none',
             borderBottom: `1px solid ${vmTokens.divider}`,
           }}
         >
@@ -375,10 +375,10 @@ function SegmentsBody({ step }: { step: StepSegments }) {
           borderRadius: 10,
           backgroundColor: vmTokens.surfaceRaisedBg,
           border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-          borderLeft: '3px solid #B09A6D',
+          borderLeft: '3px solid var(--vm-dust)',
         }}
       >
-        <p style={{ fontSize: 12, fontWeight: 700, color: vmTokens.gold, textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, marginBottom: 6 }}>
+        <p style={{ fontSize: 12, fontWeight: 700, color: vmTokens.goldText, textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, marginBottom: 6 }}>
           {labels.chapterThemeLabel}
         </p>
         <p style={{ fontSize: 17, color: vmTokens.textPrimary, fontStyle: 'italic', margin: 0, lineHeight: '26px', fontWeight: 500 }}>
@@ -396,7 +396,7 @@ function SegmentsBody({ step }: { step: StepSegments }) {
               border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
             }}
           >
-            <p style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, color: vmTokens.textPrimary, margin: 0, marginBottom: 8 }}>
+            <p style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, color: vmTokens.textPrimary, margin: 0, marginBottom: 8 }}>
               {seg.title}
             </p>
             <div style={{ color: vmTokens.textPrimary }}>

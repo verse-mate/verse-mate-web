@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { SectionLabel } from '@/components/PageParts';
 import ScreenHeader from '@/components/ScreenHeader';
 import type { BibleVersionInfo } from '@/constants/bible-versions';
 import { fetchBibleVersions } from '@/services/bibleService';
@@ -30,46 +31,37 @@ export default function AboutScreen() {
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
       <ScreenHeader title="About" onBack={() => navigate('/menu')} />
 
-      <div className="sub-screen-body flex-1 min-h-0 px-5 pb-8" style={{ backgroundColor: vmTokens.commentaryBg }}>
-        {/* Compact image — constrained height, centered */}
-        <div className="rounded-xl overflow-hidden mt-4 mx-auto" style={{ backgroundColor: vmTokens.surfaceRaisedBg, maxHeight: 180, maxWidth: 320 }}>
-          <img
-            src="https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=600&auto=format&fit=crop"
-            alt="Bible on desk"
-            className="w-full h-full object-cover"
-            style={{ maxHeight: 180 }}
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
-          />
-        </div>
+      <div className="page-body">
+        <section className="page-section">
+          <img src="/images/about-hero-1.webp" alt="" className="page-hero" />
+          <h1 className="page-headline">
+            Built by Believers.<br />
+            Guided by the Word.
+          </h1>
+          <p className="page-text">
+            VerseMate is a nonprofit organization on a mission to make the Bible easier to
+            understand, study, and love — for everyone, everywhere.
+          </p>
+          <p className="page-text">
+            We are developers, translators, and believers from around the world, united by one
+            calling: to help more people connect with God through His Word.
+          </p>
+          <p className="page-text">
+            To make the Word of God easy to understand, deeply accessible, and free to everyone
+            — so more people around the world can encounter Scripture, grow in faith, and walk
+            closer with Christ.
+          </p>
+        </section>
 
-        <h1 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 700, fontSize: 20, lineHeight: '28px', color: vmTokens.textPrimary, marginTop: 20 }}>
-          Built by Believers.<br />
-          Guided by the Word.
-        </h1>
-
-        <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14, lineHeight: '22px', color: vmTokens.textTertiary, marginTop: 12 }}>
-          VerseMate is a nonprofit organization on a mission to make the Bible easier to
-          understand, study, and love — for everyone, everywhere. We are developers,
-          translators, and believers from around the world, united by one calling: to help
-          more people connect with God through His Word.
-        </p>
-        <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14, lineHeight: '22px', color: vmTokens.textTertiary, marginTop: 10 }}>
-          To make the Word of God easy to understand, deeply accessible, and free to everyone
-          — so more people around the world can encounter Scripture, grow in faith, and walk
-          closer with Christ.
-        </p>
-
-        {/* Section 2 */}
-        <h2 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 700, fontSize: 18, lineHeight: '26px', color: vmTokens.textPrimary, marginTop: 24 }}>
-          Illuminating God's Word for Everyone
-        </h2>
-        <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14, lineHeight: '22px', color: vmTokens.textTertiary, marginTop: 10 }}>
-          We believe the Bible isn't just for scholars or clergy — it's for everyone. Whether
-          you're discovering Scripture for the first time or leading a study group, VerseMate
-          helps illuminate God's Word for real understanding and lasting transformation.
-        </p>
+        <section className="page-section">
+          <img src="/images/about-hero-2.webp" alt="" className="page-hero" loading="lazy" />
+          <h2 className="page-headline">Illuminating God's Word for Everyone</h2>
+          <p className="page-text">
+            We believe the Bible isn't just for scholars or clergy — it's for everyone. Whether
+            you're discovering Scripture for the first time or leading a study group, VerseMate
+            helps illuminate God's Word for real understanding and lasting transformation.
+          </p>
+        </section>
 
         {/* Bible translation credits — required by the CC BY / CC BY-SA
             licenses of the open translations we display. The list is driven by
@@ -77,11 +69,9 @@ export default function AboutScreen() {
             when the API hasn't populated it yet). Public-domain versions carry
             no obligation and are intentionally omitted. */}
         {attributedVersions.length > 0 && (
-          <div data-testid="about-translation-credits" style={{ marginTop: 24 }}>
-            <h2 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 700, fontSize: 18, lineHeight: '26px', color: vmTokens.textPrimary }}>
-              Bible Translations
-            </h2>
-            <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, lineHeight: '20px', color: vmTokens.textTertiary, marginTop: 8 }}>
+          <section data-testid="about-translation-credits" className="page-section">
+            <SectionLabel>Bible Translations</SectionLabel>
+            <p className="text-[14px] leading-[20px]" style={{ color: vmTokens.textSecondary }}>
               Some translations are used under Creative Commons licenses, which
               require attribution:
             </p>
@@ -90,7 +80,7 @@ export default function AboutScreen() {
                 <li
                   key={v.key}
                   data-testid={`translation-credit-${v.key.toLowerCase()}`}
-                  style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, lineHeight: '20px', color: vmTokens.textTertiary, marginTop: 8 }}
+                  style={{ fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: '20px', color: vmTokens.textSecondary, marginTop: 8 }}
                 >
                   {v.attribution}
                   {v.licenseUrl && (
@@ -100,7 +90,7 @@ export default function AboutScreen() {
                         href={v.licenseUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{ color: vmTokens.gold, textDecoration: 'none' }}
+                        style={{ color: vmTokens.goldText, textDecoration: 'none' }}
                       >
                         License
                       </a>
@@ -109,24 +99,24 @@ export default function AboutScreen() {
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         )}
 
         {/* Legal + Contact links — issue #49.
             Privacy Policy and Terms of Service are required by App Store /
             Google Play / GDPR / CCPA. URLs point to the canonical pages on
             versemate.org (the marketing/info site); update if those move. */}
-        <div style={{ marginTop: 24, paddingTop: 16, borderTop: '1px solid #2a2a2a' }}>
+        <div className="page-section">
           <nav
             aria-label="Legal and contact"
-            style={{ display: 'flex', flexWrap: 'wrap', gap: 16, marginBottom: 16 }}
+            style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 24, marginBottom: 32 }}
           >
             <a
               href="https://versemate.org/privacy"
               target="_blank"
               rel="noopener noreferrer"
               data-testid="about-privacy-link"
-              style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, color: vmTokens.gold, textDecoration: 'none' }}
+              style={{ fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: '20px', color: vmTokens.goldText, textDecoration: 'none' }}
             >
               Privacy Policy
             </a>
@@ -135,23 +125,23 @@ export default function AboutScreen() {
               target="_blank"
               rel="noopener noreferrer"
               data-testid="about-terms-link"
-              style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, color: vmTokens.gold, textDecoration: 'none' }}
+              style={{ fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: '20px', color: vmTokens.goldText, textDecoration: 'none' }}
             >
               Terms of Service
             </a>
             <Link
               to="/menu/help"
               data-testid="about-contact-link"
-              style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, color: vmTokens.gold, textDecoration: 'none' }}
+              style={{ fontFamily: 'var(--font-ui)', fontSize: 14, lineHeight: '20px', color: vmTokens.goldText, textDecoration: 'none' }}
             >
               Contact
             </Link>
           </nav>
-          <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 11, color: vmTokens.textMuted, letterSpacing: '0.15em' }}>
-            SB · AC · AM · AZ · SZ · VB · VK · VK · AT
-          </p>
-          <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 12, color: vmTokens.textMuted, marginTop: 6 }}>
+          <p className="text-center text-[14px] leading-[20px]" style={{ color: vmTokens.textMuted }}>
             VerseMate · Version 1.0
+          </p>
+          <p className="mt-4 text-center text-[14px] leading-[20px]" style={{ color: vmTokens.textMuted, letterSpacing: '0.08em' }}>
+            SB · AC · AM · AZ · SZ · VB · VK · VK · AT
           </p>
         </div>
       </div>

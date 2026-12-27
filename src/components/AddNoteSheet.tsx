@@ -52,8 +52,8 @@ export default function AddNoteSheet({ book, chapter, verse, quote, centerX, onC
         data-testid="add-note-sheet"
         className={
           card
-            ? 'fixed z-50 bg-background rounded-2xl border border-border'
-            : 'absolute inset-x-0 bottom-0 z-50 bg-background rounded-t-[24px] border-t border-border safe-bottom animate-slide-up'
+            ? 'fixed z-50 bg-float rounded-[32px]'
+            : 'absolute inset-x-0 bottom-0 z-50 bg-float rounded-t-[32px] safe-bottom animate-slide-up'
         }
         style={
           card
@@ -63,7 +63,7 @@ export default function AddNoteSheet({ book, chapter, verse, quote, centerX, onC
                 left: centerX ?? '50%',
                 transform: 'translate(-50%, -50%)',
                 width: 'min(420px, 92vw)',
-                boxShadow: '0 8px 40px rgba(0,0,0,0.5)',
+                boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
               }
             : undefined
         }
@@ -74,9 +74,9 @@ export default function AddNoteSheet({ book, chapter, verse, quote, centerX, onC
           </div>
         )}
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
-          <h3 className="text-[16px] font-semibold text-foreground">Add Note</h3>
+          <h3 className="text-[20px] leading-[28px] font-semibold text-foreground">Add Note</h3>
           <button onClick={onClose} aria-label="Close" className="w-9 h-9 flex items-center justify-center">
-            <X size={18} className="text-foreground" />
+            <X size={24} strokeWidth={1.75} className="text-foreground" />
           </button>
         </div>
         <div className="px-4 pb-5 space-y-3">
@@ -89,23 +89,23 @@ export default function AddNoteSheet({ book, chapter, verse, quote, centerX, onC
             placeholder="Write your note here (minimum 10 characters)..."
             rows={5}
             autoFocus={card}
-            className="w-full rounded-2xl bg-secondary border border-border px-4 py-3 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[hsl(var(--accent))] resize-none"
+            className="field"
           />
           <div className="flex items-center justify-between">
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-[12px] text-muted-foreground">
               {text.length}/{maxChars}
             </span>
             <div className="flex gap-2">
               <button
                 onClick={onClose}
-                className="px-4 h-10 rounded-xl bg-secondary border border-border text-foreground text-[13px] font-medium"
+                className="btn-quiet"
               >
                 Cancel
               </button>
               <button
                 onClick={handleSave}
                 disabled={text.length < 10 || saving}
-                className="px-4 h-10 rounded-xl bg-gold text-[#1A1A1A] text-[13px] font-medium disabled:opacity-40"
+                className="btn-gold"
               >
                 {saving ? 'Saving…' : 'Save'}
               </button>

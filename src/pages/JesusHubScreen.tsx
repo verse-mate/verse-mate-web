@@ -26,7 +26,7 @@ import { fetchJesusEventOverview, fetchJesusEvents } from '@/services/jesusServi
 import type { JesusEventCard, JesusEventOverview } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * JesusHubScreen — the landing screen of the Jesus tab.
@@ -110,10 +110,9 @@ export default function JesusHubScreen() {
           data-testid="jesus-hub-tagline"
           style={{
             fontFamily: FONT,
-            fontSize: 15,
-            lineHeight: '22px',
+            fontSize: 16,
+            lineHeight: '24px',
             color: vmTokens.textSecondary,
-            padding: '16px 0 4px',
           }}
         >
           Explore His life, words, and actions
@@ -131,15 +130,15 @@ export default function JesusHubScreen() {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            height: 40,
-            padding: '0 14px',
-            marginTop: 12,
+            height: 48,
+            padding: '0 16px',
+            marginTop: 16,
             borderRadius: 999,
-            backgroundColor: vmTokens.surfaceRaisedBg,
-            border: `1px solid ${vmTokens.divider}`,
+            backgroundColor: 'var(--float-field)',
+            border: '1px solid var(--float-field-border)',
           }}
         >
-          <Search size={18} style={{ color: vmTokens.textSecondary }} strokeWidth={2} />
+          <Search size={20} style={{ color: vmTokens.textSecondary }} strokeWidth={2} />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -151,7 +150,7 @@ export default function JesusHubScreen() {
               border: 'none',
               outline: 'none',
               fontFamily: FONT,
-              fontSize: 14,
+              fontSize: 16,
               color: vmTokens.textPrimary,
             }}
           />
@@ -167,7 +166,7 @@ export default function JesusHubScreen() {
             <div style={{ marginTop: 12 }}>
               <JesusNavCard
                 title="Follow His Life"
-                blurb="A chronological journey through His ministry"
+                blurb="From the hidden years to the resurrection, in order."
                 count={lifeCount}
                 emphasis
                 icon={<CalendarClock size={20} strokeWidth={1.75} />}
@@ -187,15 +186,15 @@ export default function JesusHubScreen() {
                 <p
                   style={{
                     fontFamily: FONT,
-                    fontSize: 13,
+                    fontSize: 14,
                     lineHeight: '20px',
                     color: vmTokens.textSecondary,
-                    marginBottom: 4,
+                    marginBottom: 12,
                   }}
                 >
                   {section.blurb}
                 </p>
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {section.types.map((type) => (
                     <JesusNavCard
                       key={type.type}
@@ -236,7 +235,7 @@ export default function JesusHubScreen() {
               <>
                 <JesusSectionLabel>Popular Studies</JesusSectionLabel>
                 <div
-                  style={{ display: 'flex', flexDirection: 'column' }}
+                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
                   data-testid="jesus-studies-list"
                 >
                   {overview.collections.map((collection) => (

@@ -9,7 +9,7 @@ interface Props {
 }
 
 /**
- * HighlightOptionsSheet — dark bottom sheet with Copy / Share / Delete
+ * HighlightOptionsSheet — bottom sheet with Copy / Share / Delete
  * action tiles + Cancel. Figma ref: frame 5310:17103 (Highlight Options).
  * No color swatches per the Figma design.
  */
@@ -45,7 +45,7 @@ export default function HighlightOptionsSheet({ highlight, onClose }: Props) {
     <>
       <div className="absolute inset-0 z-40 bg-black/60" onClick={onClose} />
       <div
-        className="absolute inset-x-0 bottom-0 z-50 bg-background rounded-t-[24px] border-t border-border safe-bottom animate-slide-up"
+        className="absolute inset-x-0 bottom-0 z-50 bg-float rounded-t-[32px] safe-bottom animate-slide-up"
         role="dialog"
       >
         {/* Drag handle */}
@@ -54,7 +54,7 @@ export default function HighlightOptionsSheet({ highlight, onClose }: Props) {
         </div>
 
         {/* Title */}
-        <h3 className="text-center text-[16px] font-semibold text-foreground mt-4 mb-4">
+        <h3 className="text-center text-[20px] leading-[28px] font-semibold text-foreground mt-4 mb-5">
           Highlight Options
         </h3>
 
@@ -62,24 +62,24 @@ export default function HighlightOptionsSheet({ highlight, onClose }: Props) {
         <div className="grid grid-cols-3 gap-2 px-4 sm:gap-3 sm:px-5">
           <button
             onClick={handleCopy}
-            className="h-[88px] rounded-2xl border flex flex-col items-center justify-center gap-1.5 bg-secondary border-border text-foreground"
+            className="sheet-tile"
           >
             <Copy size={20} strokeWidth={1.5} />
-            <span className="text-[13px] font-normal">Copy</span>
+            <span>Copy</span>
           </button>
           <button
             onClick={handleShare}
-            className="h-[88px] rounded-2xl border flex flex-col items-center justify-center gap-1.5 bg-secondary border-border text-foreground"
+            className="sheet-tile"
           >
             <ShareIcon size={20} color="currentColor" />
-            <span className="text-[13px] font-normal">Share</span>
+            <span>Share</span>
           </button>
           <button
             onClick={handleRemove}
-            className="h-[88px] rounded-2xl border flex flex-col items-center justify-center gap-1.5 bg-[#2a1617] border-[#4d1f22] text-red-400"
+            className="sheet-tile danger"
           >
             <Trash2 size={20} strokeWidth={1.5} />
-            <span className="text-[13px] font-normal">Delete</span>
+            <span>Delete</span>
           </button>
         </div>
 
@@ -87,7 +87,7 @@ export default function HighlightOptionsSheet({ highlight, onClose }: Props) {
         <div className="px-5 pt-5 pb-6">
           <button
             onClick={onClose}
-            className="w-full h-12 rounded-xl bg-secondary border border-border text-foreground text-[14px] font-medium"
+            className="btn-quiet btn-wide"
           >
             Cancel
           </button>

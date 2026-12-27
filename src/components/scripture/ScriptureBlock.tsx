@@ -45,11 +45,10 @@ export function ReferencePill({
       type="button"
       onClick={onClick}
       data-testid={testId}
-      className="flex items-center gap-1.5 text-[12px] rounded-full px-3 py-1.5 transition-colors"
+      className="flex items-center gap-1 h-6 px-2 rounded-full text-[12px]"
       style={{
-        backgroundColor: vmTokens.surfaceRaisedBg,
-        border: `1px solid ${vmTokens.divider}`,
-        color: vmTokens.textPrimary,
+        backgroundColor: vmTokens.pillBg,
+        color: vmTokens.textSecondary,
       }}
     >
       <BookOpen size={12} strokeWidth={1.75} />
@@ -91,8 +90,8 @@ export function ScriptureText({
       className="leading-relaxed"
       style={{
         fontSize,
-        fontFamily: "'Roboto Serif', Georgia, serif",
-        fontWeight: 300,
+        fontFamily: 'var(--font-ui)',
+        fontWeight: 400,
         lineHeight: '1.7',
         color: vmTokens.textPrimary,
       }}
@@ -130,7 +129,7 @@ export function ScriptureText({
                 marginRight: 2,
                 verticalAlign: 'super',
                 lineHeight: 0,
-                color: vmTokens.gold,
+                color: vmTokens.goldText,
                 fontWeight: 500,
               }}
             >

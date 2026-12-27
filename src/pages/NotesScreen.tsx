@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '@/contexts/AppContext';
 import { FileText, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { Note } from '@/services/types';
 import EditNoteSheet from '@/components/EditNoteSheet';
 import NoteOptionsSheet from '@/components/NoteOptionsSheet';
+import { EmptyState } from '@/components/PageParts';
 import ScreenHeader from '@/components/ScreenHeader';
 import { useRightPanel } from '@/contexts/RightPanelContext';
 import { vmTokens } from '@/styles/themeStyles';
@@ -91,64 +92,43 @@ export default function NotesScreen() {
     }
   };
 
-  const listContainerStyle: React.CSSProperties = {
-    flex: 1,
-    overflowY: 'auto',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    padding: '12px 8px',
-    borderTop: `1px solid ${vmTokens.divider}`,
-    backgroundColor: vmTokens.commentaryBg,
-  };
-
-  const noteItemStyle: React.CSSProperties = {
-    background: vmTokens.surfaceRaisedBg,
-    border: `1px solid ${vmTokens.divider}`,
-    borderRadius: 8,
-    padding: 6,
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-    width: '100%',
-    textAlign: 'left',
-    cursor: 'pointer',
-  };
-
   if (!isChapterView) {
     return (
       <div className="flex flex-col h-full relative" style={{ backgroundColor: vmTokens.commentaryBg }}>
         <ScreenHeader title="Notes" onBack={handleListBack} backTestId="notes-back-button" />
 
-        <div data-testid="notes-list" style={listContainerStyle}>
+        <div data-testid="notes-list" className="page-body flex flex-col">
           {groups.length === 0 ? (
-            <div data-testid="notes-empty-state" style={{ padding: 32, textAlign: 'center', color: vmTokens.textTertiary, fontStyle: 'italic' }}>
-              <FileText size={48} style={{ margin: '0 auto 12px', color: vmTokens.textTertiary }} strokeWidth={1.5} />
-              <p style={{ fontSize: 14 }}>No notes yet</p>
-              <p style={{ fontSize: 12, marginTop: 4, color: vmTokens.textTertiary, maxWidth: 240, margin: '4px auto 0' }}>
-                Long-press a verse while reading to capture your reflections
-              </p>
-            </div>
+            <EmptyState
+              testId="notes-empty-state"
+              icon={<FileText size={64} strokeWidth={1.25} />}
+              title={state.isSignedIn ? 'No notes yet' : 'Log in to see your notes'}
+              text={
+                state.isSignedIn
+                  ? 'Start taking notes while reading chapters to see them here.'
+                  : 'Write Bible study notes and find them on every device.'
+              }
+              action={state.isSignedIn ? undefined : { label: 'Log In', onClick: () => navigate('/login') }}
+            />
           ) : (
-            <>
+            <div className="list-cards">
               {groups.map(g => (
                 <button
+                  type="button"
                   key={`${g.bookId}:${g.chapter}`}
                   onClick={() => openChapter(g.book, g.chapter, g.bookId)}
                   data-testid={`chapter-group-${g.bookId}-${g.chapter}`}
-                  style={noteItemStyle}
+                  className="list-card"
                 >
-                  <FileText size={18} style={{ color: vmTokens.textPrimary, flexShrink: 0 }} strokeWidth={1.75} />
-                  <span style={{ fontSize: 15, fontWeight: 500, color: vmTokens.textPrimary, flex: 1 }}>
+                  <FileText size={24} color={vmTokens.goldText} strokeWidth={1.5} />
+                  <span className="flex-1 min-w-0">
                     {g.book} {g.chapter}
                   </span>
-                  <span style={{ fontSize: 12, color: vmTokens.textTertiary, background: vmTokens.divider, borderRadius: 4, padding: '2px 8px', minWidth: 28, textAlign: 'center' }}>
-                    {g.count}
-                  </span>
-                  <ChevronRight size={18} style={{ color: vmTokens.textTertiary, flexShrink: 0 }} />
+                  <span className="count-tag">{g.count}</span>
+                  <ChevronRight size={20} color={vmTokens.textSecondary} />
                 </button>
               ))}
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -163,19 +143,19 @@ export default function NotesScreen() {
         backTestId="notes-chapter-back-button"
       />
 
-      <div data-testid="notes-chapter-list" style={listContainerStyle}>
+      <div data-testid="notes-chapter-list" className="page-body">
         {notesForChapter.length === 0 ? (
-          <p style={{ textAlign: 'center', color: vmTokens.textTertiary, padding: '32px 16px', fontSize: 14, fontStyle: 'italic' }}>No notes here yet.</p>
+          <p className="py-8 text-center text-[16px]" style={{ color: vmTokens.textSecondary }}>No notes here yet.</p>
         ) : (
-          <>
+          <div className="list-cards">
             {notesForChapter.map(note => (
-              <div key={note.id} data-testid={`note-item-${note.id}`} style={noteItemStyle}>
+              <div key={note.id} data-testid={`note-item-${note.id}`} className="list-card">
                 <button
                   onClick={() => setEditingNote(note)}
                   data-testid={`note-edit-${note.id}`}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', flex: 1, textAlign: 'left', padding: '8px 12px', borderRadius: 6, minWidth: 0 }}
+                  className="list-card-main"
                 >
-                  <span style={{ fontSize: 14, color: vmTokens.textPrimary, lineHeight: 1.5, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                  <span className="line-clamp-2">
                     {note.text || `${note.book} ${note.chapter}:${note.verse}`}
                   </span>
                 </button>
@@ -186,13 +166,14 @@ export default function NotesScreen() {
                   }}
                   aria-label="Note options"
                   data-testid={`note-options-${note.id}`}
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4, borderRadius: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, color: vmTokens.textTertiary }}
+                  className="shrink-0 w-11 h-11 -my-2.5 -mr-3 flex items-center justify-center"
+                  style={{ color: vmTokens.textSecondary }}
                 >
-                  <MoreHorizontal size={18} strokeWidth={1.5} />
+                  <MoreHorizontal size={24} strokeWidth={1.5} />
                 </button>
               </div>
             ))}
-          </>
+          </div>
         )}
       </div>
 

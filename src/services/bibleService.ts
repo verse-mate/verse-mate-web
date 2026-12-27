@@ -1346,7 +1346,7 @@ export interface AppSettings {
 }
 
 const DEFAULT_SETTINGS: AppSettings = {
-  fontSize: 20,
+  fontSize: 18,
   lineSpacing: 1.7,
   theme: 'dark',
   // NASB1995 is the licensed English default. The backend now serves all the

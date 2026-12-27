@@ -21,7 +21,7 @@ import { pluralize } from '@/lib/jesusLife';
 import type { JesusEventLifePeriod } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /** A period plus the numbers derived from its events. */
 export interface JesusPeriodView {
@@ -53,10 +53,10 @@ function themeNames(stats: JesusPeriodStats, max: number): string {
   return stats.themes.length > max ? `${names} +${stats.themes.length - max}` : names;
 }
 
-/** The app's meta line ("(Genesis 1:1-31)"): 13 / 20, secondary. */
+/** The app's meta line ("Genesis 1:1-31"): 14 / 20, secondary. */
 const metaStyle: CSSProperties = {
   fontFamily: FONT,
-  fontSize: 13,
+  fontSize: 14,
   lineHeight: '20px',
   color: vmTokens.textSecondary,
 };
@@ -113,9 +113,9 @@ export function JesusPeriodHeading({
       >
         <span
           style={{
-            fontSize: 17,
+            fontSize: 20,
             fontWeight: 600,
-            lineHeight: '24px',
+            lineHeight: '28px',
             color: vmTokens.textPrimary,
           }}
         >
@@ -147,8 +147,8 @@ export function JesusPeriodHeading({
           style={{
             display: 'block',
             marginTop: 6,
-            fontSize: 15,
-            lineHeight: '23px',
+            fontSize: 16,
+            lineHeight: '24px',
             color: vmTokens.textSecondary,
           }}
         >
@@ -194,8 +194,8 @@ export function JesusPeriodHero({ view, total }: { view: JesusPeriodView; total:
           style={{
             marginTop: 8,
             fontFamily: FONT,
-            fontSize: 15,
-            lineHeight: '23px',
+            fontSize: 16,
+            lineHeight: '24px',
             color: vmTokens.textSecondary,
           }}
         >
@@ -282,7 +282,7 @@ export function JesusPeriodStep({
           onClick={() => onGo(previous.period.slug)}
           data-testid="jesus-life-period-previous"
         >
-          <ArrowLeft size={18} style={{ color: vmTokens.gold, flexShrink: 0 }} />
+          <ArrowLeft size={18} style={{ color: vmTokens.goldText, flexShrink: 0 }} />
           <span style={{ minWidth: 0 }}>
             <span style={captionStyle}>Before this</span>
             {previous.period.name}
@@ -302,7 +302,7 @@ export function JesusPeriodStep({
             <span style={captionStyle}>What follows</span>
             {next.period.name}
           </span>
-          <ArrowRight size={18} style={{ color: vmTokens.gold, flexShrink: 0 }} />
+          <ArrowRight size={18} style={{ color: vmTokens.goldText, flexShrink: 0 }} />
         </button>
       )}
     </div>

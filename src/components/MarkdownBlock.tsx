@@ -34,7 +34,7 @@ export default function MarkdownBlock({ text }: Props) {
       elements.push(
         <blockquote
           key={key++}
-          className="border-l-2 border-[#b09a6d] pl-3 italic text-current/90"
+          className="border-l-2 border-gold pl-3 italic text-current/90"
         >
           {inline(quote.join(' '))}
         </blockquote>
@@ -60,7 +60,7 @@ export default function MarkdownBlock({ text }: Props) {
         <h6
           key={key++}
           className="font-semibold mt-4 mb-1"
-          style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 15, lineHeight: '22px', color: vmTokens.textPrimary }}
+          style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 15, lineHeight: '22px', color: vmTokens.textPrimary }}
         >
           {inline(line.replace(/^###\s*/, ''))}
         </h6>
@@ -74,7 +74,7 @@ export default function MarkdownBlock({ text }: Props) {
         <h5
           key={key++}
           className="font-semibold mt-5 mb-2"
-          style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary }}
+          style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary }}
         >
           {inline(line.replace(/^##\s*/, ''))}
         </h5>
@@ -88,7 +88,7 @@ export default function MarkdownBlock({ text }: Props) {
         <h4
           key={key++}
           className="font-semibold mt-5 mb-2"
-          style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary }}
+          style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary }}
         >
           {inline(line.replace(/^#\s*/, ''))}
         </h4>

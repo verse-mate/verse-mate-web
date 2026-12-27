@@ -657,7 +657,7 @@ export default function SelectionToolbar({
                 backgroundColor: selected ? 'var(--card-bg)' : 'transparent',
                 boxShadow: selected ? '0 1px 3px rgba(27,27,27,0.14)' : 'none',
                 color: selected ? 'var(--fg-primary)' : 'var(--fg-secondary)',
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 12,
                 fontWeight: selected ? 600 : 400,
               }}
@@ -684,7 +684,7 @@ export default function SelectionToolbar({
             border: 'none',
             cursor: 'pointer',
             color: copied ? 'var(--vm-dust)' : 'var(--fg-primary)',
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 12,
           }}
         >
@@ -705,7 +705,7 @@ export default function SelectionToolbar({
             border: 'none',
             cursor: 'pointer',
             color: 'var(--fg-primary)',
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 12,
           }}
         >
@@ -728,7 +728,7 @@ export default function SelectionToolbar({
             border: 'none',
             cursor: onNote ? 'pointer' : 'not-allowed',
             color: 'var(--fg-primary)',
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 12,
             opacity: onNote ? 1 : 0.5,
           }}

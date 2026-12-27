@@ -36,37 +36,37 @@
 
     /* Page / outer chrome */
     --vm-page-bg: #FFFFFF;             /* white — main page background */
-    --vm-chrome-bg: #FFFFFF;           /* desktop centering chrome */
+    --vm-chrome-bg: #ffffff;           /* desktop centering chrome */
 
     /* Raised surfaces (cards, pickers, modals, inputs) */
-    --vm-surface-raised-bg: #FFFFFF;
-    --vm-surface-raised-border: #E5E5E5;
-    --vm-divider: #E5E5E5;
+    --vm-surface-raised-bg: #f5f5f5;
+    --vm-surface-raised-border: #ebebeb;
+    --vm-divider: #ebebeb;
 
     /* Text */
-    --vm-text-primary: #1B1B1B;
-    --vm-text-secondary: rgba(27, 27, 27, 0.62);
-    --vm-text-tertiary: rgba(27, 27, 27, 0.5);
-    --vm-text-muted: rgba(27, 27, 27, 0.42);
+    --vm-text-primary: #1a1a1a;
+    --vm-text-secondary: #4a4a4a;
+    --vm-text-tertiary: #666666;
+    --vm-text-muted: #666666;
 
     /* Inputs */
     --vm-input-bg: #FFFFFF;
-    --vm-input-border: #E5E5E5;
+    --vm-input-border: #dcdcdc;
 
     /* Rows / hover / selected */
     --vm-row-selected-bg: rgba(27, 27, 27, 0.05);
     --vm-hover-bg: #F5F5F5;
 
     /* Status (slightly different per-theme to maintain WCAG on bg) */
-    --vm-status-error: #B91C1C;
-    --vm-status-success: #15803D;
+    --vm-status-error: #c62828;
+    --vm-status-success: #2e7d32;
 
     /* Very faint divider — used inside cards for sub-dividers */
     --vm-faint-divider: rgba(27, 27, 27, 0.08);
 
     /* Desktop books sidebar — white in light per design's --bg-sidebar */
     --vm-sidebar-bg: #FFFFFF;
-    --vm-sidebar-border: #E5E5E5;
+    --vm-sidebar-border: #ebebeb;
 
     /* Right-pane commentary surface — white in light per --bg-commentary */
     --vm-commentary-bg: #FFFFFF;
@@ -76,40 +76,40 @@
     --vm-chapter-cell-border: #E5E5E5;
 
     /* Header — always dark for brand consistency, per design spec */
-    --header-bg: 0 0% 11%;             /* #1B1B1B */
-    --header-fg: 0 0% 100%;
+    --header-bg: 0 0% 100%;             /* #1B1B1B */
+    --header-fg: 0 0% 10%;
 
     /* Reading body — white in light, near-black in dark */
     --background: 0 0% 100%;          /* #FFFFFF — white */
-    --foreground: 0 0% 11%;            /* #1B1B1B */
+    --foreground: 0 0% 10%;            /* #1B1B1B */
 
-    --card: 0 0% 100%;                 /* #FFFFFF */
-    --card-foreground: 0 0% 11%;
+    --card: 0 0% 96%;                 /* #FFFFFF */
+    --card-foreground: 0 0% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 11%;
+    --popover-foreground: 0 0% 10%;
 
     --primary: 0 0% 11%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 0 0% 94%;
-    --secondary-foreground: 0 0% 11%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 10%;
 
-    --muted: 0 0% 93%;
-    --muted-foreground: 0 0% 35%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 40%;
 
     /* Gold accent = production --dust (same on both themes) */
-    --accent: 38 29% 56%;              /* #b09a6d */
-    --accent-foreground: 0 0% 11%;
+    --accent: 40 30% 56%;              /* #b09a6d */
+    --accent-foreground: 0 0% 7%;
 
     --destructive: 0 72% 42%;          /* slightly darker for cream bg */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 90%;              /* neutral border */
-    --input: 0 0% 90%;
-    --ring: 38 29% 56%;
+    --border: 0 0% 92%;              /* neutral border */
+    --input: 0 0% 86%;
+    --ring: 40 30% 56%;
 
-    --radius: 0.5rem;
+    --radius: 0.875rem;
 
     /* Verse number color = charcoal-grey in production, NOT gold */
     --verse-number-color: var(--vm-charcoal-grey);
@@ -183,31 +183,31 @@
      state.settings.theme ('dark' | 'light' | 'system'). */
   .dark {
     /* Page / outer chrome */
-    --vm-page-bg: #000000;
-    --vm-chrome-bg: #1B1B1B;
+    --vm-page-bg: #121212;
+    --vm-chrome-bg: #121212;
 
     /* Raised surfaces */
-    --vm-surface-raised-bg: #323232;
-    --vm-surface-raised-border: #3a3a3a;
+    --vm-surface-raised-bg: #1c1c1c;
+    --vm-surface-raised-border: #323232;
     --vm-divider: #323232;
 
     /* Text */
-    --vm-text-primary: #E7E7E7;
-    --vm-text-secondary: rgba(231, 231, 231, 0.7);
-    --vm-text-tertiary: rgba(231, 231, 231, 0.6);
-    --vm-text-muted: rgba(231, 231, 231, 0.5);
+    --vm-text-primary: #e8e8e8;
+    --vm-text-secondary: #b8b8b8;
+    --vm-text-tertiary: #909090;
+    --vm-text-muted: #909090;
 
     /* Inputs */
-    --vm-input-bg: #323232;
-    --vm-input-border: #3a3a3a;
+    --vm-input-bg: #1c1c1c;
+    --vm-input-border: #2d2d2d;
 
     /* Rows / hover / selected */
     --vm-row-selected-bg: rgba(255, 255, 255, 0.05);
     --vm-hover-bg: rgba(255, 255, 255, 0.05);
 
     /* Status */
-    --vm-status-error: #dc2626;
-    --vm-status-success: #22c55e;
+    --vm-status-error: #ef5350;
+    --vm-status-success: #66bb6a;
 
     /* Very faint divider — white-with-opacity in dark */
     --vm-faint-divider: rgba(255, 255, 255, 0.1);
@@ -221,52 +221,52 @@
     --red-letter-on-hl: #ffe3e0;
 
     /* Desktop books sidebar — near-black in dark */
-    --vm-sidebar-bg: #111111;
-    --vm-sidebar-border: #2a2a2a;
+    --vm-sidebar-bg: #121212;
+    --vm-sidebar-border: #323232;
 
     /* Right-pane commentary surface — black in dark */
-    --vm-commentary-bg: #000000;
+    --vm-commentary-bg: #121212;
 
     /* Sidebar chapter cells — near-black with subtle border in dark */
-    --vm-chapter-cell-bg: #1e1e1e;
+    --vm-chapter-cell-bg: #1c1c1c;
     --vm-chapter-cell-border: #2a2a2a;
 
     /* shadcn HSL tokens — dark equivalents */
-    --header-bg: 0 0% 0%;
+    --header-bg: 0 0% 7%;
     --header-fg: 0 0% 100%;
 
-    --background: 0 0% 0%;             /* #000 — page bg in dark */
+    --background: 0 0% 7%;             /* #000 — page bg in dark */
     --foreground: 0 0% 91%;            /* #E7E7E7 */
 
-    --card: 0 0% 19.6%;                /* #323232 */
+    --card: 0 0% 11%;                /* #323232 */
     --card-foreground: 0 0% 91%;
 
-    --popover: 0 0% 0%;
+    --popover: 0 0% 13%;
     --popover-foreground: 0 0% 100%;
 
     --primary: 0 0% 91%;
     --primary-foreground: 0 0% 11%;
 
-    --secondary: 0 0% 19.6%;
+    --secondary: 0 0% 11%;
     --secondary-foreground: 0 0% 91%;
 
-    --muted: 0 0% 23%;
-    --muted-foreground: 0 0% 60%;
+    --muted: 0 0% 11%;
+    --muted-foreground: 0 0% 56%;
 
-    --accent: 38 29% 56%;              /* gold stays gold */
-    --accent-foreground: 0 0% 0%;
+    --accent: 40 30% 56%;              /* gold stays gold */
+    --accent-foreground: 0 0% 7%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 0 0% 22.7%;              /* #3a3a3a */
-    --input: 0 0% 22.7%;
-    --ring: 38 29% 56%;
+    --border: 0 0% 20%;              /* #3a3a3a */
+    --input: 0 0% 18%;
+    --ring: 40 30% 56%;
 
     /* Desktop chrome — near-black backdrop behind the centered app shell */
-    --chrome-bg: 0 0% 11%;             /* #1B1B1B */
+    --chrome-bg: 0 0% 7%;             /* #1B1B1B */
 
-    --sidebar-background: 0 0% 0%;
+    --sidebar-background: 0 0% 7%;
     --sidebar-foreground: 0 0% 91%;
     --sidebar-primary: 0 0% 91%;
     --sidebar-primary-foreground: 0 0% 11%;
@@ -289,7 +289,7 @@
   }
 
   body {
-    font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+    font-family: var(--font-ui);
     -webkit-font-smoothing: antialiased;
     background-color: hsl(var(--chrome-bg));
   }
@@ -300,7 +300,7 @@
   .safe-top { padding-top: env(safe-area-inset-top, 0px); }
 
   /* Verse number — lighter than charcoal-grey for readability on dark bg */
-  .text-verse-number { color: #8a9199; }
+  .text-verse-number { color: var(--fg-verse-number); font-weight: 600; }
 
   .bg-dark-surface { background-color: hsl(var(--dark-surface)); }
   .bg-dark-raised { background-color: hsl(var(--dark-surface-raised)); }
@@ -309,15 +309,21 @@
   .border-dark { border-color: hsl(var(--dark-border)); }
   .bg-header { background-color: hsl(var(--header-bg)); }
   .text-header-fg { color: hsl(var(--header-fg)); }
-  .text-gold { color: var(--vm-dust); }
+  .text-gold { color: var(--gold-text); }
   .bg-gold { background-color: var(--vm-dust); }
+  .text-ongold { color: var(--fg-on-gold); }
+  .bg-float { background-color: var(--bg-float); }
+  .bg-control { background-color: var(--float-control); }
+  .field-pill { background-color: var(--float-field); border: 1px solid var(--float-field-border); }
+  .field-pill:focus-within { border-color: var(--field-focus); }
+  .eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--fg-secondary); }
 
   /* Production scripture fonts */
   .font-scripture {
-    font-family: 'Roboto Serif', Georgia, serif;
-    font-weight: 300;
-    font-size: 20px;
-    line-height: 1.9;
+    font-family: var(--font-ui);
+    font-weight: 400;
+    font-size: 18px;
+    line-height: 2;
   }
   /* On touch devices below the desktop breakpoint, suppress every form of
      iOS native text selection across the scripture body. PR #94 set these on
@@ -338,7 +344,7 @@
     }
   }
   .font-title {
-    font-family: 'Roboto', system-ui, sans-serif;
+    font-family: var(--font-ui);
     font-style: normal;
     font-weight: 500;
   }
@@ -425,15 +431,6 @@
   }
 }
 
-/* ─── Desktop Menu Sidebar ─── */
-@media (min-width: 1024px) {
-  .menu-container {
-    /* When routed directly on desktop, constrain to a sidebar-like width */
-    max-width: 400px;
-    margin: 0 auto;
-  }
-}
-
 /* ─── Responsive Shell ─── */
 #root {
   display: flex;
@@ -457,30 +454,6 @@
     background-color: hsl(var(--chrome-bg));
   }
 }
-/* ─── Chapter nav buttons: bottom-anchored on phone, vertically centered on desktop ─── */
-.chapter-nav-btn {
-  bottom: 45px;
-}
-.chapter-nav-prev {
-  left: 12px;
-}
-.chapter-nav-next {
-  right: 12px;
-}
-@media (min-width: 1024px) {
-  .chapter-nav-btn {
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-  }
-  .chapter-nav-prev {
-    left: 16px;
-  }
-  .chapter-nav-next {
-    right: 16px;
-  }
-}
-
 /* Mobile / zoomed-desktop: cap the sheet width so it doesn't stretch
    edge-to-edge on wide or zoomed-in viewports. The full-bleed sheet made
    the Copy/Share/Save/Close buttons span the whole width (reading as
@@ -532,14 +505,6 @@
     right: calc(100% - var(--reading-pct, 65%)) !important;
     max-width: 420px;
     margin: 0 auto;
-  }
-}
-
-/* ─── Desktop: interactive element hover states ─── */
-@media (min-width: 1024px) {
-  .chapter-nav-btn:hover {
-    background-color: var(--vm-hover-bg) !important;
-    transition: background-color 0.15s ease;
   }
 }
 
@@ -616,7 +581,7 @@
   height: 18px;
   border-radius: 50%;
   background: #b09a6d;
-  border: 2px solid #1b1b1b;
+  border: 0;
   cursor: grab;
   margin-top: 0;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
@@ -631,7 +596,7 @@
   height: 18px;
   border-radius: 50%;
   background: #b09a6d;
-  border: 2px solid #1b1b1b;
+  border: 0;
   cursor: grab;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
 }

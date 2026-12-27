@@ -4,7 +4,7 @@ import { toast } from 'sonner';
 import { useApp } from '@/contexts/AppContext';
 import { useRightPanel } from '@/contexts/RightPanelContext';
 import { consumeRedirectTo } from '@/hooks/useTrackPreAuthLocation';
-import { Mail, ArrowLeft } from 'lucide-react';
+import { Circle, CircleCheck, Eye, EyeOff } from 'lucide-react';
 import ScreenHeader from '@/components/ScreenHeader';
 import { vmTokens } from '@/styles/themeStyles';
 import { startSSOSignIn } from '@/lib/ssoCallback';
@@ -15,13 +15,12 @@ import {
   API_BASE_URL,
 } from '@/services/bibleService';
 
-type Screen = 'providers' | 'email';
 type Mode = 'signin' | 'signup';
 
 interface SignInScreenProps {
   /**
    * Initial form mode. /login → 'signin', /create-account → 'signup'.
-   * Users can still toggle between modes inside the email screen.
+   * Users can still switch between the two on the screen.
    */
   initialMode?: Mode;
 }
@@ -66,35 +65,14 @@ function AppleLogo({ size = 18 }: { size?: number }) {
   );
 }
 
-/**
- * Shared style for the three provider buttons. Google's "Sign in with
- * Google" button spec: 40–48px tall, 1px neutral outline, 14px medium
- * Roboto label, logo left-aligned with the label centered as a group.
- * Uses the raised-surface token so the button is white-on-cream in light
- * and a subtle grey-on-black in dark, matching Google's own light/dark
- * button treatment. Radius 100px gives the pill shape Google moved to in
- * its latest identity buttons.
- */
-const providerButtonStyle = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 12,
-  width: '100%',
-  height: 44,
-  borderRadius: 100,
-  fontFamily: 'Roboto, "Google Sans", sans-serif',
-  fontWeight: 500,
-  fontSize: 14,
-  letterSpacing: 0.25,
-  background: vmTokens.surfaceRaisedBg,
-  border: `1px solid ${vmTokens.divider}`,
-  color: vmTokens.textPrimary,
-  cursor: 'pointer',
-} as const;
+const PASSWORD_RULES = [
+  { label: '8 to 20 characters', ok: (p: string) => p.length >= 8 && p.length <= 20 },
+  { label: 'At least 1 number', ok: (p: string) => /\d/.test(p) },
+  { label: 'At least 1 letter', ok: (p: string) => /[a-zA-Z]/.test(p) },
+];
 
 function meetsSignupPasswordRules(password: string): boolean {
-  return password.length >= 8 && password.length <= 20 && /\d/.test(password) && /[a-zA-Z]/.test(password);
+  return PASSWORD_RULES.every(rule => rule.ok(password));
 }
 
 function authErrorMessage(mode: Mode, err: unknown): string {
@@ -113,7 +91,6 @@ export default function SignInScreen({ initialMode = 'signin' }: SignInScreenPro
   // affects the URL without closing the panel. Use rightPanel.goBack()
   // in that case so the right panel returns to its default (commentary).
   const rightPanel = useRightPanel();
-  const [screen, setScreen] = useState<Screen>('providers');
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -121,13 +98,8 @@ export default function SignInScreen({ initialMode = 'signin' }: SignInScreenPro
   const [lastName, setLastName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  // Differentiated copy + behavior for signup mode (issue #45). When the
-  // user lands on `/create-account`, we show signup-specific heading and
-  // subcopy on the providers screen, and the toggle row reflects the
-  // opposite mode. The actual provider buttons (Google / Apple) are the
-  // same — those flows handle account creation transparently on the
-  // backend regardless of which screen the user came from.
   const isSignup = mode === 'signup';
 
   const handleGoogleSSO = () => {
@@ -186,55 +158,47 @@ export default function SignInScreen({ initialMode = 'signin' }: SignInScreenPro
     }
   };
 
-  if (screen === 'email') {
-    return (
-      <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
-        <header
-          className="shrink-0 safe-top"
-          style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 48px)', backgroundColor: vmTokens.headerBg }}
-        >
-          <div className="relative flex items-center justify-center px-3" style={{ height: 56 }}>
-            <button
-              onClick={() => setScreen('providers')}
-              aria-label="Back"
-              data-testid="login-screen-back"
-              className="absolute left-2 w-[44px] h-[44px] flex items-center justify-center"
-            >
-              <ArrowLeft size={22} color={vmTokens.headerFg} strokeWidth={2} />
-            </button>
-            <h1 className="text-[18px] font-medium" style={{ color: vmTokens.headerFg }}>
-              {mode === 'signin' ? 'Sign In' : 'Create Account'}
-            </h1>
-          </div>
-        </header>
+  const inCoachApp = isCoachInApp();
+  const inPanel = !!rightPanel?.isRightPanel;
 
-        <div className="flex-1 overflow-y-auto px-6 py-8" style={{ backgroundColor: vmTokens.commentaryBg }}>
-          {/* Material-style centered card, mirroring the providers view. */}
-          <div
-            className="mx-auto w-full"
-            style={{
-              maxWidth: 400,
-              background: vmTokens.surfaceRaisedBg,
-              border: `1px solid ${vmTokens.divider}`,
-              borderRadius: 16,
-              padding: 28,
-              boxShadow: '0 1px 2px rgba(60,64,67,0.10), 0 1px 6px rgba(60,64,67,0.08)',
+  const switchMode = () => {
+    setMode(isSignup ? 'signin' : 'signup');
+    setError(null);
+    if (!inPanel) navigate(isSignup ? '/login' : '/create-account', { replace: true });
+  };
+
+  return (
+    <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
+      <ScreenHeader
+        title={isSignup ? 'Create Account' : 'Log In'}
+        onBack={() => navigate(inCoachApp ? '/coach' : '/menu')}
+        backTestId="login-back-button"
+      />
+
+      <div className="page-body flex flex-col">
+        <div className="mx-auto w-full flex-1 flex flex-col" style={{ maxWidth: 400 }}>
+          <img src="/versemate-logo-white.png" alt="VerseMate" className="logo-img mx-auto mt-4" style={{ height: 36, width: 'auto' }} />
+          <h2 className="mt-8 text-center text-[24px] leading-[32px] font-semibold">
+            {isSignup ? 'Create your account' : 'Welcome back'}
+          </h2>
+          <p className="mt-2 mb-8 text-center text-[16px] leading-[24px]" style={{ color: vmTokens.textSecondary }}>
+            {isSignup
+              ? 'Save your bookmarks, notes and highlights on every device.'
+              : 'Log in to your account'}
+          </p>
+
+          <form
+            noValidate
+            className="flex flex-col gap-4"
+            onSubmit={e => {
+              e.preventDefault();
+              void handleEmailSubmit();
             }}
           >
-            <div className="flex flex-col items-center text-center mb-6">
-              <GoogleGLogo size={26} />
-              <h2 className="mt-3 text-[22px] font-normal" style={{ color: vmTokens.textPrimary, fontFamily: 'Roboto, "Google Sans", sans-serif' }}>
-                {mode === 'signin' ? 'Sign in' : 'Create your account'}
-              </h2>
-              <p className="mt-1 text-[14px]" style={{ color: vmTokens.textSecondary }}>
-                to continue to VerseMate
-              </p>
-            </div>
-
-            {mode === 'signup' && (
-              <div className="mb-3 flex gap-3">
+            {isSignup && (
+              <div className="flex gap-4">
                 <div className="flex-1 min-w-0">
-                  <label htmlFor="signup-first-name" className="text-[13px]" style={{ color: vmTokens.textTertiary }}>First name</label>
+                  <label htmlFor="signup-first-name" className="field-label">First name</label>
                   <input
                     id="signup-first-name"
                     autoComplete="given-name"
@@ -242,13 +206,11 @@ export default function SignInScreen({ initialMode = 'signin' }: SignInScreenPro
                     value={firstName}
                     onChange={e => setFirstName(e.target.value)}
                     data-testid="signup-first-name"
-                    className="mt-1.5 w-full h-[52px] px-4 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#4285F4]"
-                    style={{ backgroundColor: vmTokens.inputBg, border: `1px solid ${vmTokens.inputBorder}`, color: vmTokens.textPrimary }}
-                    placeholder="Ruth"
+                    className="field"
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <label htmlFor="signup-last-name" className="text-[13px]" style={{ color: vmTokens.textTertiary }}>Last name</label>
+                  <label htmlFor="signup-last-name" className="field-label">Last name</label>
                   <input
                     id="signup-last-name"
                     autoComplete="family-name"
@@ -256,172 +218,118 @@ export default function SignInScreen({ initialMode = 'signin' }: SignInScreenPro
                     value={lastName}
                     onChange={e => setLastName(e.target.value)}
                     data-testid="signup-last-name"
-                    className="mt-1.5 w-full h-[52px] px-4 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#4285F4]"
-                    style={{ backgroundColor: vmTokens.inputBg, border: `1px solid ${vmTokens.inputBorder}`, color: vmTokens.textPrimary }}
-                    placeholder="Miller"
+                    className="field"
                   />
                 </div>
               </div>
             )}
-            <div className="mb-3">
-              <label className="text-[13px]" style={{ color: vmTokens.textTertiary }}>Email</label>
+            <div>
+              <label htmlFor="login-email" className="field-label">Email</label>
               <input
+                id="login-email"
                 type="email"
                 autoComplete="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 data-testid="login-email"
-                className="mt-1.5 w-full h-[52px] px-4 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#4285F4]"
-                style={{ backgroundColor: vmTokens.inputBg, border: `1px solid ${vmTokens.inputBorder}`, color: vmTokens.textPrimary }}
+                className="field"
                 placeholder="you@example.com"
               />
             </div>
-            <div className="mb-3">
-              <label className="text-[13px]" style={{ color: vmTokens.textTertiary }}>Password</label>
-              <input
-                type="password"
-                autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-                data-testid="login-password"
-                className="mt-1.5 w-full h-[52px] px-4 rounded-lg text-[15px] focus:outline-none focus:ring-2 focus:ring-[#4285F4]"
-                style={{ backgroundColor: vmTokens.inputBg, border: `1px solid ${vmTokens.inputBorder}`, color: vmTokens.textPrimary }}
-                placeholder="••••••••"
-              />
-            </div>
-            {error && <p data-testid="login-error" className="text-[13px] mt-1" style={{ color: vmTokens.statusError }}>{error}</p>}
-
-            <button
-              onClick={handleEmailSubmit}
-              disabled={submitting}
-              data-testid={mode === 'signin' ? 'login-submit' : 'signup-submit'}
-              className="mt-5 w-full h-11 rounded-full font-medium text-[15px] disabled:opacity-40"
-              style={{ backgroundColor: '#4285F4', color: '#ffffff', fontFamily: 'Roboto, "Google Sans", sans-serif' }}
-            >
-              {submitting
-                ? mode === 'signin'
-                  ? 'Signing in...'
-                  : 'Creating account...'
-                : mode === 'signin'
-                ? 'Sign In'
-                : 'Create Account'}
-            </button>
-
-            <button
-              onClick={() => {
-                setMode(mode === 'signin' ? 'signup' : 'signin');
-                setError(null);
-              }}
-              data-testid="login-mode-toggle"
-              className="w-full mt-4 text-[13px]"
-              style={{ color: '#4285F4', fontWeight: 500 }}
-            >
-              {mode === 'signin'
-                ? "Don't have an account? Create one"
-                : 'Already have an account? Sign in'}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
-      <ScreenHeader
-        title={isSignup ? 'Create Account' : 'Sign In'}
-        onBack={() => navigate(isCoachInApp() ? '/coach' : '/menu')}
-        backTestId="login-back-button"
-      />
-
-      <div className="flex-1 overflow-y-auto flex flex-col justify-center px-6 py-8" style={{ backgroundColor: vmTokens.commentaryBg }}>
-        {/* Google-style centered account card. Uses raised-surface tokens so
-            it renders white-on-cream in light and grey-on-black in dark,
-            following the browser's prefers-color-scheme via the `.dark`
-            class on <html>. */}
-        <div
-          className="mx-auto w-full"
-          style={{
-            maxWidth: 400,
-            background: vmTokens.surfaceRaisedBg,
-            border: `1px solid ${vmTokens.divider}`,
-            borderRadius: 16,
-            padding: 32,
-            boxShadow: '0 1px 2px rgba(60,64,67,0.10), 0 1px 6px rgba(60,64,67,0.08)',
-          }}
-        >
-          <div className="flex flex-col items-center text-center mb-8">
-            <GoogleGLogo size={30} />
-            <h2
-              className="mt-4 text-[24px] font-normal leading-tight"
-              style={{ color: vmTokens.textPrimary, fontFamily: 'Roboto, "Google Sans", sans-serif' }}
-            >
-              {isSignup ? 'Create your VerseMate account' : 'Welcome to VerseMate'}
-            </h2>
-            <p className="text-[14px] mt-2 leading-relaxed" style={{ color: vmTokens.textSecondary }}>
-              {isSignup
-                ? 'Sign up to save your bookmarks, notes, and highlights across devices.'
-                : 'Sign in to sync your bookmarks, notes, and highlights across devices.'}
-            </p>
-          </div>
-
-          <div className="flex flex-col space-y-3">
-            <button
-              onClick={handleGoogleSSO}
-              disabled={submitting}
-              data-testid="login-google-button"
-              className="disabled:opacity-60"
-              style={{ ...providerButtonStyle }}
-            >
-              <GoogleGLogo size={18} />
-              Continue with Google
-            </button>
-            <button
-              onClick={handleAppleSSO}
-              disabled={submitting}
-              data-testid="login-apple-button"
-              className="disabled:opacity-60"
-              style={{ ...providerButtonStyle }}
-            >
-              <AppleLogo size={18} />
-              Continue with Apple
-            </button>
-
-            <div className="flex items-center gap-3 py-2">
-              <div className="flex-1 h-px" style={{ backgroundColor: vmTokens.divider }} />
-              <span className="text-[11px] uppercase tracking-wide" style={{ color: vmTokens.textMuted }}>or</span>
-              <div className="flex-1 h-px" style={{ backgroundColor: vmTokens.divider }} />
+            <div>
+              <label htmlFor="login-password" className="field-label">Password</label>
+              <div className="relative">
+                <input
+                  id="login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={isSignup ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  data-testid="login-password"
+                  className="field"
+                  style={{ paddingRight: 52 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(v => !v)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center"
+                  style={{ color: vmTokens.textSecondary }}
+                >
+                  {showPassword ? <EyeOff size={20} strokeWidth={1.75} /> : <Eye size={20} strokeWidth={1.75} />}
+                </button>
+              </div>
             </div>
 
-            <button
-              onClick={() => setScreen('email')}
-              data-testid="login-email-button"
-              style={{ ...providerButtonStyle }}
-            >
-              <Mail size={18} />
-              {isSignup ? 'Sign up with Email' : 'Continue with Email'}
-            </button>
-
-            {error && (
-              <p data-testid="login-error" className="text-[12px] mt-2 text-center" style={{ color: vmTokens.statusError }}>{error}</p>
+            {isSignup && (
+              <ul className="flex flex-col gap-2">
+                {PASSWORD_RULES.map(rule => {
+                  const ok = rule.ok(password);
+                  const RuleIcon = ok ? CircleCheck : Circle;
+                  return (
+                    <li key={rule.label} className="flex items-center gap-2 text-[14px] leading-[20px]" style={{ color: vmTokens.textSecondary }}>
+                      <RuleIcon size={20} strokeWidth={1.75} color={ok ? vmTokens.statusSuccess : 'currentColor'} aria-hidden="true" />
+                      {rule.label}
+                    </li>
+                  );
+                })}
+              </ul>
             )}
 
-            {/* Cross-link to the opposite mode so users on the wrong screen
-                can switch without losing their context (issue #45). */}
+            {error && (
+              <p data-testid="login-error" role="alert" className="text-[14px] leading-[20px]" style={{ color: vmTokens.statusError }}>
+                {error}
+              </p>
+            )}
+
             <button
-              onClick={() => {
-                setMode(isSignup ? 'signin' : 'signup');
-                navigate(isSignup ? '/login' : '/create-account', { replace: true });
-              }}
-              data-testid="login-providers-mode-toggle"
-              className="w-full mt-3 text-[13px]"
-              style={{ color: '#4285F4', fontWeight: 500 }}
+              type="submit"
+              disabled={submitting}
+              data-testid={isSignup ? 'signup-submit' : 'login-submit'}
+              className="btn-gold btn-wide mt-2"
             >
               {isSignup
-                ? 'Already have an account? Sign in'
-                : "Don't have an account? Create one"}
+                ? submitting ? 'Creating account…' : 'Create Account'
+                : submitting ? 'Logging in…' : 'Log In'}
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3 my-6 text-[14px]" style={{ color: vmTokens.textMuted }}>
+            <div className="flex-1 h-px" style={{ backgroundColor: vmTokens.divider }} />
+            or
+            <div className="flex-1 h-px" style={{ backgroundColor: vmTokens.divider }} />
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <button type="button" onClick={handleGoogleSSO} disabled={submitting} data-testid="login-google-button" className="btn-line btn-wide">
+              <GoogleGLogo size={20} />
+              Continue with Google
+            </button>
+            <button type="button" onClick={handleAppleSSO} disabled={submitting} data-testid="login-apple-button" className="btn-line btn-wide">
+              <AppleLogo size={20} />
+              Continue with Apple
             </button>
           </div>
+
+          <p className="mt-6 text-center text-[16px] leading-[24px]" style={{ color: vmTokens.textSecondary }}>
+            {isSignup ? 'Already have an account? ' : "Don't have an account? "}
+            <button type="button" onClick={switchMode} data-testid="login-mode-toggle" className="text-link">
+              {isSignup ? 'Log In' : 'Create New Account'}
+            </button>
+          </p>
+
+          {!inCoachApp && (
+            <div className="mt-auto pt-8">
+              <button
+                type="button"
+                data-testid="login-continue-guest"
+                className="btn-quiet btn-wide"
+                onClick={() => (inPanel ? rightPanel.goBack() : navigate('/read'))}
+              >
+                Continue without an account
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>

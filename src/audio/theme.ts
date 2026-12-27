@@ -20,4 +20,4 @@ export const COLORS = {
   danger: 'var(--fg-destructive)',
 } as const;
 
-export const FONT = "'Roboto', sans-serif";
+export const FONT = 'var(--font-ui)';

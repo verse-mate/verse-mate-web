@@ -1,20 +1,20 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Heart, Lock, ShieldCheck } from 'lucide-react';
+import { SectionLabel } from '@/components/PageParts';
 import ScreenHeader from '@/components/ScreenHeader';
 import { vmTokens } from '@/styles/themeStyles';
 
 type Cadence = 'monthly' | 'once';
 
-const PRESETS = [10, 25, 50, 100] as const;
-// Unsplash: open Bible in warm candlelight, dark moody backdrop
-const HERO_URL =
-  'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?w=900&q=80&auto=format&fit=crop';
+const PRESETS = [10, 25, 50, 100, 250, 500] as const;
 
 export default function GivingScreen() {
   const navigate = useNavigate();
   const [cadence, setCadence] = useState<Cadence>('monthly');
-  const [amount, setAmount] = useState<number>(25);
+  const [preset, setPreset] = useState<number>(25);
+  const [custom, setCustom] = useState('');
+  const amount = Number(custom) || preset;
 
   const mailtoHref = `mailto:info@versemate.org?subject=${encodeURIComponent(
     `${cadence === 'monthly' ? 'Monthly' : 'One-time'} donation — $${amount}`,
@@ -26,239 +26,100 @@ export default function GivingScreen() {
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
       <ScreenHeader title="Giving" onBack={() => navigate('/menu')} />
 
-      <div className="sub-screen-body flex-1 min-h-0" style={{ backgroundColor: vmTokens.commentaryBg }}>
-        {/* Hero — cinematic candlelit Bible */}
-        <div style={{ position: 'relative', height: 240, overflow: 'hidden', backgroundColor: '#1a1005' }}>
-          <img
-            src={HERO_URL}
-            alt="Open Bible in warm candlelight"
-            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.85 }}
-            onError={(e) => {
-              (e.currentTarget as HTMLImageElement).style.display = 'none';
-            }}
-          />
-          {/* Gradient fade into page body */}
-          <div
-            style={{
-              position: 'absolute',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              height: 120,
-              background: `linear-gradient(180deg, transparent 0%, ${vmTokens.commentaryBg} 90%)`,
-            }}
-          />
-        </div>
-
-        <div style={{ padding: '24px 22px 32px' }}>
-          {/* Kicker */}
-          <p
-            style={{
-              fontFamily: 'Roboto, sans-serif',
-              fontSize: 11,
-              fontWeight: 600,
-              letterSpacing: '2px',
-              color: vmTokens.gold,
-              textTransform: 'uppercase',
-              textAlign: 'center',
-              margin: 0,
-            }}
-          >
-            Support VerseMate
+      <div className="page-body">
+        <section className="page-section">
+          <img src="/images/giving-hero.webp" alt="" className="page-hero" />
+          <SectionLabel>Support VerseMate</SectionLabel>
+          <p className="page-headline">Help People Everywhere Engage with God's Word</p>
+          <p className="page-text">
+            Your generosity helps us create resources and tools that make Scripture clear and
+            accessible to people worldwide. Every gift makes a direct impact, whether it supports
+            the translation of content, improves our technology, or helps us reach new
+            communities with the truth of God's Word.
           </p>
-          <div
-            style={{
-              height: 1,
-              width: 40,
-              backgroundColor: vmTokens.gold,
-              opacity: 0.5,
-              margin: '12px auto 20px',
-            }}
-          />
+        </section>
 
-          {/* Headline */}
-          <h1
-            style={{
-              fontFamily: "'Roboto Serif', Georgia, serif",
-              fontSize: 28,
-              fontWeight: 400,
-              lineHeight: '1.25',
-              color: vmTokens.textPrimary,
-              textAlign: 'center',
-              margin: 0,
-              marginBottom: 14,
-            }}
-          >
-            Give the Word to the world.
-          </h1>
-
-          {/* Lead */}
-          <p
-            style={{
-              fontFamily: 'Roboto, sans-serif',
-              fontSize: 14,
-              lineHeight: '22px',
-              color: vmTokens.textSecondary,
-              textAlign: 'center',
-              margin: 0,
-              marginBottom: 28,
-            }}
-          >
+        <section className="page-section">
+          <SectionLabel>Give today</SectionLabel>
+          <h1 className="page-headline">Give the Word to the world.</h1>
+          <p className="page-text">
             Every gift keeps Scripture free, clear, and accessible for everyone, everywhere.
           </p>
 
-          {/* Monthly / One-time toggle */}
-          <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
-            {(['monthly', 'once'] as const).map((c) => {
-              const active = cadence === c;
-              return (
+          <div className="mt-8 flex flex-col gap-4">
+            <div className="pill-group give-switch">
+              {(['monthly', 'once'] as const).map(c => (
                 <button
                   key={c}
                   type="button"
+                  aria-pressed={cadence === c}
                   onClick={() => setCadence(c)}
-                  style={{
-                    flex: 1,
-                    height: 40,
-                    borderRadius: 10,
-                    fontFamily: 'Roboto, sans-serif',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    border: `1px solid ${active ? vmTokens.goldHover : vmTokens.faintDivider}`,
-                    backgroundColor: active ? '#1a1a1a' : 'transparent',
-                    color: active ? vmTokens.gold : vmTokens.textTertiary,
-                    cursor: 'pointer',
-                  }}
+                  className={`pill ${cadence === c ? 'active' : ''}`}
                 >
                   {c === 'monthly' ? 'Monthly' : 'One-time'}
                 </button>
-              );
-            })}
+              ))}
+            </div>
+
+            <div className="grid grid-cols-3 gap-3">
+              {PRESETS.map(v => {
+                const selected = !Number(custom) && v === preset;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => {
+                      setPreset(v);
+                      setCustom('');
+                    }}
+                    className={`give-amount ${selected ? 'active' : ''}`}
+                  >
+                    ${v}
+                  </button>
+                );
+              })}
+            </div>
+
+            <label className="relative block">
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[16px]" style={{ color: vmTokens.textSecondary }} aria-hidden="true">
+                $
+              </span>
+              <input
+                className="field"
+                style={{ paddingLeft: 32 }}
+                inputMode="numeric"
+                maxLength={6}
+                value={custom}
+                onChange={e => setCustom(e.target.value.replace(/\D/g, ''))}
+                placeholder="Other amount"
+                aria-label="Other amount in dollars"
+                data-testid="giving-custom-amount"
+              />
+            </label>
+
+            <a href={mailtoHref} className="btn-gold btn-wide">
+              <Heart size={20} strokeWidth={2} />
+              Give ${amount}
+              {cadence === 'monthly' ? ' / month' : ''}
+            </a>
           </div>
 
-          {/* Preset amount chips */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: 10,
-              marginBottom: 10,
-            }}
-          >
-            {PRESETS.map((v) => {
-              const selected = v === amount;
-              return (
-                <button
-                  key={v}
-                  type="button"
-                  onClick={() => setAmount(v)}
-                  style={{
-                    height: 56,
-                    borderRadius: 12,
-                    fontFamily: 'Roboto, sans-serif',
-                    fontSize: 18,
-                    fontWeight: 600,
-                    border: `1px solid ${selected ? vmTokens.gold : 'rgba(176,154,109,0.4)'}`,
-                    backgroundColor: selected ? vmTokens.gold : 'rgba(176,154,109,0.08)',
-                    color: selected ? vmTokens.goldOnLight : vmTokens.gold,
-                    boxShadow: selected ? '0 0 24px rgba(176,154,109,0.3)' : 'none',
-                    cursor: 'pointer',
-                    transition: 'all 0.15s ease',
-                  }}
-                >
-                  ${v}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Other amount */}
-          <button
-            type="button"
-            onClick={() => {
-              const input = window.prompt('Enter custom amount ($)', String(amount));
-              if (input) {
-                const n = Number.parseInt(input.replace(/\D/g, ''), 10);
-                if (!Number.isNaN(n) && n > 0) setAmount(n);
-              }
-            }}
-            style={{
-              width: '100%',
-              height: 44,
-              borderRadius: 12,
-              background: 'transparent',
-              border: `1px dashed ${vmTokens.faintDivider}`,
-              color: vmTokens.textTertiary,
-              fontFamily: 'Roboto, sans-serif',
-              fontSize: 13,
-              cursor: 'pointer',
-              marginBottom: 20,
-            }}
-          >
-            + Other amount
-          </button>
-
-          {/* CTA */}
-          <a
-            href={mailtoHref}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 8,
-              width: '100%',
-              height: 56,
-              borderRadius: 12,
-              backgroundColor: vmTokens.gold,
-              color: vmTokens.goldOnLight,
-              fontFamily: 'Roboto, sans-serif',
-              fontSize: 16,
-              fontWeight: 700,
-              textDecoration: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            <Heart size={16} strokeWidth={2.25} />
-            Give ${amount}
-            {cadence === 'monthly' ? ' Monthly' : ''}
-          </a>
-
-          {/* Trust badges */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: 24,
-              marginTop: 20,
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                color: vmTokens.textMuted,
-                fontSize: 11,
-                fontFamily: 'Roboto, sans-serif',
-              }}
-            >
-              <ShieldCheck size={14} strokeWidth={1.5} />
+          <div className="mt-8 flex justify-center gap-6 text-[14px] leading-[20px]" style={{ color: vmTokens.textSecondary }}>
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck size={20} strokeWidth={1.5} />
               501(c)(3)
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                color: vmTokens.textMuted,
-                fontSize: 11,
-                fontFamily: 'Roboto, sans-serif',
-              }}
-            >
-              <Lock size={14} strokeWidth={1.5} />
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Lock size={20} strokeWidth={1.5} />
               Secure
-            </div>
+            </span>
           </div>
-        </div>
+          <p className="mt-6 text-center text-[14px] leading-[20px]" style={{ color: vmTokens.textMuted }}>
+            Tap “Give” and our team will follow up with a secure donation link. Your gift is
+            tax-deductible.
+          </p>
+        </section>
       </div>
     </div>
   );

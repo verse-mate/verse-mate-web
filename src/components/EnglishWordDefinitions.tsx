@@ -26,7 +26,7 @@ const SECTION_LABEL_STYLE: React.CSSProperties = {
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: '0.08em',
-  color: vmTokens.gold,
+  color: vmTokens.goldText,
   textTransform: 'uppercase',
   marginBottom: 4,
 };
@@ -204,7 +204,7 @@ export default function EnglishWordDefinitions({ enabled, children }: Props) {
               backgroundColor: vmTokens.surfaceRaisedBg,
               color: vmTokens.textPrimary,
               border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-              fontFamily: 'Roboto, sans-serif',
+              fontFamily: 'var(--font-ui)',
               maxHeight: 'min(420px, var(--radix-popover-content-available-height))',
               overflowY: 'auto',
               overscrollBehavior: 'contain',

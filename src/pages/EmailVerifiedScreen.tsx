@@ -86,7 +86,7 @@ export default function EmailVerifiedScreen() {
 
 const heading = { margin: 0, fontSize: 20, fontWeight: 700, color: vmTokens.textPrimary };
 const text = { margin: 0, fontSize: 14, lineHeight: 1.55, color: vmTokens.textSecondary };
-const link = { fontSize: 14, fontWeight: 600, color: vmTokens.gold };
+const link = { fontSize: 14, fontWeight: 600, color: vmTokens.goldText };
 const button = {
   alignSelf: 'flex-start' as const,
   padding: '10px 18px',

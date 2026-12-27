@@ -38,18 +38,9 @@ const themeOptions: ThemeOption[] = [
 ];
 
 const containerStyle: React.CSSProperties = {
-  marginBottom: 24,
+  marginBottom: 32,
   paddingLeft: 16,
   paddingRight: 16,
-};
-
-const sectionLabelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 14,
-  fontWeight: 400,
-  color: vmTokens.textSecondary,
-  marginBottom: 12,
-  marginLeft: 4,
 };
 
 const selectButtonStyle: React.CSSProperties = {
@@ -61,13 +52,13 @@ const selectButtonStyle: React.CSSProperties = {
   paddingBottom: 12,
   paddingLeft: 16,
   paddingRight: 16,
-  background: vmTokens.surfaceRaisedBg,
-  border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-  borderRadius: 12,
+  background: 'var(--float-field)',
+  border: '1px solid var(--float-field-border)',
+  borderRadius: 14,
   height: 48,
   cursor: 'pointer',
   color: vmTokens.textPrimary,
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
 };
 
 const selectButtonTextStyle: React.CSSProperties = {
@@ -80,7 +71,7 @@ const pickerContainerStyle: React.CSSProperties = {
   marginTop: 8,
   background: vmTokens.surfaceRaisedBg,
   border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-  borderRadius: 12,
+  borderRadius: 14,
   overflow: 'hidden',
 };
 
@@ -112,7 +103,7 @@ export function ThemeSelector() {
 
   return (
     <section style={containerStyle}>
-      <span style={sectionLabelStyle}>Theme</span>
+      <span className="section-label">Theme</span>
       <button
         type="button"
         style={selectButtonStyle}
@@ -154,17 +145,17 @@ export function ThemeSelector() {
                     style={{
                       fontSize: 16,
                       fontWeight: isSelected ? 500 : 400,
-                      color: isSelected ? vmTokens.gold : vmTokens.textPrimary,
+                      color: isSelected ? vmTokens.goldText : vmTokens.textPrimary,
                       marginBottom: 2,
                     }}
                   >
                     {option.label}
                   </div>
-                  <div style={{ fontSize: 12, color: vmTokens.textTertiary }}>
+                  <div style={{ fontSize: 14, color: vmTokens.textSecondary }}>
                     {option.description}
                   </div>
                 </div>
-                {isSelected && <Check size={20} color={vmTokens.gold} />}
+                {isSelected && <Check size={20} color={vmTokens.goldText} />}
               </button>
             );
           })}

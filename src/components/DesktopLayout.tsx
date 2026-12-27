@@ -10,21 +10,11 @@ import {
   ChevronDown,
   ChevronUp,
   Menu,
-  User,
-  Bookmark,
-  FileText,
-  Highlighter,
-  Brain,
   Settings,
-  Info,
-  Heart,
-  HelpCircle,
-  GraduationCap,
-  LogOut,
-  X,
   Copy,
   Check,
 } from 'lucide-react';
+import AppMenu from '@/components/AppMenu';
 import ShareIcon from '@/components/ShareIcon';
 import BookSelector from '@/components/BookSelector';
 import StudyPanel from '@/components/StudyPanel';
@@ -67,7 +57,7 @@ const RIGHT_PANEL_COMPONENTS: Record<Exclude<RightPanelView, 'commentary'>, { co
   about: { component: AboutScreen, label: 'About' },
   giving: { component: GivingScreen, label: 'Giving' },
   help: { component: HelpScreen, label: 'Help' },
-  signin: { component: SignInScreen, label: 'Sign In' },
+  signin: { component: SignInScreen, label: 'Log In' },
 };
 
 type Tab = 'summary' | 'byline' | 'study' | 'visuals';
@@ -906,7 +896,7 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
                   left: `${(100 + effectiveLeftPct) / 2}%`,
                   transform: 'translate(-50%, -50%)',
                   zIndex: 2,
-                  fontFamily: 'Roboto, sans-serif',
+                  fontFamily: 'var(--font-ui)',
                   fontWeight: 600,
                   fontSize: 17,
                   color: vmTokens.headerFg,
@@ -1019,7 +1009,7 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
                 ) : (
                   <p
                     className="text-center py-10 text-[14px]"
-                    style={{ fontFamily: 'Roboto, sans-serif', fontStyle: 'italic', color: vmTokens.textSecondary }}
+                    style={{ fontFamily: 'var(--font-ui)', fontStyle: 'italic', color: vmTokens.textSecondary }}
                   >
                     No {TOPIC_INSIGHT_TABS.find(t => t.id === jesusEntryTab)?.label.toLowerCase()} insight for this entry yet.
                   </p>
@@ -1183,7 +1173,7 @@ function SidebarSection({
         <span>{isExpanded ? label : (label === 'Old Testament' ? 'OT' : 'NT')}</span>
         <ChevronDown
           size={14}
-          color={vmTokens.gold}
+          color={vmTokens.goldText}
           style={{ flexShrink: 0, transform: sectionOpen ? 'rotate(0deg)' : 'rotate(-90deg)', transition: 'transform 0.15s' }}
         />
       </button>
@@ -1321,7 +1311,7 @@ function CommentaryPanel({
               title="Copy summary"
             >
               {copiedTab === 'summary'
-                ? <Check size={18} color={vmTokens.gold} strokeWidth={2} />
+                ? <Check size={18} color={vmTokens.goldText} strokeWidth={2} />
                 : <Copy size={18} color={vmTokens.textPrimary} strokeWidth={1.5} />}
             </button>
             <button
@@ -1376,7 +1366,7 @@ function CommentaryPanel({
               title="Copy line-by-line analysis"
             >
               {copiedTab === 'byline'
-                ? <Check size={18} color={vmTokens.gold} strokeWidth={2} />
+                ? <Check size={18} color={vmTokens.goldText} strokeWidth={2} />
                 : <Copy size={18} color={vmTokens.textPrimary} strokeWidth={1.5} />}
             </button>
             <button
@@ -1466,7 +1456,7 @@ function CommentaryBody({ text }: { text: string }) {
   const flushPara = () => {
     if (para.length) {
       elements.push(
-        <p key={key++} style={{ fontFamily: 'inherit', fontWeight: 300, fontSize: 'inherit', lineHeight: 'inherit', color: vmTokens.textPrimary, marginBottom: 10 }}>
+        <p key={key++} style={{ fontFamily: 'inherit', fontWeight: 400, fontSize: 'inherit', lineHeight: 'inherit', color: vmTokens.textPrimary, marginBottom: 10 }}>
           {inlineFormat(para.join(' '))}
         </p>
       );
@@ -1481,7 +1471,7 @@ function CommentaryBody({ text }: { text: string }) {
       flushPara();
       const heading = line.replace(/^#+\s*/, '');
       elements.push(
-        <h2 key={key++} style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary, marginTop: 22, marginBottom: 8 }}>
+        <h2 key={key++} style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary, marginTop: 22, marginBottom: 8 }}>
           {inlineFormat(heading)}
         </h2>
       );
@@ -1564,122 +1554,18 @@ function inlineFormat(text: string): React.ReactNode {
 
 function MenuSidebar({ onClose, onOpenPage }: { onClose: () => void; onOpenPage?: (view: RightPanelView) => void }) {
   const navigate = useNavigate();
-  const { state, signOut } = useApp();
-
-  // Map menu labels → right panel view keys
-  const menuItems: { label: string; icon: typeof Bookmark; view: RightPanelView }[] = [
-    { label: 'Bookmarks', icon: Bookmark, view: 'bookmarks' },
-    { label: 'Notes', icon: FileText, view: 'notes' },
-    { label: 'Highlights', icon: Highlighter, view: 'highlights' },
-    { label: 'Memorize', icon: Brain, view: 'memorize' },
-    { label: 'Settings', icon: Settings, view: 'settings' },
-    { label: 'About', icon: Info, view: 'about' },
-    { label: 'Giving', icon: Heart, view: 'giving' },
-    { label: 'Help', icon: HelpCircle, view: 'help' },
-  ];
-
-  const handleLogout = async () => {
-    if (state.isSignedIn) {
-      await signOut();
-      navigate('/read');
-    } else if (onOpenPage) {
-      onOpenPage('signin');
-      return;
-    } else {
-      navigate('/login');
-    }
+  const go = (path: string) => {
+    navigate(path);
     onClose();
   };
 
-  const handleShare = async () => {
-    try {
-      await navigator.share?.({ title: 'VerseMate', text: 'Read the Bible with VerseMate', url: window.location.origin });
-    } catch {
-      navigator.clipboard?.writeText(window.location.origin).catch(() => undefined);
-    }
-  };
-
   return (
-    <>
-      <header className="menu-header">
-        <h1 className="menu-title">Menu</h1>
-        <button onClick={onClose} aria-label="Close menu" className="icon-btn">
-          <X size={22} color={vmTokens.headerFg} strokeWidth={2} />
-        </button>
-      </header>
-
-      <div className="menu-scroll">
-        {/* Profile card — prototype .menu-profile */}
-        <button
-          onClick={() => {
-            const target = state.isSignedIn ? 'settings' : 'signin';
-            if (onOpenPage) {
-              onOpenPage(target);
-            } else {
-              navigate(state.isSignedIn ? '/menu/settings' : '/login');
-              onClose();
-            }
-          }}
-          data-testid="menu-profile-card"
-          className="menu-profile"
-        >
-          <div className="menu-avatar">
-            {state.isSignedIn && state.userAvatarUrl ? (
-              <img
-                src={state.userAvatarUrl}
-                alt=""
-                referrerPolicy="no-referrer"
-                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-              />
-            ) : (
-              <User size={20} color={vmTokens.textSecondary} strokeWidth={1.5} />
-            )}
-          </div>
-          <div style={{ minWidth: 0, flex: 1 }}>
-            <p className="menu-profile-name">
-              {state.isSignedIn ? state.userName || state.userEmail?.split('@')[0] || '' : 'Guest'}
-            </p>
-            <p className="menu-profile-sub">
-              {state.isSignedIn ? state.userEmail || 'Loading...' : 'Click to sign in'}
-            </p>
-          </div>
-        </button>
-
-        {/* Coaching portal — shown to signed-in users; the /coach screen
-            renders its own not-a-coach gate. Full route (not a right-panel
-            view), so it always navigates rather than using onOpenPage. */}
-        {state.isSignedIn && (
-          <button
-            onClick={() => { navigate('/coach'); onClose(); }}
-            data-testid="menu-item-coaching"
-            className="menu-item"
-          >
-            <GraduationCap size={18} color={vmTokens.gold} strokeWidth={1.75} />
-            <span>Coaching</span>
-          </button>
-        )}
-
-        {/* Nav items — prototype .menu-item */}
-        {menuItems.map(item => (
-          <button
-            key={item.label}
-            onClick={() => { if (onOpenPage) { onOpenPage(item.view); } else { navigate(`/${item.view}`); onClose(); } }}
-            className="menu-item"
-          >
-            <item.icon size={18} color={vmTokens.textPrimary} strokeWidth={1.5} />
-            <span>{item.label}</span>
-          </button>
-        ))}
-        <button onClick={handleShare} className="menu-item">
-          <ShareIcon size={18} color={vmTokens.textPrimary} />
-          <span>Share VerseMate</span>
-        </button>
-        <button onClick={handleLogout} className="menu-item logout">
-          <LogOut size={18} color={vmTokens.statusError} strokeWidth={1.5} />
-          <span>{state.isSignedIn ? 'Logout' : 'Sign In'}</span>
-        </button>
-      </div>
-    </>
+    <AppMenu
+      onClose={onClose}
+      onOpen={(page) => (onOpenPage ? onOpenPage(page) : go(`/${page}`))}
+      onSignIn={() => (onOpenPage ? onOpenPage('signin') : go('/login'))}
+      onCoaching={() => go('/coach')}
+      onSignedOut={() => go('/read')}
+    />
   );
 }

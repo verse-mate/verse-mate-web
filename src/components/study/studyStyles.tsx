@@ -30,16 +30,16 @@ export function renderInlineItalic(text: string): React.ReactNode[] {
 
 
 export const titleStyle: React.CSSProperties = {
-  fontFamily: 'Roboto, sans-serif',
-  fontWeight: 700,
-  fontSize: 20,
-  lineHeight: '28px',
+  fontFamily: 'var(--font-ui)',
+  fontWeight: 600,
+  fontSize: 24,
+  lineHeight: '32px',
   color: vmTokens.textPrimary,
   margin: 0,
 };
 
 export const cardHeadingTitleStyle: React.CSSProperties = {
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
   fontWeight: 600,
   fontSize: 17,
   lineHeight: '24px',

@@ -38,7 +38,7 @@ import { fetchJesusEntry } from '@/services/jesusService';
 import type { JesusEntryDetail, JesusPassage } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /** Phone tabs: the entry itself, then the topic screen's three insight views. */
 type PhoneTab = 'content' | InsightTab;
@@ -126,7 +126,7 @@ export default function JesusEntryScreen() {
           fontFamily: FONT,
           fontSize: 13,
           fontWeight: 500,
-          color: vmTokens.gold,
+          color: vmTokens.goldText,
         }}
       >
         Back to Jesus
@@ -170,7 +170,7 @@ export default function JesusEntryScreen() {
             fontFamily: FONT,
             fontSize: 13,
             lineHeight: '20px',
-            color: vmTokens.gold,
+            color: vmTokens.goldText,
           }}
         >
           {entry.period_name}
@@ -184,11 +184,11 @@ export default function JesusEntryScreen() {
             margin: '16px 0 0',
             padding: '4px 0 4px 16px',
             borderLeft: `3px solid ${vmTokens.gold}`,
-            fontFamily: "'Roboto Serif', Georgia, serif",
+            fontFamily: 'var(--font-ui)',
             fontSize: 17,
             lineHeight: '27px',
             fontStyle: 'italic',
-            fontWeight: 300,
+            fontWeight: 400,
             color: vmTokens.textPrimary,
           }}
         >

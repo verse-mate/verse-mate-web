@@ -24,7 +24,7 @@ import {
 import type { JesusBrowse, JesusEventCard } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 const PAGE_SIZE = 50;
 
 /** Which slug segment the screen was reached through. */
@@ -250,7 +250,7 @@ export default function JesusListScreen({ mode }: Props) {
                   fontFamily: FONT,
                   fontSize: 13,
                   fontWeight: 500,
-                  color: loadingMore ? vmTokens.textSecondary : vmTokens.gold,
+                  color: loadingMore ? vmTokens.textSecondary : vmTokens.goldText,
                 }}
               >
                 {loadingMore ? 'Loading…' : `Show more (${total - events.length} left)`}

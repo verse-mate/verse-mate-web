@@ -144,7 +144,7 @@ export default function StudyPanel({ book, bookId, chapter }: Props) {
       <div>
         <h2 style={titleStyle}>{labels.inductiveStudyOf} {book} {chapter}</h2>
         <div data-testid="study-unavailable" style={{ marginTop: 24, padding: 24, borderRadius: 12, backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.surfaceRaisedBorder}`, textAlign: 'center' }}>
-          <BookOpen size={28} color={vmTokens.gold} style={{ margin: '0 auto 12px' }} strokeWidth={1.5} />
+          <BookOpen size={28} color={vmTokens.goldText} style={{ margin: '0 auto 12px' }} strokeWidth={1.5} />
           <p style={{ color: vmTokens.textPrimary, fontSize: 16, fontWeight: 500, marginBottom: 6 }}>Inductive Study didn't load</p>
           <p style={{ color: vmTokens.textSecondary, fontSize: 14, lineHeight: '22px' }}>
             Every chapter has a 9-step Precept inductive study — this one just didn't come through. Reopen the chapter to try again.
@@ -212,7 +212,7 @@ export default function StudyPanel({ book, bookId, chapter }: Props) {
             title="Copy study"
           >
             {copied
-              ? <Check size={18} color={vmTokens.gold} strokeWidth={2} />
+              ? <Check size={18} color={vmTokens.goldText} strokeWidth={2} />
               : <Copy size={18} color={vmTokens.textPrimary} strokeWidth={1.5} />}
           </button>
           <button
@@ -236,7 +236,7 @@ export default function StudyPanel({ book, bookId, chapter }: Props) {
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
         <button
           onClick={() => setAll(!allOpen)}
-          style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14, color: vmTokens.gold, background: 'none', border: 'none', cursor: 'pointer' }}
+          style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: vmTokens.goldText, background: 'none', border: 'none', cursor: 'pointer' }}
         >
           {allOpen ? labels.collapseAll : labels.expandAll}
         </button>

@@ -89,7 +89,7 @@ function LexiconPreview({ centered = false }: { centered?: boolean }) {
     fontWeight: 600,
     letterSpacing: '0.09em',
     textTransform: 'uppercase',
-    color: vmTokens.gold,
+    color: vmTokens.goldText,
     marginBottom: 6,
   };
   const sec: React.CSSProperties = {
@@ -140,7 +140,7 @@ function LexiconPreview({ centered = false }: { centered?: boolean }) {
             >
               ἁπλῶς
             </span>
-            <span style={{ fontSize: 14, fontWeight: 500, color: vmTokens.gold }}>haplōs</span>
+            <span style={{ fontSize: 14, fontWeight: 500, color: vmTokens.goldText }}>haplōs</span>
           </div>
           <div style={{ marginTop: 5, fontSize: 12, color: vmTokens.textTertiary }}>
             Adverb · G574 · hap-LOSE · 1× in NT
@@ -169,7 +169,7 @@ function LexiconPreview({ centered = false }: { centered?: boolean }) {
               <span style={{ fontFamily: 'Georgia, serif', fontSize: 15, color: vmTokens.textPrimary }}>
                 ἁπλοῦς
               </span>
-              <span style={{ fontSize: 12, color: vmTokens.gold, marginLeft: 7 }}>haplous</span>
+              <span style={{ fontSize: 12, color: vmTokens.goldText, marginLeft: 7 }}>haplous</span>
               <div style={{ fontSize: 13, color: vmTokens.textSecondary, marginTop: 1 }}>
                 adjective — single, undivided
               </div>
@@ -204,7 +204,7 @@ function Pills({ active }: { active: string }) {
                 textAlign: 'center',
                 fontSize: 13,
                 fontWeight: on ? 600 : 500,
-                color: on ? vmTokens.gold : vmTokens.textSecondary,
+                color: on ? vmTokens.goldText : vmTokens.textSecondary,
                 background: on ? goldTint : 'transparent',
                 padding: '7px 4px',
                 borderRadius: 9,
@@ -259,7 +259,7 @@ function StudyPreview({ centered = false }: { centered?: boolean }) {
         </div>
         <div
           style={{
-            fontFamily: '"Roboto Serif", Georgia, serif',
+            fontFamily: 'var(--font-ui)',
             fontStyle: 'italic',
             fontSize: 13,
             lineHeight: '20px',
@@ -291,7 +291,7 @@ function StudyPreview({ centered = false }: { centered?: boolean }) {
             fontWeight: 700,
             letterSpacing: '0.10em',
             textTransform: 'uppercase',
-            color: vmTokens.gold,
+            color: vmTokens.goldText,
           }}
         >
           Observation — 9 Inductive Steps
@@ -314,7 +314,7 @@ function StudyPreview({ centered = false }: { centered?: boolean }) {
           </div>
           <div
             style={{
-              fontFamily: '"Roboto Serif", Georgia, serif',
+              fontFamily: 'var(--font-ui)',
               fontSize: 14,
               lineHeight: '22px',
               color: vmTokens.textSecondary,
@@ -425,7 +425,7 @@ function VisualsPreview({ centered = false }: { centered?: boolean }) {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div
             style={{
-              fontFamily: '"Roboto Serif", Georgia, serif',
+              fontFamily: 'var(--font-ui)',
               fontSize: 21,
               fontWeight: 600,
               color: vmTokens.textPrimary,
@@ -676,7 +676,7 @@ function UnderstandPreview({ centered = false }: { centered?: boolean }) {
             background: goldTint,
             borderRadius: '0 8px 8px 0',
             padding: '10px 13px',
-            fontFamily: '"Roboto Serif", Georgia, serif',
+            fontFamily: 'var(--font-ui)',
             fontStyle: 'italic',
             fontSize: 14,
             lineHeight: '21px',
@@ -847,7 +847,7 @@ function VerseInsightPreview({ centered = false }: { centered?: boolean }) {
             fontWeight: 700,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            color: vmTokens.gold,
+            color: vmTokens.goldText,
             borderBottom: `1px solid ${vmTokens.divider}`,
           }}
         >
@@ -858,7 +858,7 @@ function VerseInsightPreview({ centered = false }: { centered?: boolean }) {
           <div
             style={{
               marginTop: 6,
-              fontFamily: '"Roboto Serif", Georgia, serif',
+              fontFamily: 'var(--font-ui)',
               fontStyle: 'italic',
               fontSize: 14,
               lineHeight: '21px',
@@ -1039,7 +1039,7 @@ export default function FeatureOnboarding() {
     <div>
       <div
         style={{
-          color: vmTokens.gold,
+          color: vmTokens.goldText,
           fontSize: 12,
           fontWeight: 700,
           letterSpacing: '0.16em',
@@ -1050,7 +1050,7 @@ export default function FeatureOnboarding() {
       </div>
       <div
         style={{
-          fontFamily: '"Roboto Serif", Georgia, serif',
+          fontFamily: 'var(--font-ui)',
           fontWeight: 600,
           fontSize: titleSize,
           lineHeight: 1.18,
@@ -1154,7 +1154,7 @@ export default function FeatureOnboarding() {
           alignItems: 'center',
           justifyContent: 'center',
           padding: 24,
-          fontFamily: 'Roboto, system-ui, sans-serif',
+          fontFamily: 'var(--font-ui)',
           outline: 'none',
         }}
       >
@@ -1246,7 +1246,7 @@ export default function FeatureOnboarding() {
         background: vmTokens.pageBg,
         display: 'flex',
         justifyContent: 'center',
-        fontFamily: 'Roboto, system-ui, sans-serif',
+        fontFamily: 'var(--font-ui)',
         outline: 'none',
       }}
     >

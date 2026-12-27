@@ -16,7 +16,7 @@ interface DeleteAccountFinalModalProps {
 }
 
 const errorStyle: React.CSSProperties = {
-  background: '#fef2f2',
+  background: 'rgba(239,83,80,0.12)',
   color: vmTokens.statusError,
   fontSize: 14,
   padding: '8px 12px',
@@ -54,13 +54,13 @@ const headerStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 700,
-  color: '#111827',
+  color: vmTokens.textPrimary,
   textAlign: 'center',
   marginTop: 16,
 };
 
 const warningBoxStyle: React.CSSProperties = {
-  background: '#fef2f2',
+  background: 'rgba(239,83,80,0.12)',
   borderLeft: `4px solid ${vmTokens.statusError}`,
   padding: 16,
   borderRadius: 8,
@@ -70,13 +70,13 @@ const warningBoxStyle: React.CSSProperties = {
 const warningTitleStyle: React.CSSProperties = {
   fontSize: 16,
   fontWeight: 700,
-  color: '#991b1b',
+  color: vmTokens.statusError,
   marginBottom: 8,
 };
 
 const warningTextStyle: React.CSSProperties = {
   fontSize: 14,
-  color: '#7f1d1d',
+  color: vmTokens.statusError,
   lineHeight: '20px',
 };
 
@@ -87,8 +87,8 @@ const buttonContainerStyle: React.CSSProperties = {
 };
 
 const cancelButtonStyle: React.CSSProperties = {
-  background: '#f3f4f6',
-  color: '#374151',
+  background: 'var(--control-bg)',
+  color: vmTokens.textPrimary,
   padding: '14px 20px',
   border: 'none',
   borderRadius: 8,

@@ -16,7 +16,7 @@ import { vmTokens } from '@/styles/themeStyles';
 
 export function SectionHeading({ label }: { label: string }) {
   return (
-    <h3 style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, fontWeight: 700, color: vmTokens.gold, textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, marginTop: 22, marginBottom: 10 }}>
+    <h3 style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 700, color: vmTokens.goldText, textTransform: 'uppercase', letterSpacing: '0.6px', margin: 0, marginTop: 22, marginBottom: 10 }}>
       {label}
     </h3>
   );
@@ -115,7 +115,7 @@ export function Tag({ label }: { label: string }) {
         backgroundColor: vmTokens.gold,
         border: `1px solid ${vmTokens.gold}`,
         color: vmTokens.goldOnLight,
-        fontFamily: 'Roboto, sans-serif',
+        fontFamily: 'var(--font-ui)',
         fontSize: 11,
         fontWeight: 700,
         letterSpacing: '0.04em',
@@ -146,7 +146,7 @@ export function RangePill({ range }: { range: string }) {
         backgroundColor: vmTokens.gold,
         border: `1px solid ${vmTokens.gold}`,
         color: vmTokens.goldOnLight,
-        fontFamily: 'Roboto, sans-serif',
+        fontFamily: 'var(--font-ui)',
         fontSize: 11,
         fontWeight: 600,
         padding: '0 10px',
@@ -177,7 +177,7 @@ export function Th({ children, style }: { children: React.ReactNode; style?: Rea
         fontWeight: 700,
         textTransform: 'uppercase',
         letterSpacing: '0.5px',
-        color: vmTokens.gold,
+        color: vmTokens.goldText,
         borderBottom: `1px solid ${vmTokens.divider}`,
         padding: '8px 10px',
         ...style,

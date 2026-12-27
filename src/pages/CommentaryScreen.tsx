@@ -37,6 +37,7 @@ export default function CommentaryScreen() {
 
   // Per-tab "Copied!" feedback for the new Copy buttons on each commentary
   // tab header. Keyed by tab id so the checkmark is shown on the right button.
+  const { state } = useApp();
   const [copiedTab, setCopiedTab] = useState<Tab | null>(null);
   const copyToClipboard = async (text: string, fromTab: Tab) => {
     try {
@@ -132,6 +133,7 @@ export default function CommentaryScreen() {
       <InsightHeader
         title={`${decodedBook} ${chapterNum}`}
         titleTestId="chapter-selector-button"
+        subtitle={state.version}
         onTitleClick={() => navigate('/read')}
         onBible={() => navigate('/read')}
       />
@@ -179,7 +181,7 @@ export default function CommentaryScreen() {
         ) : tab === 'summary' ? (
           <div className="pt-4">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-              <h2 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 700, fontSize: 20, lineHeight: '28px', color: vmTokens.textPrimary, margin: 0 }}>
+              <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 24, lineHeight: '32px', color: vmTokens.textPrimary, margin: 0 }}>
                 Summary of {decodedBook} {chapterNum}
               </h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
@@ -196,7 +198,7 @@ export default function CommentaryScreen() {
                   data-testid="copy-summary-button"
                 >
                   {copiedTab === 'summary'
-                    ? <Check size={20} color={vmTokens.gold} strokeWidth={2} />
+                    ? <Check size={20} color={vmTokens.goldText} strokeWidth={2} />
                     : <Copy size={20} color={vmTokens.textPrimary} strokeWidth={1.5} />}
                 </button>
                 <button
@@ -237,7 +239,7 @@ export default function CommentaryScreen() {
             return (
               <div className="pt-4">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                  <h2 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 700, fontSize: 20, lineHeight: '28px', color: vmTokens.textPrimary, margin: 0 }}>
+                  <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 24, lineHeight: '32px', color: vmTokens.textPrimary, margin: 0 }}>
                     Line-by-Line Analysis of {decodedBook} {chapterNum}
                   </h2>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
@@ -256,7 +258,7 @@ export default function CommentaryScreen() {
                       data-testid="copy-byline-button"
                     >
                       {copiedTab === 'byline'
-                        ? <Check size={20} color={vmTokens.gold} strokeWidth={2} />
+                        ? <Check size={20} color={vmTokens.goldText} strokeWidth={2} />
                         : <Copy size={20} color={vmTokens.textPrimary} strokeWidth={1.5} />}
                     </button>
                     <button
@@ -284,7 +286,7 @@ export default function CommentaryScreen() {
                   <button
                     onClick={() => setExpanded(allExpanded ? null : -2)}
                     data-testid="byline-expand-all-button"
-                    style={{ fontFamily: 'Roboto, sans-serif', fontSize: 13, color: vmTokens.gold, background: 'none', border: 'none', cursor: 'pointer' }}
+                    style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: vmTokens.goldText, background: 'none', border: 'none', cursor: 'pointer' }}
                   >
                     {allExpanded ? 'Collapse All' : 'Expand All'}
                   </button>
@@ -299,7 +301,7 @@ export default function CommentaryScreen() {
                           data-testid={`byline-verse-toggle-${c.verse}`}
                           style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '16px 0', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer' }}
                         >
-                          <span style={{ fontFamily: 'Roboto, sans-serif', fontSize: 15, color: vmTokens.textPrimary }}>
+                          <span style={{ fontFamily: 'var(--font-ui)', fontSize: 16, color: vmTokens.textPrimary }}>
                             {decodedBook} {chapterNum}:{c.verse}
                           </span>
                           {isOpen ? (
@@ -342,8 +344,7 @@ export default function CommentaryScreen() {
 function CommentaryBody({ text }: { text: string }) {
   const { state } = useApp();
   const bodyFontSize = state.settings.fontSize;
-  // Mobile body uses ~24px line-height at 16px font. Scale proportionally.
-  const bodyLineHeight = Math.round(bodyFontSize * 1.5);
+  const bodyLineHeight = Math.round(bodyFontSize * 1.6);
 
   let processedText = text;
   const firstNewline = processedText.indexOf('\n');
@@ -358,7 +359,7 @@ function CommentaryBody({ text }: { text: string }) {
   const flushPara = () => {
     if (para.length) {
       elements.push(
-        <p key={key++} style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 400, fontSize: bodyFontSize, lineHeight: `${bodyLineHeight}px`, color: vmTokens.textPrimary, marginBottom: 12 }}>
+        <p key={key++} style={{ fontFamily: 'var(--font-ui)', fontWeight: 400, fontSize: bodyFontSize, lineHeight: `${bodyLineHeight}px`, color: vmTokens.textPrimary, marginBottom: 12 }}>
           {inlineFormat(para.join(' '))}
         </p>
       );
@@ -376,7 +377,7 @@ function CommentaryBody({ text }: { text: string }) {
       flushPara();
       const text = line.replace(/^#+\s*/, '');
       elements.push(
-        <h2 key={key++} style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary, marginTop: 22, marginBottom: 8 }}>
+        <h2 key={key++} style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: 20, lineHeight: '28px', color: vmTokens.textPrimary, marginTop: 32, marginBottom: 8 }}>
           {inlineFormat(text)}
         </h2>
       );
@@ -385,7 +386,7 @@ function CommentaryBody({ text }: { text: string }) {
     if (line.startsWith('>')) {
       flushPara();
       elements.push(
-        <blockquote key={key++} style={{ borderLeft: `2px solid ${vmTokens.gold}`, paddingLeft: 12, fontStyle: 'italic', marginBottom: 12, fontFamily: 'Roboto, sans-serif', fontSize: bodyFontSize, lineHeight: `${bodyLineHeight}px`, color: vmTokens.textTertiary }}>
+        <blockquote key={key++} style={{ borderLeft: `2px solid ${vmTokens.gold}`, paddingLeft: 12, fontStyle: 'italic', marginBottom: 12, fontFamily: 'var(--font-ui)', fontSize: bodyFontSize, lineHeight: `${bodyLineHeight}px`, color: vmTokens.textTertiary }}>
           {inlineFormat(line.replace(/^>\s?/, ''))}
         </blockquote>
       );

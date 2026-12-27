@@ -28,7 +28,7 @@ import type {
 } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * Provenance badge — the answer to "how do you know that?".
@@ -211,7 +211,7 @@ export function JesusFacetList({
                 margin: '8px 0 0',
                 padding: '2px 0 2px 16px',
                 borderLeft: `3px solid ${vmTokens.gold}`,
-                fontFamily: "'Roboto Serif', Georgia, serif",
+                fontFamily: 'var(--font-ui)',
                 fontSize: '0.85em',
                 lineHeight: 1.6,
                 fontStyle: 'italic',
@@ -226,7 +226,7 @@ export function JesusFacetList({
             <p
               style={{
                 marginTop: 8,
-                fontFamily: "'Roboto Serif', Georgia, serif",
+                fontFamily: 'var(--font-ui)',
                 fontSize: '0.75em',
                 lineHeight: 1.55,
                 color: vmTokens.textSecondary,
@@ -260,14 +260,15 @@ export function JesusFacetList({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
-                  padding: '4px 12px',
+                  height: 24,
+                  padding: '0 8px',
                   borderRadius: 999,
                   cursor: 'pointer',
-                  backgroundColor: vmTokens.surfaceRaisedBg,
-                  border: `1px solid ${vmTokens.divider}`,
+                  backgroundColor: vmTokens.pillBg,
+                  border: 'none',
                   fontFamily: FONT,
                   fontSize: 12,
-                  color: vmTokens.textPrimary,
+                  color: vmTokens.textSecondary,
                 }}
               >
                 <BookOpen size={12} strokeWidth={1.75} />
@@ -318,7 +319,7 @@ export function JesusEventCardView({
       style={{
         ...jesusRowStyle,
         position: 'relative',
-        padding: '14px 0',
+        padding: '16px 0',
         cursor: 'default',
       }}
     >
@@ -355,7 +356,7 @@ export function JesusEventCardView({
                 cursor: 'pointer',
                 fontFamily: FONT,
                 fontSize: 16,
-                fontWeight: 500,
+                fontWeight: 600,
                 lineHeight: '24px',
                 color: vmTokens.textPrimary,
               }}

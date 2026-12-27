@@ -63,7 +63,7 @@ export function MovementCard({
         // prototype's rgba(27,27,27,0.88) ≈ near-black.
         <blockquote
           style={{
-            fontFamily: "'Roboto Serif', Georgia, serif",
+            fontFamily: 'var(--font-ui)',
             fontSize: '0.8em',
             lineHeight: 1.6,
             fontStyle: 'italic',
@@ -121,7 +121,7 @@ export function ApplicationCard({
             </span>
             <p
               style={{
-                fontFamily: "'Roboto Serif', Georgia, serif",
+                fontFamily: 'var(--font-ui)',
                 fontSize: '0.92em',
                 lineHeight: 1.6,
                 color: vmTokens.textPrimary,
