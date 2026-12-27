@@ -1,6 +1,35 @@
 import { expect, type Page, test } from '@playwright/test';
 
-import { capture, LEADER_ID, NEWEST_ID, useCoachApi } from './fixtures';
+import { API, capture, LEADER_ID, NEWEST_ID, serve, useCoachApi } from './fixtures';
+
+/** A program month with leaders in it, for the trends tables (the shared
+ *  fake's month is empty). One name is long, as real ones can be. */
+async function serveProgramMonth(page: Page) {
+  const leaders = ['Avery Hollis', 'Ezra Holt', 'Maribel Ortega-Lindqvist'].map((name, i) => ({
+    id: `leader-${i}`,
+    name,
+    group: 'Saturday Morning Study',
+    sessions: 3,
+    avgScore: 82 - i * 6,
+    status: 'Strong',
+    statusEmoji: '🟢',
+    delta: 1.5,
+    dimensions: Array.from({ length: 12 }, (_, n) => ({ n: n + 1, name: `Dimension ${n + 1}`, avg: 4 - (n % 3) / 2 })),
+  }));
+  await serve(page, (url) => url.href.startsWith(`${API}/coach/admin/monthly?`), (route) => {
+    const month = new URL(route.request().url()).searchParams.get('month') ?? '';
+    return route.fulfill({
+      json: {
+        month,
+        monthLabel: month,
+        program: { sessions: 9, activeLeaders: 3, newcomers: 2, avgScore: 76, clusters: [], delta: 1.2 },
+        leaders,
+        availableMonths: [month],
+        narrative: null,
+      },
+    });
+  });
+}
 
 async function pageWideOverflow(page: Page) {
   return page.evaluate(() => {
@@ -102,6 +131,7 @@ for (const width of [390, 360]) {
 
     test('program trends keep every leader name in view while the numbers scroll', async ({ page }, testInfo) => {
       await useCoachApi(page, { admin: true });
+      await serveProgramMonth(page);
       await page.goto('/coach');
       await expect(page.getByTestId(`oversight-roster-${LEADER_ID}`)).toBeVisible();
       await page.getByTestId('oversight-menu-button').click();
@@ -109,9 +139,11 @@ for (const width of [390, 360]) {
       await expect(page.getByText('Dimension heat map')).toBeVisible();
       expect(await pageWideOverflow(page)).toEqual([]);
 
-      const name = page.getByTestId('oversight-heat-name').first();
+      const name = page.getByTestId('oversight-heat-name').last();
+      await expect(name).toHaveText('Maribel Ortega-Lindqvist');
       const scroller = name.locator('xpath=ancestor::div[contains(@style, "overflow-x")][1]');
       await scroller.evaluate((el) => el.scrollBy({ left: 400 }));
+      expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
       const [nameBox, scrollerBox] = [await name.boundingBox(), await scroller.boundingBox()];
       expect(Math.abs(nameBox!.x - scrollerBox!.x)).toBeLessThanOrEqual(1);
       await capture(page, testInfo, `phone-${width}-heat-map`, scroller);
