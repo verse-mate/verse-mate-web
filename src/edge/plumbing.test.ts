@@ -40,6 +40,7 @@ describe('app-link verification files', () => {
       '/topic*',
       '/names-of-god*',
       '/jesus*',
+      '/join*',
     ]);
   });
 
