@@ -5,6 +5,7 @@ import {
   Bookmark,
   FileText,
   Highlighter,
+  Brain,
   Settings,
   Info,
   Heart,
@@ -27,6 +28,7 @@ const items: Item[] = [
   { label: 'Bookmarks', icon: Bookmark, path: '/bookmarks', testId: 'menu-item-bookmarks' },
   { label: 'Notes', icon: FileText, path: '/notes', testId: 'menu-item-notes' },
   { label: 'Highlights', icon: Highlighter, path: '/highlights', testId: 'menu-item-highlights' },
+  { label: 'Memorize', icon: Brain, path: '/memorize', testId: 'menu-item-memorize' },
   { label: 'Settings', icon: Settings, path: '/menu/settings', testId: 'menu-item-settings' },
   { label: 'About', icon: Info, path: '/menu/about', testId: 'menu-item-about' },
   { label: 'Giving', icon: Heart, path: '/menu/giving', testId: 'menu-item-giving' },
@@ -125,7 +127,7 @@ export default function MenuScreen() {
 
         {/* Primary list */}
         <div className="space-y-2">
-          {items.slice(0, 4).map(item => (
+          {items.slice(0, 5).map(item => (
             <MenuRow
               key={item.label}
               icon={<item.icon size={18} style={{ color: vmTokens.textPrimary }} strokeWidth={1.5} />}
@@ -140,7 +142,7 @@ export default function MenuScreen() {
             testId="menu-item-share"
             onClick={handleShare}
           />
-          {items.slice(4).map(item => (
+          {items.slice(5).map(item => (
             <MenuRow
               key={item.label}
               icon={<item.icon size={18} style={{ color: vmTokens.textPrimary }} strokeWidth={1.5} />}

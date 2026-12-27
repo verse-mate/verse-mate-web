@@ -15,6 +15,7 @@ export class MenuPage {
   readonly bookmarks: Locator;
   readonly notes: Locator;
   readonly highlights: Locator;
+  readonly memorize: Locator;
   readonly settings: Locator;
   readonly share: Locator;
   readonly about: Locator;
@@ -31,6 +32,7 @@ export class MenuPage {
     this.bookmarks = page.getByTestId('menu-item-bookmarks');
     this.notes = page.getByTestId('menu-item-notes');
     this.highlights = page.getByTestId('menu-item-highlights');
+    this.memorize = page.getByTestId('menu-item-memorize');
     this.settings = page.getByTestId('menu-item-settings');
     this.share = page.getByTestId('menu-item-share');
     this.about = page.getByTestId('menu-item-about');

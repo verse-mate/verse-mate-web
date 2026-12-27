@@ -44,6 +44,7 @@ import {
   getBibleStudyLabels,
   getBibleTestaments,
   getBibleUserThemePreferences,
+  getBibleVerseOfTheDay,
   getBibleVersions,
   getTopicsById,
   getTopicsByIdReferences,
@@ -66,6 +67,7 @@ import {
   postAuthSsoExchange,
   putAuthProfile,
 } from '@/api/generated/sdk.gen';
+import { withoutVerseMarkers } from '@/lib/memorize/words';
 import { bibleVersions, BibleVersionInfo, TestamentCoverage } from '@/constants/bible-versions';
 import { getPreferredLanguageCode, getVisitLanguage } from '@/hooks/usePreferredLanguage';
 import { getStudyFor, type InductiveStudy, type StudyLabels } from '@versemate/studies';
@@ -215,6 +217,51 @@ async function requestChapter(
   } catch {
     return { book, bookId, chapter, verses: [] };
   }
+}
+
+/** A verse or short passage with its text, in the version it was served in. */
+export interface VerseOfTheDay {
+  version: BibleVersion;
+  bookId: number;
+  chapter: number;
+  verseStart: number;
+  verseEnd: number;
+  text: string;
+}
+
+/** The verse for the reader's calendar day, or null when there is none or the API can't be reached. */
+export async function fetchVerseOfTheDay(date: string, version: BibleVersion): Promise<VerseOfTheDay | null> {
+  try {
+    const data = await unwrap(
+      getBibleVerseOfTheDay({ client: publicClient, query: { date, bible_version: version } })
+    );
+    if (data.empty !== false || data.verses.length === 0) return null;
+    const { bookId, chapterNumber, verseStart, verseEnd } = data.reference;
+    return {
+      version: data.versionKey,
+      bookId,
+      chapter: chapterNumber,
+      verseStart,
+      verseEnd: verseEnd ?? verseStart,
+      text: data.verses.map(v => withoutVerseMarkers(v.text)).join(' '),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The text of verses `start` to `end`, or null when the chapter lacks any of them. */
+export async function fetchPassageText(
+  bookId: number,
+  book: string,
+  chapter: number,
+  start: number,
+  end: number,
+  version: BibleVersion
+): Promise<string | null> {
+  const { verses } = await fetchChapterById(bookId, book, chapter, version);
+  const wanted = verses.filter(v => v.number >= start && v.number <= end && v.text.trim());
+  return wanted.length === end - start + 1 ? wanted.map(v => withoutVerseMarkers(v.text)).join(' ') : null;
 }
 
 // ─── Bible versions (discovery) ────────────────────────────────────────────

@@ -1,0 +1,74 @@
+import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import ScreenHeader from '@/components/ScreenHeader';
+import ListView from '@/components/memorize/ListView';
+import PracticeView from '@/components/memorize/PracticeView';
+import VerseView from '@/components/memorize/VerseView';
+import { useMemorizeNav } from '@/contexts/MemorizeNavContext';
+import { useRightPanel } from '@/contexts/RightPanelContext';
+import { useMemorize } from '@/hooks/useMemorize';
+import { isUnlocked, reference } from '@/lib/memorize/progress';
+import { vmTokens } from '@/styles/themeStyles';
+import '@/components/memorize/memorize.css';
+
+/** Memorize: the list of verses, one verse's page, and its practice steps. */
+export default function MemorizeScreen() {
+  const navigate = useNavigate();
+  const rightPanel = useRightPanel();
+  const inPanel = !!rightPanel?.isRightPanel;
+  const { view, go } = useMemorizeNav(inPanel);
+  const memorize = useMemorize();
+  const item = memorize.items.find(i => i.id === view.itemId);
+  const method = item && view.method && isUnlocked(item, view.method) ? view.method : undefined;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [item?.id, method]);
+
+  const back = () => {
+    if (method) go({ itemId: item?.id });
+    else if (item) go({});
+    else navigate('/menu');
+  };
+  const leave = () => rightPanel?.goBack();
+
+  return (
+    <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
+      <ScreenHeader title="Memorize" onBack={back} backTestId="memorize-back-button" />
+      <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+        <div className="mz-page" data-testid="memorize-screen">
+          {/* In the right panel ScreenHeader draws nothing and the panel's own
+              arrow closes it, so the way up a level lives here. */}
+          {inPanel && item && (
+            <button className="mz-back" onClick={back} data-testid="memorize-panel-back">
+              <ArrowLeft size={16} /> {method ? reference(item) : 'My verses'}
+            </button>
+          )}
+          {item && method ? (
+            <PracticeView
+              key={`${item.id}:${method}`}
+              item={item}
+              method={method}
+              memorize={memorize}
+              onMethod={next => go({ itemId: item.id, method: next })}
+              onDone={() => go({ itemId: item.id })}
+            />
+          ) : item ? (
+            <VerseView
+              item={item}
+              memorize={memorize}
+              onMethod={next => go({ itemId: item.id, method: next })}
+              onOpenItem={itemId => go({ itemId })}
+              onRemoved={() => go({})}
+              onLeave={leave}
+            />
+          ) : (
+            <ListView memorize={memorize} onOpenItem={itemId => go({ itemId })} onLeave={leave} />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

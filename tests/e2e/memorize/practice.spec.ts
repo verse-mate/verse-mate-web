@@ -1,0 +1,112 @@
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * Memorize: add a verse from Verse Insight, find it again from the menu, take
+ * it through the four steps, and see the count kept for each.
+ *
+ * Runs on both projects. On desktop Memorize lives in the right panel beside
+ * the Bible; on a phone it is the /memorize pages.
+ */
+
+const isDesktop = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
+
+async function addFirstVerse(page: Page) {
+  await page.goto('/bible/genesis/1');
+  const verse = page.locator('[data-verse="1"]').first();
+  await verse.waitFor({ state: 'visible' });
+  if (isDesktop(page)) await verse.click();
+  else await page.goto('/bible/genesis/1?v=1&insight=1');
+  await expect(page.getByRole('dialog', { name: 'Verse Insight' })).toBeVisible();
+  await page.getByTestId('memorize-button').click();
+  await expect(page.getByTestId('memorize-button')).toContainText('On your list');
+  await page.getByRole('dialog', { name: 'Verse Insight' }).getByRole('button', { name: 'Close' }).click();
+}
+
+async function openFromMenu(page: Page) {
+  if (isDesktop(page)) {
+    await page.getByTestId('desktop-hamburger-menu-button').click();
+    await page.locator('.menu-panel').getByRole('button', { name: 'Memorize' }).click();
+  } else {
+    await page.goto('/menu');
+    await page.getByTestId('menu-item-memorize').click();
+  }
+  await expect(page.getByTestId('memorize-list')).toBeVisible();
+}
+
+/** The words still hidden, in order, worked out from the full verse. */
+async function hiddenWords(page: Page, verse: string): Promise<string[]> {
+  const words = verse.split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}'’]/gu, ''));
+  const hidden = await page
+    .getByTestId('memorize-verse-words')
+    .locator('.mz-word')
+    .evaluateAll(els => els.map(el => !!el.querySelector('[role="img"]')));
+  expect(hidden).toHaveLength(words.length);
+  return words.filter((_, i) => hidden[i]);
+}
+
+async function placeTiles(page: Page, verse: string) {
+  for (const word of await hiddenWords(page, verse)) {
+    await page.locator('[data-testid="memorize-tile"][aria-disabled="false"]').getByText(word, { exact: true }).first().click();
+  }
+}
+
+test('a verse added from Verse Insight is practiced from the menu, with a count per step', async ({ page }) => {
+  await addFirstVerse(page);
+  await openFromMenu(page);
+  await expect(page.getByTestId('memorize-item')).toHaveCount(1);
+  await expect(page.getByTestId('memorize-item')).toContainText('Genesis 1:1');
+  await page.getByTestId('memorize-item').click();
+
+  const verse = (await page.getByTestId('memorize-verse').locator('.mz-verse').innerText()).trim();
+  await expect(page.getByTestId('memorize-count-blanks')).toHaveText('Right 0 times');
+  await expect(page.getByTestId('memorize-step-rebuild').getByRole('button')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Start Fill the blanks' }).click();
+  await placeTiles(page, verse);
+  await expect(page.getByTestId('memorize-result')).toContainText('right 1 time');
+  await page.getByRole('button', { name: 'Practice again' }).click();
+  await placeTiles(page, verse);
+  await expect(page.getByTestId('memorize-result')).toContainText('right 2 times');
+
+  await page.getByRole('button', { name: /^Next step/ }).click();
+  await placeTiles(page, verse);
+
+  await page.getByRole('button', { name: /^Next step/ }).click();
+  await page.getByRole('button', { name: "I'm ready" }).click();
+  await page.getByTestId('memorize-word-input').pressSequentially(verse, { delay: 15 });
+
+  await page.getByRole('button', { name: /^Next step/ }).click();
+  await page.getByTestId('memorize-write-input').fill(verse.split(' ').slice(1).join(' '));
+  await page.getByTestId('memorize-check').click();
+  await expect(page.getByTestId('memorize-not-quite').locator('.mz-missed')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByTestId('memorize-write-input').fill(verse.toLowerCase());
+  await page.getByTestId('memorize-check').click();
+  await expect(page.getByTestId('memorize-result')).toContainText("You've memorized this verse");
+  await expect(page.getByTestId('memorize-result')).toContainText('tomorrow');
+
+  // Back to the Bible, then in again from the menu: everything is still there.
+  await page.goto('/bible/genesis/1');
+  await openFromMenu(page);
+  await expect(page.getByTestId('memorize-item')).toContainText('Memorized');
+  await page.getByTestId('memorize-item').click();
+  await expect(page.getByTestId('memorize-count-blanks')).toHaveText('Right 2 times');
+  for (const step of ['rebuild', 'letters', 'write'])
+    await expect(page.getByTestId(`memorize-count-${step}`)).toHaveText('Right 1 time');
+});
+
+test('leaving a step partway keeps the place', async ({ page }) => {
+  await addFirstVerse(page);
+  await openFromMenu(page);
+  await page.getByTestId('memorize-item').click();
+  const verse = (await page.getByTestId('memorize-verse').locator('.mz-verse').innerText()).trim();
+  await page.getByRole('button', { name: 'Start Fill the blanks' }).click();
+  const [first, ...rest] = await hiddenWords(page, verse);
+  await page.getByTestId('memorize-tile').getByText(first, { exact: true }).first().click();
+
+  await page.goto('/bible/genesis/1');
+  await openFromMenu(page);
+  await page.getByTestId('memorize-item').click();
+  await page.getByRole('button', { name: 'Continue Fill the blanks' }).click();
+  expect(await hiddenWords(page, verse)).toEqual(rest);
+});

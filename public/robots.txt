@@ -4,6 +4,7 @@ Allow: /
 Disallow: /notes
 Disallow: /bookmarks
 Disallow: /highlights
+Disallow: /memorize
 Disallow: /menu
 Disallow: /login
 Disallow: /logout
@@ -18,6 +19,7 @@ Allow: /
 Disallow: /notes
 Disallow: /bookmarks
 Disallow: /highlights
+Disallow: /memorize
 Disallow: /menu
 Disallow: /login
 Disallow: /logout
