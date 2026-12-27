@@ -972,7 +972,8 @@ export default function FeatureOnboarding() {
     location.pathname.startsWith('/login') ||
     location.pathname.startsWith('/create-account') ||
     location.pathname.startsWith('/logout') ||
-    location.pathname.startsWith('/class/');
+    location.pathname.startsWith('/class/') ||
+    location.pathname.startsWith('/join/');
 
   const open = visible && !onAuthRoute && !isCoachInApp();
 

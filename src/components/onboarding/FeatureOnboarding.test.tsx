@@ -83,6 +83,16 @@ describe('FeatureOnboarding', () => {
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
   });
 
+  it('stays off an invitation, which has its own first words, and leaves the visit unrecorded', () => {
+    render(
+      <MemoryRouter initialEntries={['/join/k7qm2xtr9a4bcdef']}>
+        <FeatureOnboarding />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByText(SCREEN_TITLES[0])).toBeNull();
+    expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+  });
+
   it('stays off the coaching portal opened from the mobile app, which runs its own onboarding', () => {
     sessionStorage.setItem('coach_in_app', '1');
     render(
