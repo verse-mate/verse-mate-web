@@ -5,6 +5,7 @@ import { Bookmark, Highlighter, StickyNote, Copy, X, BookOpen, Lightbulb } from 
 import { HighlightColor } from '@/services/types';
 import { getBookSlug } from '@/lib/bookSlugs';
 import AddNoteSheet from '@/components/AddNoteSheet';
+import MemorizeButton from '@/components/memorize/MemorizeButton';
 
 interface Props {
   verse: number;
@@ -121,6 +122,17 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
           <button onClick={onClose} data-testid="verse-actions-close" className="p-2 rounded-full hover:bg-secondary">
             <X size={18} />
           </button>
+        </div>
+
+        <div className="px-4 pt-3">
+          <MemorizeButton
+            bookId={state.bookId}
+            book={state.book}
+            chapter={state.chapter}
+            verse={verse}
+            version={state.version}
+            onOpen={onClose}
+          />
         </div>
 
         <div className="grid grid-cols-3 gap-1 p-3">

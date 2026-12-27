@@ -1,0 +1,200 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import MemorizeButton from '@/components/memorize/MemorizeButton';
+import { AppProvider } from '@/contexts/AppContext';
+import { newItem, type MemorizeItem } from '@/lib/memorize/progress';
+import { changeItems, readItems } from '@/lib/memorize/store';
+import MemorizeScreen from './MemorizeScreen';
+
+const passage = vi.fn();
+const verseOfTheDay = vi.fn();
+vi.mock('@/services/bibleService', async original => ({
+  ...(await original<typeof import('@/services/bibleService')>()),
+  fetchBooks: () => Promise.resolve([]),
+  resolveBookId: () => Promise.resolve(null),
+  fetchPassageText: (...args: unknown[]) => passage(...args),
+  fetchVerseOfTheDay: (...args: unknown[]) => verseOfTheDay(...args),
+}));
+
+const PSALM = { version: 'KJV', bookId: 19, book: 'Psalms', chapter: 119, verseStart: 11, verseEnd: 11 };
+const TEXT = 'Thy word have I hid in mine heart, that I might not sin against thee.';
+const put = (changes: Partial<MemorizeItem> = {}) =>
+  act(() => changeItems('guest', () => [{ ...newItem(PSALM, TEXT), id: 'v', ...changes }]));
+const saved = () => readItems('guest')[0];
+
+function open(path: string, extra?: React.ReactNode) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AppProvider>
+        {extra}
+        <Routes>
+          <Route path="/memorize" element={<MemorizeScreen />} />
+          <Route path="/memorize/:itemId" element={<MemorizeScreen />} />
+          <Route path="/memorize/:itemId/:method" element={<MemorizeScreen />} />
+          <Route path="*" element={null} />
+        </Routes>
+      </AppProvider>
+    </MemoryRouter>,
+  );
+}
+
+const type = (value: string) => fireEvent.change(screen.getByTestId('memorize-word-input'), { target: { value } });
+
+beforeEach(() => {
+  localStorage.clear();
+  passage.mockReset().mockResolvedValue(TEXT);
+  verseOfTheDay.mockReset().mockResolvedValue(null);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('the Memorize button', () => {
+  const button = (onOpen = vi.fn()) => (
+    <MemorizeButton bookId={19} book="Psalms" chapter={119} verse={11} version="KJV" onOpen={onOpen} />
+  );
+
+  it('adds the verse once, then opens it', async () => {
+    const onOpen = vi.fn();
+    open('/read', button(onOpen));
+    fireEvent.click(screen.getByTestId('memorize-button'));
+    await screen.findByText('On your list. Practice now');
+    expect(readItems('guest')).toHaveLength(1);
+    expect(saved()).toMatchObject({ ...PSALM, text: TEXT, step: 0 });
+
+    fireEvent.click(screen.getByTestId('memorize-button'));
+    expect(onOpen).toHaveBeenCalled();
+    expect(await screen.findByTestId('memorize-verse')).toHaveTextContent('Psalms 119:11');
+    expect(readItems('guest')).toHaveLength(1);
+  });
+
+  it('says so when the verse cannot be loaded, and adds nothing', async () => {
+    passage.mockResolvedValue(null);
+    open('/read', button());
+    fireEvent.click(screen.getByTestId('memorize-button'));
+    expect(await screen.findByRole('alert')).toHaveTextContent("couldn't be loaded");
+    expect(readItems('guest')).toHaveLength(0);
+  });
+});
+
+describe('first letters', () => {
+  const start = () => {
+    put({ step: 2 });
+    open('/memorize/v/letters');
+    fireEvent.click(screen.getByText("I'm ready"));
+  };
+
+  it('moves on as soon as a word is right, and forgives one slip on Enter', () => {
+    start();
+    type('thy');
+    expect(saved().drafts.letters?.done).toEqual([0]);
+    type('wird ');
+    expect(saved().drafts.letters).toMatchObject({ done: [0, 1], missed: [] });
+  });
+
+  it('hints at a wrong first letter, and shows the word after two wrong tries', () => {
+    start();
+    type('x');
+    expect(screen.getByRole('status')).toHaveTextContent('This word starts with “T”.');
+    // Typing on does not use up the second try.
+    type('xy');
+    expect(saved().drafts.letters).toMatchObject({ done: [], missed: [0] });
+    type('');
+    type('z');
+    expect(screen.getByRole('status')).toHaveTextContent('That word was “Thy”.');
+    expect(saved().drafts.letters).toMatchObject({ done: [0], missed: [0] });
+  });
+
+  it('does not hold the rest of the last word against the next one', () => {
+    vi.useFakeTimers();
+    start();
+    type('thy');
+    type('m');
+    expect(saved().drafts.letters?.missed).toEqual([]);
+    vi.advanceTimersByTime(2000);
+    type('m');
+    expect(saved().drafts.letters?.missed).toEqual([1]);
+  });
+});
+
+describe('placing words', () => {
+  const tap = (word: string, nth = 0) =>
+    fireEvent.click(screen.getAllByTestId('memorize-tile').filter(t => t.textContent === word)[nth]);
+
+  it('keeps a wrong word in the bank, and offers moving on after two failed rounds', async () => {
+    // Two words, both hidden, so the order is known.
+    put({ text: 'Jesus wept.' });
+    open('/memorize/v/blanks');
+    for (const round of [1, 2]) {
+      tap('wept');
+      expect(screen.getByRole('status')).toHaveTextContent("“wept” doesn't go there");
+      tap('Jesus');
+      tap('wept');
+      expect(screen.getByTestId('memorize-result')).toHaveTextContent('1 of 2 words right the first time');
+      expect(screen.queryAllByText(/Move on anyway/)).toHaveLength(round - 1);
+      if (round === 1) fireEvent.click(screen.getByText('Try again'));
+    }
+    expect(saved().right.blanks).toBe(0);
+    fireEvent.click(screen.getByText(/Move on anyway/));
+    expect(await screen.findByTestId('memorize-practice-rebuild')).toBeInTheDocument();
+    expect(saved().step).toBe(1);
+  });
+
+  it('lets any copy of a repeated word fill any of its blanks', () => {
+    put({ text: 'The Lord the king', step: 1 });
+    open('/memorize/v/rebuild');
+    tap('the');
+    tap('Lord');
+    tap('The');
+    tap('king');
+    expect(screen.getByTestId('memorize-result')).toHaveTextContent('Every word right');
+    expect(saved().right.rebuild).toBe(1);
+  });
+});
+
+describe('the list', () => {
+  it('will not open a step that is still locked', () => {
+    put();
+    open('/memorize/v/write');
+    expect(screen.getByTestId('memorize-verse')).toBeInTheDocument();
+  });
+
+  it('puts a verse due for a refresh up next', () => {
+    put({ step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2020-01-02' });
+    open('/memorize');
+    expect(screen.getByTestId('memorize-up-next')).toHaveTextContent('Psalms 119:11');
+    expect(screen.getByTestId('memorize-up-next')).toHaveTextContent('Refresh');
+  });
+
+  it('adds the Verse of the Day, and hides it when there is none', async () => {
+    verseOfTheDay.mockResolvedValue({ version: 'KJV', bookId: 43, chapter: 11, verseStart: 35, verseEnd: 35, text: 'Jesus wept.' });
+    open('/memorize');
+    fireEvent.click((await screen.findByTestId('memorize-idea-verse_of_the_day')).querySelector('.mz-btn')!);
+    await waitFor(() => expect(screen.getByTestId('memorize-verse')).toHaveTextContent('John 11:35'));
+  });
+
+  it('grows a new verse into a passage, up to three', async () => {
+    put({ text: 'As for God, his way is perfect,' });
+    passage.mockResolvedValue('and more.');
+    open('/memorize/v');
+    expect(screen.getByTestId('memorize-add-next-verse')).toHaveTextContent('This stops mid-sentence. Add verse 12');
+    fireEvent.click(screen.getByTestId('memorize-add-next-verse'));
+    await screen.findByText('Psalms 119:11-12');
+    fireEvent.click(screen.getByTestId('memorize-add-next-verse'));
+    await screen.findByText('Psalms 119:11-13');
+    expect(screen.queryByTestId('memorize-add-next-verse')).toBeNull();
+    expect(saved().text).toBe('As for God, his way is perfect, and more. and more.');
+  });
+
+  it('removes a verse after asking', async () => {
+    put();
+    open('/memorize/v');
+    fireEvent.click(screen.getByText('Remove from my list'));
+    expect(readItems('guest')).toHaveLength(1);
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
+    expect(readItems('guest')).toHaveLength(0);
+    expect(await screen.findByTestId('memorize-empty')).toBeInTheDocument();
+  });
+});

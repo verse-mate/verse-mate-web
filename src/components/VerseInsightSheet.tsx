@@ -7,6 +7,7 @@ import { useApp } from '@/contexts/AppContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { OVERLAY_MODAL_WIDTH, OVERLAY_MODAL_MAX_HEIGHT } from '@/constants/overlayModal';
 import ShareIcon from '@/components/ShareIcon';
+import MemorizeButton from '@/components/memorize/MemorizeButton';
 
 interface Props {
   book: string;
@@ -352,10 +353,20 @@ export default function VerseInsightSheet({
           </div>
         </div>
 
-        {/* Actions — one compact row: Copy | Share | Save | Close. A single
-            small strip along the bottom keeps the chrome from crowding out the
+        {/* Actions — Memorize, then one compact row: Copy | Share | Save | Close.
+            A small strip along the bottom keeps the chrome from crowding out the
             summary on short / zoomed-in viewports. */}
         <div className="vis-actions shrink-0 px-3 pb-2 pt-2 border-t border-border safe-bottom">
+          <div className="mb-1.5">
+            <MemorizeButton
+              bookId={resolvedBookId}
+              book={book}
+              chapter={chapter}
+              verse={currentVerse}
+              version={version}
+              onOpen={onClose}
+            />
+          </div>
           <div className="grid grid-cols-4 gap-1.5">
             <button
               onClick={handleCopy}

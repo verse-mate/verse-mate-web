@@ -12,7 +12,7 @@ import { MenuPage } from '../pages/menu.page';
  */
 
 test.describe('Menu — items', () => {
-  test('menu route renders all 9 expected items + close button + profile card', async ({
+  test('menu route renders all 10 expected items + close button + profile card', async ({
     page,
   }) => {
     const menu = new MenuPage(page);
@@ -25,6 +25,7 @@ test.describe('Menu — items', () => {
     await expect(menu.bookmarks).toBeVisible();
     await expect(menu.notes).toBeVisible();
     await expect(menu.highlights).toBeVisible();
+    await expect(menu.memorize).toBeVisible();
     await expect(menu.settings).toBeVisible();
     await expect(menu.share).toBeVisible();
     await expect(menu.about).toBeVisible();

@@ -26,6 +26,7 @@ import MostQuotedScreen from "@/pages/MostQuotedScreen";
 import BookmarksScreen from "@/pages/BookmarksScreen";
 import NotesScreen from "@/pages/NotesScreen";
 import HighlightsScreen from "@/pages/HighlightsScreen";
+import MemorizeScreen from "@/pages/MemorizeScreen";
 import CommentaryScreen from "@/pages/CommentaryScreen";
 import MenuScreen from "@/pages/MenuScreen";
 import SettingsScreen from "@/pages/SettingsScreen";
@@ -133,6 +134,9 @@ const App = () => (
               <Route path="/notes" element={<NotesScreen />} />
               <Route path="/notes/:book/:chapter" element={<NotesScreen />} />
               <Route path="/highlights" element={<HighlightsScreen />} />
+              <Route path="/memorize" element={<MemorizeScreen />} />
+              <Route path="/memorize/:itemId" element={<MemorizeScreen />} />
+              <Route path="/memorize/:itemId/:method" element={<MemorizeScreen />} />
               {/* Bible-Coach portal — gated in-screen (any signed-in user;
                   non-coaches see a friendly gate). /coach branches to the
                   admin roster or the coachee's own dashboard. */}

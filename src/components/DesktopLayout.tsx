@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, useLayoutEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect, lazy, Suspense } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '@/contexts/AppContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -14,6 +14,7 @@ import {
   Bookmark,
   FileText,
   Highlighter,
+  Brain,
   Settings,
   Info,
   Heart,
@@ -34,6 +35,7 @@ const VisualsPanel = lazy(() => import('@/components/VisualsPanel'));
 import { BOOKS_WITH_VISUALS } from '@/data/visuals/booksWithVisuals';
 import { nameToSlug } from '@/lib/bookSlugs';
 import { RightPanelProvider } from '@/contexts/RightPanelContext';
+import { MemorizeNavContext, type MemorizeView } from '@/contexts/MemorizeNavContext';
 import { useTopicView } from '@/contexts/TopicViewContext';
 import { useJesusView } from '@/contexts/JesusViewContext';
 import { JESUS_TABS } from '@/lib/jesusTabs';
@@ -46,6 +48,7 @@ import {
 import BookmarksScreen from '@/pages/BookmarksScreen';
 import NotesScreen from '@/pages/NotesScreen';
 import HighlightsScreen from '@/pages/HighlightsScreen';
+import MemorizeScreen from '@/pages/MemorizeScreen';
 import SettingsScreen from '@/pages/SettingsScreen';
 import AboutScreen from '@/pages/AboutScreen';
 import GivingScreen from '@/pages/GivingScreen';
@@ -53,12 +56,13 @@ import HelpScreen from '@/pages/HelpScreen';
 import SignInScreen from '@/pages/SignInScreen';
 import { vmTokens } from '@/styles/themeStyles';
 
-type RightPanelView = 'commentary' | 'bookmarks' | 'notes' | 'highlights' | 'settings' | 'about' | 'giving' | 'help' | 'signin';
+type RightPanelView = 'commentary' | 'bookmarks' | 'notes' | 'highlights' | 'memorize' | 'settings' | 'about' | 'giving' | 'help' | 'signin';
 
 const RIGHT_PANEL_COMPONENTS: Record<Exclude<RightPanelView, 'commentary'>, { component: React.FC; label: string }> = {
   bookmarks: { component: BookmarksScreen, label: 'Bookmarks' },
   notes: { component: NotesScreen, label: 'Notes' },
   highlights: { component: HighlightsScreen, label: 'Highlights' },
+  memorize: { component: MemorizeScreen, label: 'Memorize' },
   settings: { component: SettingsScreen, label: 'Settings' },
   about: { component: AboutScreen, label: 'About' },
   giving: { component: GivingScreen, label: 'Giving' },
@@ -206,6 +210,20 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
     setRightPanelCollapsed(false);
     setRightPanelView(view);
   };
+  // Memorize has pages of its own inside the panel. The reader's verse sheet
+  // opens them too, so going to one also brings the panel up.
+  const [memorizeView, setMemorizeView] = useState<MemorizeView>({});
+  const memorizeNav = useMemo(
+    () => ({
+      view: memorizeView,
+      go: (view: MemorizeView) => {
+        setMemorizeView(view);
+        setRightPanelCollapsed(false);
+        setRightPanelView('memorize');
+      },
+    }),
+    [memorizeView],
+  );
   const closeRightPanel = () => {
     setRightPanelView('commentary');
     // On tablet a sub-page is shown full-screen (there is no reading beside
@@ -935,7 +953,9 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
             className="left-panel"
             style={{ width: effectiveRightCollapsed ? '100%' : `${effectiveLeftPct}%` }}
           >
-            <Outlet />
+            <MemorizeNavContext.Provider value={memorizeNav}>
+              <Outlet />
+            </MemorizeNavContext.Provider>
           </div>
 
           {/* Drag handle — prototype .divider with .divider-dots. Hidden when
@@ -966,7 +986,11 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
                     const entry = RIGHT_PANEL_COMPONENTS[rightPanelView];
                     if (!entry) return null;
                     const PageComponent = entry.component;
-                    return <PageComponent />;
+                    return (
+                      <MemorizeNavContext.Provider value={memorizeNav}>
+                        <PageComponent />
+                      </MemorizeNavContext.Provider>
+                    );
                   })()}
                 </div>
               </RightPanelProvider>
@@ -976,7 +1000,9 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
                 style={{ fontSize: `${state.settings.fontSize}px`, ...fullWidthContentPad }}
                 data-testid="desktop-jesus-pane"
               >
-                <JesusTabBodies tab={jesusTab} detail={jesusDetail} />
+                <MemorizeNavContext.Provider value={memorizeNav}>
+                  <JesusTabBodies tab={jesusTab} detail={jesusDetail} />
+                </MemorizeNavContext.Provider>
               </div>
             ) : hasJesusEntry && jesusEntry ? (
               <div
@@ -1065,7 +1091,7 @@ export default function DesktopLayout({ hideSidebar = false }: { hideSidebar?: b
           <div className="menu-panel" data-nosnippet>
             <MenuSidebar
               onClose={() => setShowMenu(false)}
-              onOpenPage={(view: RightPanelView) => { openRightPanel(view); setShowMenu(false); }}
+              onOpenPage={(view: RightPanelView) => { setMemorizeView({}); openRightPanel(view); setShowMenu(false); }}
             />
           </div>
         </>
@@ -1545,6 +1571,7 @@ function MenuSidebar({ onClose, onOpenPage }: { onClose: () => void; onOpenPage?
     { label: 'Bookmarks', icon: Bookmark, view: 'bookmarks' },
     { label: 'Notes', icon: FileText, view: 'notes' },
     { label: 'Highlights', icon: Highlighter, view: 'highlights' },
+    { label: 'Memorize', icon: Brain, view: 'memorize' },
     { label: 'Settings', icon: Settings, view: 'settings' },
     { label: 'About', icon: Info, view: 'about' },
     { label: 'Giving', icon: Heart, view: 'giving' },
