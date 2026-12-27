@@ -13,7 +13,6 @@ interface Props {
   onTab: (tab: Tab) => void;
   memorize: ReturnType<typeof useMemorize>;
   onOpenItem: (itemId: string) => void;
-  onLeave: () => void;
 }
 
 const rightCount = (item: MemorizeItem) => METHODS.reduce((sum, m) => sum + item.right[m], 0);
@@ -25,7 +24,7 @@ function status(item: MemorizeItem): string {
   return `Step ${item.step + 1} of ${METHODS.length} · ${untouched ? 'Not started' : `Right ${times(right)}`}`;
 }
 
-export default function ListView({ tab, onTab, memorize, onOpenItem, onLeave }: Props) {
+export default function ListView({ tab, onTab, memorize, onOpenItem }: Props) {
   const { items } = memorize;
 
   return (
@@ -38,7 +37,7 @@ export default function ListView({ tab, onTab, memorize, onOpenItem, onLeave }: 
         ))}
       </div>
       {tab === 'add' ? (
-        <AddVerses memorize={memorize} onOpenItem={onOpenItem} onLeave={onLeave} />
+        <AddVerses memorize={memorize} onOpenItem={onOpenItem} />
       ) : (
         <MyVerses items={items} onOpenItem={onOpenItem} />
       )}

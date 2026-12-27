@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { fetchVerseInsights, fetchChapter, fetchChapterById } from '@/services/bibleService';
 import { VerseInsight, Chapter, BibleVersion } from '@/services/types';
-import { Bookmark, Brain, Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
+import { Bookmark, BookHeart, Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import MarkdownBlock from '@/components/MarkdownBlock';
 import { useApp } from '@/contexts/AppContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
@@ -305,7 +305,7 @@ export default function VerseInsightSheet({
               onClick={handleSaveHighlight}
             />
             <DrawerActionButton
-              icon={memorize.listed ? <Check {...ICON} /> : <Brain {...ICON} />}
+              icon={memorize.listed ? <Check {...ICON} /> : <BookHeart {...ICON} />}
               label={memorize.label}
               onClick={memorize.onClick}
               data-testid="memorize-button"

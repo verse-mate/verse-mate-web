@@ -17,7 +17,7 @@ import {
 } from '@/lib/memorize/progress';
 import { changeItems, GUEST, readItems, subscribe } from '@/lib/memorize/store';
 
-export type AddedFrom = 'reader' | 'verse_of_the_day' | 'top_100';
+export type AddedFrom = 'reader' | 'bible_search' | 'verse_of_the_day' | 'top_100';
 
 export function useMemorize() {
   const { state } = useApp();

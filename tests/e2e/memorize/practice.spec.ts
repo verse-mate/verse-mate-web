@@ -128,3 +128,16 @@ test('a verse is added from the top 100', async ({ page }) => {
   await page.getByTestId('memorize-item').click();
   await expect(page.getByTestId('memorize-verse')).toContainText('John 3:16');
 });
+
+test('Pick from the Bible opens the search, and the chosen verse is added and opened', async ({ page }) => {
+  await page.goto('/bible/genesis/1');
+  await page.locator('[data-verse="1"]').first().waitFor({ state: 'visible' });
+  await openFromMenu(page);
+  await page.getByTestId('memorize-pick').click();
+  await page.getByTestId('tab-new-testament').click();
+  await page.getByTestId('book-item-john').click();
+  await page.getByTestId('chapter-3').click();
+  await page.getByTestId('pick-verse-16').click();
+  await expect(page.getByTestId('memorize-verse')).toContainText('John 3:16');
+  await expect(page.getByTestId('books-search-input')).toHaveCount(0);
+});

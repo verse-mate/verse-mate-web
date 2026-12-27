@@ -12,7 +12,9 @@ const passage = vi.fn();
 const verseOfTheDay = vi.fn();
 vi.mock('@/services/bibleService', async original => ({
   ...(await original<typeof import('@/services/bibleService')>()),
-  fetchBooks: () => Promise.resolve([]),
+  fetchBooks: () => Promise.resolve([{ bookId: 19, name: 'Psalms', shortName: 'Psa', testament: 'OT', chapters: 150 }]),
+  fetchTopics: () => Promise.resolve([]),
+  fetchChapterById: () => Promise.resolve({ book: 'Psalms', bookId: 19, chapter: 119, verses: [{ number: 11, text: TEXT }] }),
   resolveBookId: () => Promise.resolve(null),
   fetchPassageText: (...args: unknown[]) => passage(...args),
   fetchVerseOfTheDay: (...args: unknown[]) => verseOfTheDay(...args),
@@ -277,5 +279,53 @@ describe('the list', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Remove' }));
     expect(readItems('guest')).toHaveLength(0);
     expect(await screen.findByTestId('memorize-empty')).toBeInTheDocument();
+  });
+});
+
+describe('picking from the Bible', () => {
+  const openPicker = async () => {
+    open('/memorize');
+    fireEvent.click(screen.getByTestId('memorize-pick'));
+    return screen.findByTestId('books-search-input');
+  };
+
+  it('opens the Bible search over Memorize, with only the Bible tabs', async () => {
+    await openPicker();
+    expect(screen.getByText('Choose a verse')).toBeInTheDocument();
+    expect(screen.getByTestId('tab-old-testament')).toBeInTheDocument();
+    expect(screen.queryByTestId('tab-topics')).toBeNull();
+    fireEvent.click(screen.getByTestId('bible-navigation-modal-close'));
+    expect(screen.queryByTestId('books-search-input')).toBeNull();
+    expect(screen.getByTestId('memorize-list')).toBeInTheDocument();
+  });
+
+  it('adds a chosen verse from book, chapter and verse, and opens it', async () => {
+    await openPicker();
+    fireEvent.click(screen.getByTestId('tab-old-testament'));
+    fireEvent.click(await screen.findByTestId('book-item-psalms'));
+    fireEvent.click(screen.getByTestId('chapter-119'));
+    fireEvent.click(await screen.findByTestId('pick-verse-11'));
+    expect(await screen.findByTestId('memorize-verse')).toHaveTextContent('Psalms 119:11');
+    expect(readItems('guest')).toHaveLength(1);
+    expect(saved()).toMatchObject({ bookId: 19, chapter: 119, verseStart: 11, verseEnd: 11, text: TEXT });
+  });
+
+  it('takes a typed range, cut to what one entry holds', async () => {
+    const input = await openPicker();
+    await screen.findByTestId('tab-old-testament');
+    fireEvent.change(input, { target: { value: 'Psalm 119:11-20' } });
+    fireEvent.click(await screen.findByTestId('search-go-to-0'));
+    await screen.findByTestId('memorize-verse');
+    expect(saved()).toMatchObject({ verseStart: 11, verseEnd: 13 });
+  });
+
+  it('keeps the search open when the verse cannot be loaded', async () => {
+    passage.mockResolvedValue(null);
+    const input = await openPicker();
+    fireEvent.change(input, { target: { value: 'Psalm 119:999' } });
+    fireEvent.click(await screen.findByTestId('search-go-to-0'));
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(screen.getByTestId('books-search-input')).toBeInTheDocument();
+    expect(readItems('guest')).toHaveLength(0);
   });
 });

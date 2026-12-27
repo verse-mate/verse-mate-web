@@ -1,6 +1,6 @@
 import {
   Bookmark,
-  Brain,
+  BookHeart,
   FileText,
   GraduationCap,
   Heart,
@@ -30,7 +30,7 @@ const ITEMS: { label: string; icon: typeof Bookmark; page: MenuPage }[] = [
   { label: 'Bookmarks', icon: Bookmark, page: 'bookmarks' },
   { label: 'Notes', icon: FileText, page: 'notes' },
   { label: 'Highlights', icon: Highlighter, page: 'highlights' },
-  { label: 'Memorize', icon: Brain, page: 'memorize' },
+  { label: 'Memorize', icon: BookHeart, page: 'memorize' },
   { label: 'Settings', icon: Settings, page: 'settings' },
 ];
 const MORE_ITEMS: typeof ITEMS = [
