@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useParams } from 'react-router-dom';
 import { ApiError, publicClient, unwrap } from '@/api/client';
-import { getReadingPlansPlansBySlug } from '@/api/generated/sdk.gen';
+import { getPlanGroupsInvitationsByCode, getReadingPlansPlansBySlug } from '@/api/generated/sdk.gen';
 import '@/invitation/invitation.css';
 import { readEmbedded } from '@/invitation/embedded';
 import { InvitationPage, type InvitationView, pageTitle } from '@/invitation/InvitationPage';
@@ -10,7 +10,6 @@ import {
   dateIn,
   INVITE_UNAVAILABLE,
   type Invitation,
-  type InvitationAnswer,
   invitationCode,
   toInvitation,
 } from '@/invitation/invitation';
@@ -24,12 +23,9 @@ const NO_CHANNEL = 'none';
 export const LOAD_LIMIT_MS = 15_000;
 
 async function readInvitation(code: string): Promise<Invitation | null> {
-  const asked = await publicClient.get<{ 200: InvitationAnswer }, { 404: { error?: string } }>({
-    url: '/plan-groups/invitations/{code}',
-    path: { code },
-  });
+  const asked = await getPlanGroupsInvitationsByCode({ client: publicClient, path: { code } });
   if (asked.response?.status === 404 && asked.error?.error === INVITE_UNAVAILABLE) return null;
-  const answer = await unwrap<InvitationAnswer>(Promise.resolve(asked));
+  const answer = await unwrap(Promise.resolve(asked));
   const plan = await unwrap(getReadingPlansPlansBySlug({ client: publicClient, path: { slug: answer.plan.slug } }));
   return toInvitation(answer, plan);
 }

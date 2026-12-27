@@ -1,5 +1,4 @@
 import type * as Api from '../api/generated/types.gen';
-import type { InvitationAnswer } from '../invitation/invitation';
 import { SITE_ORIGIN } from './config';
 
 export const USER_AGENT = 'VerseMate-Edge';
@@ -31,7 +30,7 @@ type Reads =
   | Read<Api.GetTopicsByIdExplanationData, Api.GetTopicsByIdExplanationResponse>
   | Read<Api.GetTopicsByIdReferencesData, Api.GetTopicsByIdReferencesResponse>
   | Read<Api.GetReadingPlansPlansBySlugData, Api.GetReadingPlansPlansBySlugResponse>
-  | Read<{ url: '/plan-groups/invitations/{code}'; path: { code: string }; query?: never }, InvitationAnswer>;
+  | Read<Api.GetPlanGroupsInvitationsByCodeData, Api.GetPlanGroupsInvitationsByCodeResponse>;
 
 export type ApiPath = Reads['data']['url'];
 type ReadOf<P extends ApiPath> = Extract<Reads, { data: { url: P } }>;

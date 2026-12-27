@@ -1,13 +1,10 @@
-import type { GetReadingPlansPlansBySlugResponse } from '../api/generated/types.gen';
+import type {
+  GetPlanGroupsInvitationsByCodeResponse as InvitationAnswer,
+  GetReadingPlansPlansBySlugResponse,
+} from '../api/generated/types.gen';
 import { getBookSlug } from '../lib/bookSlugs';
 
-export interface InvitationAnswer {
-  host_first_name: string | null;
-  plan: { slug: string; title: string; duration_days: number | string; cover_style: string };
-  start_date: string;
-  people: number | string;
-  state: 'open' | 'full';
-}
+export type { InvitationAnswer };
 
 export const INVITE_UNAVAILABLE = 'INVITE_UNAVAILABLE';
 
