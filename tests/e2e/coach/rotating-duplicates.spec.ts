@@ -86,8 +86,8 @@ test.describe('Admin surfaces for rotating classes and likely duplicates (8.11)'
   test('An admin marks a class as rotating, with its group address, keywords and leaders, and flags a leader as teaching only there', async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true, leaderAdmin: true });
     const calls = await rotatingApi(page);
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-rotating').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=rotating');
     await page.getByTestId('coach-rotating-add').click();
     const form = page.getByTestId('coach-rotating-form');
     await form.getByTestId('coach-rotating-name').fill('Harbor Rotation');
@@ -120,8 +120,8 @@ test.describe('Admin surfaces for rotating classes and likely duplicates (8.11)'
   test("A group address that is a leader's own is refused, in the server's words", async ({ page }) => {
     await useCoachApi(page, { admin: true, leaderAdmin: true });
     await rotatingApi(page, { refusal: 'address-in-use' });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-rotating').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=rotating');
     await page.getByTestId('coach-rotating-add').click();
     await page.getByTestId('coach-rotating-name').fill('Harbor Rotation');
     await page.getByTestId('coach-rotating-email').fill(ME.profile.email);
@@ -135,8 +135,8 @@ test.describe('Admin surfaces for rotating classes and likely duplicates (8.11)'
   test("The bot's recording arrives after an upload, and an upload for a date the host already reported, are listed as likely duplicates", async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true, leaderAdmin: true });
     const calls = await duplicatesApi(page);
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-duplicates').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=duplicates');
     const bot = page.getByTestId(`coach-duplicate-${BOT_DUP.sourceSessionId}`);
     const host = page.getByTestId(`coach-duplicate-${HOST_DUP.sourceSessionId}`);
     await expect(bot).toContainText(`${ME.profile.name} · 2031-03-01 · Saturday Morning Study`);
@@ -160,8 +160,8 @@ test.describe('Admin surfaces for rotating classes and likely duplicates (8.11)'
   test("Another recorder's copy of a class meeting names the copy of record, and is dropped only once it is superseded", async ({ page }) => {
     await useCoachApi(page, { admin: true, leaderAdmin: true });
     const calls = await duplicatesApi(page, { list: [COPY_DUP] });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-duplicates').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=duplicates');
     const copy = page.getByTestId(`coach-duplicate-${COPY_DUP.sourceSessionId}`);
     await expect(copy).toContainText("The notetaker's session, another recorder's copy of a class meeting that ff-bot-harbor-0308 is the report of");
     await expect(copy.getByTestId(`coach-duplicate-dismiss-${COPY_DUP.sourceSessionId}`)).toHaveCount(0);
@@ -173,19 +173,20 @@ test.describe('Admin surfaces for rotating classes and likely duplicates (8.11)'
   test("An admin scores the bot session instead of the upload: refused once the upload's report was delivered", async ({ page }) => {
     await useCoachApi(page, { admin: true, leaderAdmin: true });
     await duplicatesApi(page, { scoreRefusal: 'already-delivered' });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-duplicates').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=duplicates');
     await page.getByTestId(`coach-duplicate-score-${BOT_DUP.sourceSessionId}`).click();
     await expect(page.getByTestId(`coach-duplicate-error-${BOT_DUP.sourceSessionId}`)).toHaveText(
       "Refused (409): The upload's report was already delivered, so the recording-bot session cannot replace it",
     );
   });
 
-  test('The admin navigation reaches the upload page', async ({ page }) => {
+  test('The upload page is out of the admin navigation for now, and its address still opens it', async ({ page }) => {
     await useCoachApi(page, { admin: true });
     await page.goto('/coach');
-    await page.getByTestId('oversight-nav-upload').click();
-    await expect(page).toHaveURL(/\/coach\/upload$/);
+    await expect(page.getByTestId('oversight-roster-leader')).toBeVisible();
+    await expect(page.getByTestId('oversight-nav-upload')).toHaveCount(0);
+    await page.goto('/coach/upload');
     await expect(page.getByTestId('coach-upload-leader')).toBeVisible();
   });
 });

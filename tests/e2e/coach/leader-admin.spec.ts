@@ -21,8 +21,8 @@ import {
 const REPLAY_BLOCKED = '.ph-no-capture';
 
 async function openPipeline(page: import('@playwright/test').Page) {
-  await page.goto('/coach');
-  await page.getByTestId('oversight-nav-pipeline').click();
+  // Out of the nav for now; its address still opens it.
+  await page.goto('/coach?view=pipeline');
   await expect(page.getByTestId('coach-coverage-summary')).toBeVisible();
 }
 

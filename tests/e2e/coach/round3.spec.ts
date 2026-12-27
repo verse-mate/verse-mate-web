@@ -60,8 +60,8 @@ test.describe('The admin pipeline surface', () => {
     page,
   }, testInfo) => {
     await useCoachApi(page, { admin: true });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
 
     const parked = page.getByTestId(`coach-pipeline-${PARKED_SESSION.sourceSessionId}`);
     await expect(parked).toContainText(PARKED_SESSION.title);
@@ -77,8 +77,8 @@ test.describe('The admin pipeline surface', () => {
 
   test('in the parallel run, a release is refused and the report stays held', async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
 
     await page.getByTestId(`coach-pipeline-release-${HELD_SESSION.sourceSessionId}`).click();
     await expect(page.getByTestId(`coach-pipeline-outcome-${HELD_SESSION.sourceSessionId}`)).toHaveText(
@@ -91,8 +91,8 @@ test.describe('The admin pipeline surface', () => {
   test('releases a report held for review', async ({ page }, testInfo) => {
     const calls: string[] = [];
     await useCoachApi(page, { admin: true, pipelineLive: true, onPipelineRequest: (u) => calls.push(u) });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
 
     await page.getByTestId(`coach-pipeline-release-${HELD_SESSION.sourceSessionId}`).click();
     await expect(page.getByTestId(`coach-pipeline-${HELD_SESSION.sourceSessionId}`)).toHaveCount(0);
@@ -103,8 +103,8 @@ test.describe('The admin pipeline surface', () => {
 
   test('shows the coverage report', async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
 
     await expect(page.getByTestId('coach-coverage-summary')).toContainText('1 of 2 leaders covered over the last 30 days');
     await expect(page.getByTestId('coach-coverage-uncovered')).toContainText('Not covered');
@@ -113,8 +113,8 @@ test.describe('The admin pipeline surface', () => {
 
   test('shows a server failure as a failure, not as an empty queue', async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true, pipelineStatus: 500 });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
 
     await expect(page.getByTestId('coach-pipeline-failed')).toBeVisible();
     await expect(page.getByTestId('coach-pipeline-failed')).toContainText('Server error (500)');

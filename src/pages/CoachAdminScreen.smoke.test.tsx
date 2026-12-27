@@ -193,6 +193,14 @@ describe('Coach Oversight', () => {
     expect(await screen.findByText(/The meeting links your notetaker joins/)).toBeInTheDocument();
   });
 
+  it('opens a view that is out of the nav by its address, and ignores one it does not know', async () => {
+    const { unmount } = renderScreen('/coach?view=links');
+    expect(await screen.findByText(/The meeting links your notetaker joins/)).toBeInTheDocument();
+    unmount();
+    renderScreen('/coach?view=nope');
+    expect(await screen.findByText('Bible Leader Coach')).toBeInTheDocument();
+  });
+
   it('says when each class meets and whether the notetaker can join it, and leads to the class schedule', async () => {
     vi.mocked(coachService.fetchAllCoachClasses).mockResolvedValue([
       ...classes,

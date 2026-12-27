@@ -532,8 +532,8 @@ test.describe('Amending the written-out points the leader reads first', () => {
 test.describe('A first lesson held for a cold-recall improvement', () => {
   test('a release is refused in plain words with the held item, and clearing the flag lets it go out', async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true, pipelineLive: true, firstLessonHeld: true });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
     const id = FIRST_LESSON_HELD_SESSION.sourceSessionId;
     const row = page.getByTestId(`coach-pipeline-${id}`);
     await expect(row).toContainText(
@@ -562,8 +562,9 @@ test.describe('A first lesson held for a cold-recall improvement', () => {
     await panel.getByTestId('coach-first-lesson-save').click();
     await expect(panel.getByTestId('coach-first-lesson-state')).toContainText('First lesson: no.');
 
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+
+    await page.goto('/coach?view=pipeline');
     await page.getByTestId(`coach-pipeline-release-${id}`).click();
     await expect(page.getByTestId(`coach-pipeline-${id}`)).toHaveCount(0);
     await capture(page, testInfo, 'p3-release-after-clearing');
@@ -579,8 +580,8 @@ test.describe("Replacing an undelivered report's Improvements", () => {
     writes.filter(([p]) => p === `PUT /coach/admin/reports/${OLDER_ID}/improvements`).map(([, b]) => b);
 
   async function openPipeline(page: Page) {
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
   }
 
   test('a first lesson held for a cold-recall item is fixed on its review, and the release then goes out', async ({ page }, testInfo) => {

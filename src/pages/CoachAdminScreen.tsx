@@ -16,7 +16,7 @@
  *
  * The nav offers only what coaches need for now (oversightNav). Class links and
  * the pipeline, parallel-run, rotating-class and duplicate views are out of it
- * while unfinished; they still open through location state ({ view }).
+ * while unfinished; their address still opens them (/coach?view=pipeline).
  *
  * On a phone (the app's WebView) the nav folds into a Menu, rows stack, and
  * tables that scroll sideways keep their label column in view (coachPhone).
@@ -75,6 +75,18 @@ import { type RubricContract, bandFloor, statusForScore } from '@/services/rubri
 
 type View = 'leaders' | 'leader' | 'trends' | 'links' | 'pipeline' | 'parallel-run' | 'rotating' | 'duplicates';
 
+/** Views an address can open with ?view= (a leader's page needs a leader). */
+const ADDRESSABLE: readonly View[] = ['leaders', 'trends', 'links', 'pipeline', 'parallel-run', 'rotating', 'duplicates'];
+
+/** The view a navigation asks for: its state (the nav's links on the Learning
+ *  pages), else ?view=, which keeps the views now out of the nav reachable. */
+function askedView(location: { state: unknown; search: string }): View | undefined {
+  const fromState = (location.state as { view?: View } | null)?.view;
+  if (fromState) return fromState;
+  const fromQuery = new URLSearchParams(location.search).get('view') as View | null;
+  return fromQuery && ADDRESSABLE.includes(fromQuery) ? fromQuery : undefined;
+}
+
 // ─── Shared color helpers (handoff scoring model) ───────────────────────────
 
 function compBand(v: number, rubric: RubricContract | null): { c: string; bg: string } {
@@ -125,13 +137,14 @@ function leaderMonthlySeries(months: { data: CoachMonthly | undefined }[]): Map<
 
 export default function CoachAdminScreen() {
   const location = useLocation();
-  const [view, setView] = useState<View>((location.state as { view?: View } | null)?.view ?? 'leaders');
+  const [view, setView] = useState<View>(askedView(location) ?? 'leaders');
   const [selLeader, setSelLeader] = useState<string | null>(null);
 
+  // A new navigation asks again; the view changing in place does not.
   useEffect(() => {
-    const asked = (location.state as { view?: View } | null)?.view;
+    const asked = askedView(location);
     if (asked) setView(asked);
-  }, [location.state]);
+  }, [location]);
   const [invite, setInvite] = useState(false);
 
   const me = useCoachMe().data;
