@@ -92,9 +92,8 @@ export default function CoachSessionDetail({
           </div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
-          <div style={{ order: phone ? 1 : 0 }}>
-            <PdfDownload reportId={report.id} pdfUrl={report.pdfUrl} onPrint={print} />
-          </div>
+          {/* A phone wraps the download under the grade rather than before it. */}
+          <PdfDownload reportId={report.id} pdfUrl={report.pdfUrl} onPrint={print} style={phone ? { order: 1 } : undefined} />
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', color: band.c }}>{band.label}</div>
             {deltaText && <div style={{ fontSize: 12.5, color: dt.textLight }}>{deltaText} vs. last</div>}
