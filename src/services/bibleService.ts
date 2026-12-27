@@ -233,7 +233,7 @@ export interface VerseOfTheDay {
 export async function fetchVerseOfTheDay(date: string, version: BibleVersion): Promise<VerseOfTheDay | null> {
   try {
     const data = await unwrap(
-      getBibleVerseOfTheDay({ client: publicClient, query: { date, bible_version: version } })
+      getBibleVerseOfTheDay({ client: quietClient, query: { date, bible_version: version } })
     );
     if (data.empty !== false || data.verses.length === 0) return null;
     const { bookId, chapterNumber, verseStart, verseEnd } = data.reference;

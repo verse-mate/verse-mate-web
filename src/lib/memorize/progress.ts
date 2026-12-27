@@ -170,3 +170,11 @@ export const sameVerses = (a: VerseRef, b: VerseRef) =>
   a.chapter === b.chapter &&
   a.verseStart === b.verseStart &&
   a.verseEnd === b.verseEnd;
+
+/** Whether a saved verse or passage already takes in these verses. */
+export const covers = (item: VerseRef, ref: VerseRef) =>
+  item.version === ref.version &&
+  item.bookId === ref.bookId &&
+  item.chapter === ref.chapter &&
+  item.verseStart <= ref.verseStart &&
+  item.verseEnd >= ref.verseEnd;

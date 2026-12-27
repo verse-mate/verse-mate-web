@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { canMoveOn, isDue, isUnlocked, localDay, moveOn, newItem, nextMethod, recordTry, reference, startAgain, upNext, type MemorizeItem } from './progress';
+import { canMoveOn, covers, isDue, isUnlocked, localDay, moveOn, newItem, nextMethod, recordTry, reference, startAgain, upNext, type MemorizeItem } from './progress';
 import { changeItems, readItems } from './store';
-import { chooseForMe, TOP_100 } from './suggestions';
+import { popularVerses, TOP_100 } from './suggestions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 
 const ref = { version: 'KJV', bookId: 19, book: 'Psalms', chapter: 119, verseStart: 11, verseEnd: 11 };
@@ -109,7 +109,7 @@ describe('the saved list', () => {
   });
 });
 
-describe('choose for me', () => {
+describe('the top 100', () => {
   it('is a list of 100 different verses from real chapters', () => {
     for (const [bookId, chapter] of TOP_100) {
       expect(chapter).toBeLessThanOrEqual(BIBLE_BOOKS[bookId - 1].chapters);
@@ -118,16 +118,18 @@ describe('choose for me', () => {
     expect(TOP_100).toContainEqual([43, 3, 16]);
   });
 
-  it('leaves out verses other Bibles number differently', () => {
-    const others = TOP_100.filter(([b, c]) => b !== 19 && !(b === 23 && c === 9))
-      .map(([bookId, chapter, verse]) => ({ ...ref, bookId, chapter, verseStart: verse, verseEnd: verse }));
-    expect(chooseForMe('SYN', [], others)).toBeNull();
-    expect(chooseForMe('KJV', [], others)).not.toBeNull();
+  it('is offered in full in English, without the verses other Bibles number differently', () => {
+    expect(popularVerses('KJV')).toHaveLength(100);
+    expect(popularVerses('KJV')[0]).toEqual({ version: 'KJV', bookId: 43, book: 'John', chapter: 3, verseStart: 16, verseEnd: 16 });
+    const russian = popularVerses('SYN');
+    expect(russian.length).toBeGreaterThan(90);
+    expect(russian.some(v => v.bookId === 19)).toBe(false);
   });
 
-  it('skips verses already added or shown, and ends when none are left', () => {
-    const [first, ...rest] = TOP_100.map(([bookId, chapter, verse]) => ({ ...ref, bookId, chapter, verseStart: verse, verseEnd: verse }));
-    expect(chooseForMe('KJV', [], rest)).toMatchObject({ bookId: first.bookId, chapter: first.chapter });
-    expect(chooseForMe('KJV', [], [first, ...rest])).toBeNull();
+  it('counts as on the list when a saved passage takes the verse in', () => {
+    const passage = { ...ref, verseStart: 10, verseEnd: 12 };
+    expect(covers(passage, ref)).toBe(true);
+    expect(covers(ref, passage)).toBe(false);
+    expect(covers({ ...passage, version: 'NASB1995' }, ref)).toBe(false);
   });
 });
