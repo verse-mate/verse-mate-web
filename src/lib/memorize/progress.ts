@@ -140,20 +140,6 @@ export function moveOn(item: MemorizeItem, method: Method, now = new Date()): Me
   return { ...item, step: Math.max(item.step, METHODS.indexOf(method) + 1), updatedAt: now.toISOString() };
 }
 
-/** Back to step 1. The practice counts are a record of work done, so they stay. */
-export function startAgain(item: MemorizeItem, now = new Date()): MemorizeItem {
-  return {
-    ...item,
-    step: 0,
-    misses: zeroes(),
-    drafts: {},
-    memorizedAt: null,
-    refreshStage: 0,
-    nextRefresh: null,
-    updatedAt: now.toISOString(),
-  };
-}
-
 /** A verse due for a refresh first (longest overdue), then the most recent unfinished one. */
 export function upNext(items: MemorizeItem[], now = new Date()): MemorizeItem | null {
   const due = items

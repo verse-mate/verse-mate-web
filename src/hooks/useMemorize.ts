@@ -10,7 +10,6 @@ import {
   newItem,
   recordTry,
   sameVerses,
-  startAgain,
   type Draft,
   type MemorizeItem,
   type Method,
@@ -49,9 +48,6 @@ export function useMemorize() {
       },
       remove(id: string) {
         changeItems(owner, list => list.filter(item => item.id !== id));
-      },
-      startAgain(id: string) {
-        change(id, item => startAgain(item));
       },
       saveDraft(id: string, method: Method, draft: Draft | undefined) {
         change(id, item => ({

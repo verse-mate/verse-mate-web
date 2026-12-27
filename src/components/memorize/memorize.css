@@ -73,6 +73,60 @@ button.mz-item:hover { background: var(--hover-bg); }
 .mz-plus:disabled { opacity: 0.45; }
 .mz-plus--added, .mz-plus--added:hover { background: var(--vm-dust); color: var(--fg-on-gold); }
 
+/* One verse's page: the verse, how far along it is, and what to do next. */
+.mz-hero {
+  border: 1px solid var(--card-border);
+  border-top: 3px solid var(--vm-dust);
+  border-radius: 16px;
+  background: var(--card-bg);
+  padding: 14px 18px 18px;
+}
+.mz-hero .mz-icon-btn { margin: 0 -10px 0 -6px; }
+.mz-version {
+  padding: 2px 9px;
+  border: 1px solid var(--divider-strong);
+  border-radius: 100px;
+  font-size: 12px;
+  color: var(--fg-secondary);
+}
+.mz-page .mz-verse--large { font-size: 1.375rem; line-height: 1.6; margin-top: 12px; }
+.mz-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.mz-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 6px 14px;
+  border: 1px solid var(--divider-strong);
+  border-radius: 20px;
+  font-size: 14px;
+  text-align: left;
+}
+.dark .mz-chip, .dark .mz-version { border-color: #5a5a5a; }
+.mz-chip svg { flex-shrink: 0; }
+.mz-chip:hover { background: var(--hover-bg); }
+.mz-progress { display: flex; gap: 6px; margin: 22px 0 8px; }
+.mz-progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--divider-strong); }
+.dark .mz-progress span { background: #505050; }
+.mz-progress .mz-progress--done, .dark .mz-progress .mz-progress--done { background: var(--vm-dust); }
+.mz-step:disabled { cursor: default; }
+.mz-step:disabled .mz-badge, .mz-step:disabled .mz-ref { opacity: 0.6; }
+.mz-page button.mz-step:disabled:hover { background: none; }
+.mz-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--fg-muted);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.mz-badge--current { border: 2px solid var(--vm-dust); }
+.mz-badge--done { border-color: var(--vm-dust); background: var(--vm-dust); color: var(--fg-on-gold); }
+
 .mz-tabs { display: flex; margin-bottom: 16px; padding: 3px; border-radius: 100px; background: var(--pill-bg); }
 .mz-tabs button {
   flex: 1;
@@ -191,19 +245,3 @@ button.mz-item:hover { background: var(--hover-bg); }
   flex-shrink: 0;
 }
 .mz-icon-btn:hover { background: var(--hover-bg); }
-
-.mz-add {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 40px;
-  border: 1px solid var(--vm-dust);
-  border-radius: 8px;
-  background: rgba(212, 176, 90, 0.16);
-  color: var(--fg-primary);
-  font-size: 14px;
-  font-weight: 500;
-}
-.mz-add:hover { background: rgba(212, 176, 90, 0.28); }

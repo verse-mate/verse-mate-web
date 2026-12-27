@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { fetchVerseInsights, fetchChapter, fetchChapterById } from '@/services/bibleService';
 import { VerseInsight, Chapter, BibleVersion } from '@/services/types';
-import { ChevronLeft, ChevronRight, Copy, Bookmark, Check } from 'lucide-react';
+import { Bookmark, Brain, Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import MarkdownBlock from '@/components/MarkdownBlock';
 import { useApp } from '@/contexts/AppContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { OVERLAY_MODAL_WIDTH, OVERLAY_MODAL_MAX_HEIGHT } from '@/constants/overlayModal';
 import ShareIcon from '@/components/ShareIcon';
-import MemorizeButton from '@/components/memorize/MemorizeButton';
+import { DrawerActionButton, DrawerHeader } from '@/components/ui/drawer-parts';
+import { useMemorizeVerse } from '@/hooks/useMemorizeVerse';
 
 interface Props {
   book: string;
@@ -25,6 +26,12 @@ interface Props {
   onClose: () => void;
 }
 
+const ICON = { size: 20, strokeWidth: 1.5 };
+
+/** In quote marks, without doubling the ones a verse already opens or closes with. */
+const quoteScripture = (text: string) =>
+  `${/^[“"]/.test(text) ? '' : '“'}${text}${/[”"]$/.test(text) ? '' : '”'}`;
+
 /**
  * Strip the first heading + first blockquote from the API markdown
  * since we already show the verse reference and text at the top.
@@ -40,7 +47,8 @@ function stripDuplicateVerse(text: string): string {
   result = result.replace(/^#*\s*.+?\s+\d+:\d+\s*\n?/, '');
   // Remove first blockquote block (the verse text)
   result = result.replace(/^>\s*.*(?:\n>\s*.*)*\n?/, '').trimStart();
-  return result;
+  // The sheet has its own "Analysis" label above the text.
+  return result.replace(/^#+\s*Summary\s*\n+/i, '');
 }
 
 /**
@@ -66,10 +74,6 @@ export default function VerseInsightSheet({
 }: Props) {
   const { state, addHighlight } = useApp();
   const resolvedBookId = bookId || state.bookId;
-  // Cap the summary type scale so the popup matches the Search / lexicon
-  // definition modals instead of ballooning with the reading font size
-  // (which ranges 13–26px). 16px is the search/definition ceiling.
-  const insightFontPx = Math.min(state.settings.fontSize, 16);
   // When the mobile layout is reached by zooming a desktop browser (fine
   // pointer, below the 768px split-view breakpoint), present the sheet as a
   // centered, size-capped modal — consistent with the Search modal — instead
@@ -191,6 +195,10 @@ export default function VerseInsightSheet({
     }
   };
 
+  const memorize = useMemorizeVerse({
+    bookId: resolvedBookId, book, chapter, verse: currentVerse, version, onOpen: onClose,
+  });
+
   const handleSaveHighlight = async () => {
     setActionError(null);
     if (!state.isSignedIn) {
@@ -218,7 +226,7 @@ export default function VerseInsightSheet({
     <>
       {/* Backdrop */}
       <div
-        className="absolute inset-0 z-40 bg-black/60 animate-fade-in"
+        className="dr-backdrop absolute inset-0 z-40 animate-fade-in"
         onClick={onClose}
       />
       {/* Sheet — slides up from bottom; narrower on desktop. In the zoomed-in
@@ -226,8 +234,8 @@ export default function VerseInsightSheet({
       <div
         className={
           asModal
-            ? 'verse-insight-sheet verse-insight-sheet--modal absolute z-50 bg-background text-foreground rounded-[24px] border border-border shadow-[0_10px_40px_rgba(0,0,0,0.5)] flex flex-col'
-            : 'verse-insight-sheet absolute inset-x-0 bottom-0 z-50 bg-background text-foreground rounded-t-[24px] border-t border-border shadow-[0_-10px_30px_rgba(0,0,0,0.5)] animate-slide-up flex flex-col'
+            ? 'verse-insight-sheet verse-insight-sheet--modal dr-surface dr-surface--floating absolute z-50'
+            : 'verse-insight-sheet dr-surface absolute inset-x-0 bottom-0 z-50 animate-slide-up'
         }
         style={
           asModal
@@ -240,10 +248,8 @@ export default function VerseInsightSheet({
                 transition: dragStartYRef.current === null ? 'transform 0.2s ease' : 'none',
               }
             : {
-                // Content-sized up to nearly full height: a forced resting
-                // height (minHeight 92%) left a short summary floating far
-                // above the action buttons, with dead space between them.
-                maxHeight: '98%',
+                // As tall as its content, up to the mobile app's share of the screen.
+                maxHeight: 'max(85%, min(100%, 560px))',
                 transform: dragOffset > 0 ? `translateY(${dragOffset}px)` : undefined,
                 transition: dragStartYRef.current === null ? 'transform 0.2s ease' : 'none',
               }
@@ -251,152 +257,61 @@ export default function VerseInsightSheet({
         role="dialog"
         aria-label="Verse Insight"
       >
-        {/* Header region — captures pointer events for swipe-down-to-dismiss.
-            touchAction: none stops the browser from intercepting the gesture
-            as a page scroll while the user drags the sheet down. */}
-        <div
+        <DrawerHeader
+          title="Verse Insight"
+          onClose={onClose}
           onPointerDown={handleDragStart}
           onPointerMove={handleDragMove}
           onPointerUp={handleDragEnd}
           onPointerCancel={handleDragEnd}
-          style={{ touchAction: 'none' }}
-        >
-          {/* Drag handle */}
-          <div className="shrink-0 pt-2 flex justify-center">
-            <div className="w-10 h-1 rounded-full bg-muted-foreground/40" />
-          </div>
+        />
 
-          {/* Title */}
-          <h2 className="text-center text-[16px] text-gold font-medium mt-2">
-            Verse Insight
-          </h2>
-
-          {/* Verse stepper — arrows at the edges (justify-between) */}
-          <div className="flex items-center justify-between px-5 mt-2">
-            <button
-              onClick={() => step(-1)}
-              disabled={currentVerse <= 1}
-              aria-label="Previous verse"
-              className="w-9 h-9 rounded-full bg-secondary border border-border flex items-center justify-center disabled:opacity-30 shrink-0"
-            >
-              <ChevronLeft size={18} className="text-foreground" />
+        <div className="dr-body">
+          <div className="dr-title-row">
+            <h3>{book} {chapter}:{currentVerse}</h3>
+            <button className="dr-round" aria-label="Previous verse" disabled={currentVerse <= 1} onClick={() => step(-1)}>
+              <ChevronLeft size={20} strokeWidth={1.75} />
             </button>
-            <div className="text-[17px] font-medium text-foreground">
-              {book} {chapter}:{currentVerse}
-            </div>
-            <button
-              onClick={() => step(1)}
-              disabled={currentVerse >= maxVerse}
-              aria-label="Next verse"
-              className="w-9 h-9 rounded-full bg-secondary border border-border flex items-center justify-center disabled:opacity-30 shrink-0"
-            >
-              <ChevronRight size={18} className="text-foreground" />
+            <button className="dr-round" aria-label="Next verse" disabled={currentVerse >= maxVerse} onClick={() => step(1)}>
+              <ChevronRight size={20} strokeWidth={1.75} />
             </button>
           </div>
-        </div>
-
-        {/* Analysis panel — outer px-4 aligns with action-button row below.
-            Inner grey box is content-sized (no flex-1) so short commentary
-            doesn't stretch an empty grey card down to the buttons. Outer
-            keeps flex-1 + scroll for long commentary. touch-action pan-y
-            and overscroll-behavior contain make iOS Safari give us native
-            momentum scroll without rubber-banding the parent. */}
-        <div
-          // A modest bottom buffer so the card's edge clears the action row
-          // without leaving a band of empty space above the buttons.
-          className="flex-1 overflow-y-auto px-4 mt-4 pb-4"
-          style={{
-            minHeight: 0,
-            WebkitOverflowScrolling: 'touch',
-            overscrollBehavior: 'contain',
-            touchAction: 'pan-y',
-          }}
-        >
-          {/* Quoted verse — scrolls with the content so it never permanently
-              eats header space on short / zoomed-in viewports. */}
-          {verseText && (
-            <p className="vis-quote px-2 mb-4 text-center text-[14px] italic text-muted-foreground leading-snug">
-              "{verseText}"
+          {verseText && <p className="dr-quote">{quoteScripture(verseText)}</p>}
+          {insight ? (
+            <>
+              <p className="dr-label">Analysis</p>
+              <div className="dr-text">
+                <MarkdownBlock text={stripDuplicateVerse(insight.historicalContext)} />
+              </div>
+            </>
+          ) : (
+            <p style={{ padding: '24px 0', textAlign: 'center', color: 'var(--dr-text-2)' }}>
+              No specific insight available for this verse.
             </p>
           )}
-          <div
-            className="rounded-xl bg-secondary border border-border p-5"
-            // Capped to the Search / definition ceiling (insightFontPx) so the
-            // summary stays a comfortable modal size regardless of the reading
-            // font size or browser zoom.
-            style={{ fontSize: `${insightFontPx}px` }}
-          >
-            {insight ? (
-              <MarkdownBlock text={stripDuplicateVerse(insight.historicalContext)} />
-            ) : (
-              <p className="text-muted-foreground text-center py-4" style={{ fontSize: `${insightFontPx}px` }}>
-                No insight available for this verse.
-              </p>
-            )}
-            {insight && insight.crossReferences.length > 0 && (
-              <div className="mt-3 pt-3 border-t border-border">
-                <p className="text-[11px] uppercase tracking-wide text-muted-foreground/70 mb-1.5">
-                  Cross references
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  {insight.crossReferences.map(ref => (
-                    <span
-                      key={ref}
-                      className="text-[11px] text-foreground/90 bg-background rounded px-1.5 py-0.5 border border-border"
-                    >
-                      {ref}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Actions — Memorize, then one compact row: Copy | Share | Save | Close.
-            A small strip along the bottom keeps the chrome from crowding out the
-            summary on short / zoomed-in viewports. */}
-        <div className="vis-actions shrink-0 px-3 pb-2 pt-2 border-t border-border safe-bottom">
-          <div className="mb-1.5">
-            <MemorizeButton
-              bookId={resolvedBookId}
-              book={book}
-              chapter={chapter}
-              verse={currentVerse}
-              version={version}
-              onOpen={onClose}
+        <div className="dr-actions">
+          <div className="dr-actions-row">
+            <DrawerActionButton
+              icon={copiedAt ? <Check {...ICON} /> : <Copy {...ICON} />}
+              label={copiedAt ? 'Copied' : 'Copy'}
+              onClick={handleCopy}
+            />
+            <DrawerActionButton icon={<ShareIcon size={20} />} label="Share" onClick={handleShare} />
+            <DrawerActionButton
+              icon={savedAt ? <Check {...ICON} /> : <Bookmark {...ICON} />}
+              label={savedAt ? 'Saved' : 'Save'}
+              onClick={handleSaveHighlight}
+            />
+            <DrawerActionButton
+              icon={memorize.listed ? <Check {...ICON} /> : <Brain {...ICON} />}
+              label={memorize.label}
+              onClick={memorize.onClick}
+              data-testid="memorize-button"
             />
           </div>
-          <div className="grid grid-cols-4 gap-1.5">
-            <button
-              onClick={handleCopy}
-              className="h-9 rounded-lg bg-secondary border border-border flex items-center justify-center gap-1"
-            >
-              {copiedAt ? <Check size={13} className="text-gold" strokeWidth={2} /> : <Copy size={13} className="text-foreground" strokeWidth={1.5} />}
-              <span className="text-[12px]" style={{ color: copiedAt ? 'var(--vm-dust)' : 'var(--fg-primary)' }}>{copiedAt ? 'Copied' : 'Copy'}</span>
-            </button>
-            <button
-              onClick={handleShare}
-              className="h-9 rounded-lg bg-secondary border border-border flex items-center justify-center gap-1"
-            >
-              <ShareIcon size={13} color="#ccc" />
-              <span className="text-[12px] text-foreground">Share</span>
-            </button>
-            <button
-              onClick={handleSaveHighlight}
-              className="h-9 rounded-lg bg-secondary border border-border flex items-center justify-center gap-1"
-            >
-              {savedAt ? <Check size={13} className="text-gold" strokeWidth={2} /> : <Bookmark size={13} className="text-foreground" strokeWidth={1.5} />}
-              <span className="text-[12px]" style={{ color: savedAt ? 'var(--vm-dust)' : 'var(--fg-primary)' }}>{savedAt ? 'Saved' : 'Save'}</span>
-            </button>
-            <button
-              onClick={onClose}
-              className="h-9 rounded-lg bg-gold text-foreground font-medium text-[12px] flex items-center justify-center"
-            >
-              Close
-            </button>
-          </div>
-          {actionError && <p className="text-[11px] text-destructive text-center mt-1">{actionError}</p>}
+          {actionError && <p role="alert" className="dr-error">{actionError}</p>}
         </div>
       </div>
     </>

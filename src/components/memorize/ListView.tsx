@@ -6,16 +6,15 @@ import {
   isDue, isMemorized, METHOD_LABELS, METHODS, nextMethod, reference, upNext, type MemorizeItem,
 } from '@/lib/memorize/progress';
 import AddVerses from './AddVerses';
-import { dayLabel, times } from './labels';
+import { dayLabel, TABS, times, type Tab } from './labels';
 
 interface Props {
+  tab: Tab;
+  onTab: (tab: Tab) => void;
   memorize: ReturnType<typeof useMemorize>;
   onOpenItem: (itemId: string) => void;
   onLeave: () => void;
 }
-
-const TABS = { mine: 'My verses', add: 'Add a verse' } as const;
-type Tab = keyof typeof TABS;
 
 const rightCount = (item: MemorizeItem) => METHODS.reduce((sum, m) => sum + item.right[m], 0);
 
@@ -26,15 +25,14 @@ function status(item: MemorizeItem): string {
   return `Step ${item.step + 1} of ${METHODS.length} · ${untouched ? 'Not started' : `Right ${times(right)}`}`;
 }
 
-export default function ListView({ memorize, onOpenItem, onLeave }: Props) {
+export default function ListView({ tab, onTab, memorize, onOpenItem, onLeave }: Props) {
   const { items } = memorize;
-  const [tab, setTab] = useState<Tab>(items.length > 0 ? 'mine' : 'add');
 
   return (
     <div data-testid="memorize-list">
       <div className="mz-tabs" role="group" aria-label="Memorize">
         {(Object.keys(TABS) as Tab[]).map(t => (
-          <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)} data-testid={`memorize-tab-${t}`}>
+          <button key={t} aria-pressed={tab === t} onClick={() => onTab(t)} data-testid={`memorize-tab-${t}`}>
             {TABS[t]}
           </button>
         ))}
