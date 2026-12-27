@@ -32,13 +32,30 @@ import { ReferenceParser, type BibleReference } from '@versemate/bible-search';
 import { buildVerseUrl } from '@/lib/bibleSearch/verseLinks';
 import { useVerseSearch } from '@/hooks/useVerseSearch';
 import { splitBookScope } from '@/lib/bibleSearch/bookScope';
+import ChapterVerseList from '@/components/search/ChapterVerseList';
 import VerseSearchSection from '@/components/search/VerseSearchSection';
 import { LOAD_MORE_OPTION_ID, verseOptionId } from '@/lib/bibleSearch/resultIds';
 import { analytics } from '@/lib/analytics';
 
+/** A verse, or a short range, chosen in pick mode. */
+export interface PickedVerse {
+  bookId: number;
+  book: string;
+  chapter: number;
+  verseStart: number;
+  verseEnd: number;
+}
+
 interface Props {
   onClose: () => void;
-  onSelect: (book: string, chapter: number, bookId?: number) => void;
+  /** A chapter was chosen, to read it. */
+  onSelect?: (book: string, chapter: number, bookId?: number) => void;
+  /**
+   * Pick mode: the reader is choosing a verse for the caller rather than going
+   * somewhere. Nothing navigates, only the Bible tabs show, and choosing a
+   * chapter lists its verses.
+   */
+  onPickVerse?: (verse: PickedVerse) => void;
   /**
    * Forces the modal to open on a specific tab, overriding the route-derived
    * default below. Callers that already know the section they belong to (a
@@ -61,6 +78,8 @@ interface Props {
 }
 
 type Tab = 'OT' | 'NT' | 'Jesus' | 'Topics';
+const BIBLE_TABS: Tab[] = ['OT', 'NT'];
+const ALL_TABS: Tab[] = [...BIBLE_TABS, 'Jesus', 'Topics'];
 
 /** One keyboard-reachable row of the search results (combobox option). */
 interface SearchOption {
@@ -99,7 +118,7 @@ const TOPIC_CATEGORIES: { key: TopicCategory; label: string }[] = [
  * Figma reference: frames 5172:3418 (OT), 5172:7984 (NT), and the Topics layout in frame 5895:4982.
  * Overlayed on top of Reading via a modal-full-screen pattern.
  */
-export default function BookSelector({ onClose, onSelect, initialTab, initialQuery, compact }: Props) {
+export default function BookSelector({ onClose, onSelect, onPickVerse, initialTab, initialQuery, compact }: Props) {
   // Header top padding: full-screen honors the notch inset (min 48px); the
   // compact modal drops it to 4px since there's no status bar to clear.
   const headerPadTop = compact ? 4 : 'max(env(safe-area-inset-top, 0px), 16px)';
@@ -117,13 +136,15 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
     // Open on the tab matching whatever the user is currently looking at, so
     // reopening the search from a Jesus or Topics screen lands back on that
     // tab — the same way OT/NT follows the book being read.
-    if (location.pathname.startsWith('/jesus')) return 'Jesus';
+    if (!onPickVerse && location.pathname.startsWith('/jesus')) return 'Jesus';
     // Covers both URL shapes: /topic/<category>/<slug> and /topics[/...].
-    if (location.pathname.startsWith('/topic')) return 'Topics';
+    if (!onPickVerse && location.pathname.startsWith('/topic')) return 'Topics';
     // Otherwise default to whichever testament the current book belongs to
     return ['Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'].includes(state.book) ? 'NT' : 'OT';
   });
   const [selectedBook, setSelectedBook] = useState<string | null>(null);
+  // Pick mode only: the chapter whose verses are listed.
+  const [pickChapter, setPickChapter] = useState<number | null>(null);
   const [query, setQuery] = useState(initialQuery ?? '');
   const [topics, setTopics] = useState<Topic[]>([]);
   const [topicCategory, setTopicCategory] = useState<TopicCategory>('EVENT');
@@ -350,6 +371,21 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
       setSelectedBook(ref.bookName); // book only: open its chapter picker
       return;
     }
+    if (onPickVerse) {
+      if (ref.verseStart === undefined) {
+        setSelectedBook(ref.bookName);
+        setPickChapter(ref.chapter);
+        return;
+      }
+      onPickVerse({
+        bookId: ref.bookId,
+        book: ref.bookName,
+        chapter: ref.chapter,
+        verseStart: ref.verseStart,
+        verseEnd: (ref.chapterEnd === undefined && ref.verseEnd) || ref.verseStart,
+      });
+      return;
+    }
     const url = buildVerseUrl(
       ref.bookId,
       ref.chapter,
@@ -370,6 +406,11 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
 
   const openVerseResult = (r: VerseSearchResult, index: number) => {
     analytics.track('bible_search_result_click', { match: r.match, position: index });
+    if (onPickVerse) {
+      const book = allBooks.find(b => b.bookId === r.bookId)?.name ?? r.bookName;
+      onPickVerse({ bookId: r.bookId, book, chapter: r.chapter, verseStart: r.verse, verseEnd: r.verse });
+      return;
+    }
     // Every verse result lands on its verse and marks it yellow until the
     // reader leaves the chapter — the same as a typed reference — rather than
     // opening Verse Insight on top of it.
@@ -486,31 +527,51 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
         >
           <div className="relative flex items-center justify-center px-3" style={{ height: compact ? 44 : 56 }}>
             <button
-              onClick={() => setSelectedBook(null)}
+              onClick={() => (pickChapter ? setPickChapter(null) : setSelectedBook(null))}
               aria-label="Back"
               data-testid="chapter-picker-back-button"
               className="absolute left-2 w-[44px] h-[44px] flex items-center justify-center"
             >
               <ArrowLeft size={22} className="text-foreground" strokeWidth={2} />
             </button>
-            <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: titleSize, lineHeight: '24px', letterSpacing: 0 }}>{selectedBook}</h2>
+            <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: titleSize, lineHeight: '24px', letterSpacing: 0 }}>{selectedBook}{pickChapter ? ` ${pickChapter}` : ''}</h2>
           </div>
         </header>
 
-        <div className="sub-screen-body flex-1 px-4 pt-2 pb-6 w-full max-w-[680px]">
-          <p className="text-[13px] text-muted-foreground mb-3">Select a chapter</p>
-          <div className="grid grid-cols-5 sm:grid-cols-6 gap-2">
-            {Array.from({ length: selectedBookObj.chapters }, (_, i) => i + 1).map(ch => (
-              <button
-                key={ch}
-                onClick={() => onSelect(selectedBookObj.name, ch, selectedBookObj.bookId)}
-                data-testid={`chapter-${ch}`}
-                className="h-12 rounded-[14px] bg-control text-foreground text-[16px]"
-              >
-                {ch}
-              </button>
-            ))}
-          </div>
+        <div key={pickChapter ?? 0} className="sub-screen-body flex-1 px-4 pt-2 pb-6 w-full max-w-[680px]">
+          {onPickVerse && pickChapter ? (
+            <ChapterVerseList
+              bookId={selectedBookObj.bookId}
+              book={selectedBookObj.name}
+              chapter={pickChapter}
+              version={state.version}
+              onPick={verse =>
+                onPickVerse({
+                  bookId: selectedBookObj.bookId,
+                  book: selectedBookObj.name,
+                  chapter: pickChapter,
+                  verseStart: verse,
+                  verseEnd: verse,
+                })
+              }
+            />
+          ) : (
+            <>
+              <p className="text-[13px] text-muted-foreground mb-3">Select a chapter</p>
+              <div className="grid grid-cols-5 sm:grid-cols-6 gap-2">
+                {Array.from({ length: selectedBookObj.chapters }, (_, i) => i + 1).map(ch => (
+                  <button
+                    key={ch}
+                    onClick={() => (onPickVerse ? setPickChapter(ch) : onSelect?.(selectedBookObj.name, ch, selectedBookObj.bookId))}
+                    data-testid={`chapter-${ch}`}
+                    className="h-12 rounded-[14px] bg-control text-foreground text-[16px]"
+                  >
+                    {ch}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
         </div>
         {!compact && <div className="nav-drawer-handle" aria-hidden="true" />}
       </div>
@@ -555,14 +616,14 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
               >
                 <ArrowLeft size={22} className="text-foreground" strokeWidth={2} />
               </button>
-              <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: titleSize, lineHeight: '24px', letterSpacing: 0 }}>Search</h2>
+              <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: titleSize, lineHeight: '24px', letterSpacing: 0 }}>{onPickVerse ? 'Choose a verse' : 'Search'}</h2>
             </div>
           </header>
 
           {/* Segmented tabs */}
           <div className="px-4 pt-2 w-full max-w-[680px]">
             <div className="flex items-center gap-0.5 rounded-full bg-control p-1">
-              {(['OT', 'NT', 'Jesus', 'Topics'] as Tab[]).map(t => {
+              {(onPickVerse ? BIBLE_TABS : ALL_TABS).map(t => {
                 const label =
                   t === 'OT'
                     ? roomForLongLabels
@@ -698,7 +759,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
               tab === 'Jesus'
                 ? 'Search His words and actions...'
                 : isBibleTab
-                  ? 'Search verses, or go to John 3:16'
+                  ? onPickVerse ? 'Search verses, or type John 3:16' : 'Search verses, or go to John 3:16'
                   : 'Search...'
             }
             className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none"
@@ -823,7 +884,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                     >
                       <CornerDownRight size={18} className="text-gold shrink-0" strokeWidth={2} />
                       <span className={`${rowText} text-foreground text-left`}>
-                        Go to <span className="font-medium">{ref.display}</span>
+                        {!onPickVerse && 'Go to '}<span className="font-medium">{ref.display}</span>
                       </span>
                     </button>
                   );

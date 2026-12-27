@@ -1,32 +1,34 @@
-import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronRight, Plus, Sun } from 'lucide-react';
 import { toast } from 'sonner';
+import type { PickedVerse } from '@/components/BookSelector';
 import { useApp } from '@/contexts/AppContext';
 import type { AddedFrom, useMemorize } from '@/hooks/useMemorize';
 import { covers, localDay, MAX_VERSES, reference, type VerseRef } from '@/lib/memorize/progress';
 import { popularVerses, TOP_100 } from '@/lib/memorize/suggestions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 import { fetchPassageText, fetchVerseOfTheDay } from '@/services/bibleService';
+import VersePicker from './VersePicker';
 
 interface Props {
   memorize: ReturnType<typeof useMemorize>;
   onOpenItem: (itemId: string) => void;
-  onLeave: () => void;
 }
 
 const PAGE = 10;
+const LOAD_ERROR = "The verse couldn't be loaded. Check your connection and try again.";
 
 const loadText = (ref: VerseRef) =>
   fetchPassageText(ref.bookId, ref.book, ref.chapter, ref.verseStart, ref.verseEnd, ref.version).catch(() => null);
 
 /** Every way to put a verse on the list: the verse of the day, the Bible, and the top 100. */
-export default function AddVerses({ memorize, onOpenItem, onLeave }: Props) {
-  const navigate = useNavigate();
+export default function AddVerses({ memorize, onOpenItem }: Props) {
   const { state } = useApp();
   const { items } = memorize;
   const [today, setToday] = useState<{ ref: VerseRef; text: string } | null>(null);
   const [count, setCount] = useState(PAGE);
+  const [picking, setPicking] = useState(false);
+  const closePicker = useCallback(() => setPicking(false), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -40,14 +42,21 @@ export default function AddVerses({ memorize, onOpenItem, onLeave }: Props) {
     // Each signed-in reader has their own verse of the day.
   }, [state.version, state.isSignedIn]);
 
-  const pickFromBible = () => {
-    onLeave();
-    navigate('/read');
-    toast(
-      state.settings.verseInsightsPopup === false
-        ? 'Press and hold a verse, then choose Memorize.'
-        : 'Tap a verse, then choose Memorize.',
-    );
+  /** Puts the verse on the list and opens it. A long range is cut to what one entry holds. */
+  const pick = async (verse: PickedVerse) => {
+    const verseEnd = Math.min(verse.verseEnd, verse.verseStart + MAX_VERSES - 1);
+    const ref: VerseRef = { ...verse, verseEnd, version: state.version };
+    let item = items.find(i => covers(i, ref));
+    if (!item) {
+      const text = await loadText(ref);
+      if (!text) {
+        toast.error(LOAD_ERROR);
+        return;
+      }
+      item = memorize.add(ref, text, 'bible_search');
+    }
+    setPicking(false);
+    onOpenItem(item.id);
   };
 
   const popular = popularVerses(state.version);
@@ -60,7 +69,7 @@ export default function AddVerses({ memorize, onOpenItem, onLeave }: Props) {
       onAdd={async () => {
         const words = text ?? (await loadText(ref));
         if (words) memorize.add(ref, words, from);
-        else toast.error("The verse couldn't be loaded. Check your connection and try again.");
+        else toast.error(LOAD_ERROR);
       }}
     />
   );
@@ -90,15 +99,17 @@ export default function AddVerses({ memorize, onOpenItem, onLeave }: Props) {
         </div>
       )}
       <div className="mz-group">
-        <button className="mz-item mz-row" onClick={pickFromBible} data-testid="memorize-pick">
+        <button className="mz-item mz-row" onClick={() => setPicking(true)} data-testid="memorize-pick">
           <BookOpen size={20} strokeWidth={1.75} style={{ flexShrink: 0 }} />
           <span className="mz-grow">
             <span className="mz-ref">Pick from the Bible</span>
-            <span className="mz-muted mz-line">Choose any verse while you read</span>
+            <span className="mz-muted mz-line">Search, or choose a book and chapter</span>
           </span>
           <ChevronRight size={18} className="mz-chevron" />
         </button>
       </div>
+
+      {picking && <VersePicker onPick={pick} onClose={closePicker} />}
 
       <h3>
         {popular.length === TOP_100.length ? 'Top 100 verses' : 'Popular verses'}{' '}

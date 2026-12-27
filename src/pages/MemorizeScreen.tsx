@@ -69,7 +69,7 @@ export default function MemorizeScreen() {
               onLeave={leave}
             />
           ) : (
-            <ListView tab={tab} onTab={setTab} memorize={memorize} onOpenItem={itemId => go({ itemId })} onLeave={leave} />
+            <ListView tab={tab} onTab={setTab} memorize={memorize} onOpenItem={itemId => go({ itemId })} />
           )}
         </div>
       </div>
