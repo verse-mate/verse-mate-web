@@ -10,7 +10,8 @@ import { Church } from 'lucide-react';
 import { toast } from 'sonner';
 import { saveCoachAffiliatedChurch } from '@/services/coachService';
 import { coachKeys } from '@/hooks/useCoach';
-import { SettingCard, settingInput, settingSave } from './settingCard';
+import SettingCard from './SettingCard';
+import { settingInput, settingSave } from './settingStyles';
 import { FIELD, TAP } from './coachPhone';
 
 export default function AffiliatedChurchCard({ initialChurch }: { initialChurch: string }) {

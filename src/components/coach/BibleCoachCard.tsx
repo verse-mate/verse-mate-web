@@ -9,7 +9,8 @@ import { GraduationCap } from 'lucide-react';
 import { toast } from 'sonner';
 import { BIBLE_COACHES, DEFAULT_BIBLE_COACH, saveCoachBibleCoach } from '@/services/coachService';
 import { coachKeys } from '@/hooks/useCoach';
-import { SettingCard, settingInput } from './settingCard';
+import SettingCard from './SettingCard';
+import { settingInput } from './settingStyles';
 import { FIELD } from './coachPhone';
 
 export default function BibleCoachCard({ initialCoach }: { initialCoach: string }) {

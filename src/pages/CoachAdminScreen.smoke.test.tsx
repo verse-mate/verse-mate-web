@@ -267,9 +267,8 @@ describe('the oversight nav', () => {
     await waitFor(() =>
       expect(navKeys()).toEqual(['oversight-nav-dashboard', 'oversight-nav-trends', 'oversight-nav-schedule', 'oversight-nav-my-classes']),
     );
-    for (const gone of ['Program', 'Class links', 'Pipeline', 'Parallel run', 'Rotating classes', 'Duplicates', 'Upload']) {
-      expect(screen.queryByRole('button', { name: gone })).toBeNull();
-    }
+    // By name too: none of the removed entries is left in the nav.
+    expect(screen.getByTestId('oversight-nav-dashboard').closest('nav')).toHaveTextContent(/^DashboardTrendsClass scheduleMy classes$/);
   });
 
   it('leaves out My classes for an admin who is also a leader', async () => {
@@ -282,8 +281,8 @@ describe('the oversight nav', () => {
   it('has no Coach Settings entry: the gear is gone and the avatar is not a control', async () => {
     renderScreen();
     await screen.findByTestId('oversight-roster-avery');
-    expect(screen.queryByRole('button', { name: /settings/i })).toBeNull();
-    expect(screen.queryByRole('link', { name: /settings/i })).toBeNull();
+    expect(screen.queryByLabelText(/settings/i)).toBeNull();
+    expect(screen.queryByText('⚙')).toBeNull();
   });
 
   it('opens My classes on the leader-style Sessions page', async () => {

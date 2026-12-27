@@ -320,7 +320,7 @@ describe('Coaching dashboard, top bar', () => {
     const avatar = await screen.findByTestId('coach-profile-avatar');
     expect(avatar.tagName).toBe('SPAN');
     expect(avatar).toHaveAttribute('aria-hidden');
-    expect(screen.queryByRole('button', { name: /settings/i })).toBeNull();
+    expect(screen.queryByLabelText(/settings/i)).toBeNull();
     expect(screen.getByTestId('coach-nav')).toHaveAttribute('data-layout', 'inline');
   });
 });
