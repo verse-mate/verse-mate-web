@@ -256,11 +256,25 @@ function OpenInvitation({ shown, headlineRef }: { shown: Shown; headlineRef?: Re
   );
 }
 
-function Nothing({ icon, title, hint, action }: { icon: ReactNode; title: string; hint: string; action: ReactNode }) {
+function Nothing({
+  icon,
+  title,
+  hint,
+  action,
+  headlineRef,
+}: {
+  icon: ReactNode;
+  title: string;
+  hint: string;
+  action: ReactNode;
+  headlineRef?: Ref<HTMLHeadingElement>;
+}) {
   return (
     <main className="inv-nothing">
       {icon}
-      <h1 className="inv-heading">{title}</h1>
+      <h1 className="inv-heading" ref={headlineRef} tabIndex={-1}>
+        {title}
+      </h1>
       <p>{hint}</p>
       {action}
     </main>
@@ -271,6 +285,12 @@ export function pageTitle(view: InvitationView, language: PageLanguage) {
   const words = WORDS[language];
   if (view.kind === 'loading') return null;
   return view.kind === 'open' ? words.headline(view.invitation.host, view.invitation.plan) : words[view.kind];
+}
+
+function announcement(view: InvitationView, language: PageLanguage) {
+  if (view.kind === 'open') return '';
+  if (view.kind === 'failed' && view.retrying) return WORDS[language].loading;
+  return pageTitle(view, language) ?? '';
 }
 
 function Content({
@@ -300,6 +320,7 @@ function Content({
         icon={<Link2 {...STATE_ICON} />}
         title={words.gone}
         hint={words.goneHint}
+        headlineRef={headlineRef}
         action={
           <a className="inv-button main" href={FIND_PLANS}>
             {words.findPlans}
@@ -338,7 +359,6 @@ export function InvitationPage({
   onStore,
   ...visitor
 }: Visitor & Actions & { view: InvitationView; code: string; headlineRef?: Ref<HTMLHeadingElement> }) {
-  const announced = view.kind === 'open' ? '' : (pageTitle(view, visitor.language) ?? '');
   return (
     <div className="inv">
       <header className="inv-bar">
@@ -348,7 +368,7 @@ export function InvitationPage({
         </picture>
       </header>
       <p className="sr-only" role="status">
-        {announced}
+        {announcement(view, visitor.language)}
       </p>
       <Content view={view} code={code} visitor={visitor} actions={{ onRetry, onStore }} headlineRef={headlineRef} />
     </div>

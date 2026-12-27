@@ -124,6 +124,7 @@ type RewrittenElement = {
   setAttribute(name: string, value: string): void;
   setInnerContent(content: string, options?: { html: boolean }): void;
   append(content: string, options?: { html: boolean }): void;
+  replace(content: string, options?: { html: boolean }): void;
 };
 
 export interface ShellPage {
@@ -132,9 +133,13 @@ export interface ShellPage {
   extras: string;
   body: string;
   contents: Record<string, string>;
+  barColors?: { light: string; dark: string };
 }
 
-export function rewriteShell(shell: Response, { lang, title, extras, body, contents }: ShellPage): Response {
+const barColor = ([scheme, color]: [string, string]) =>
+  `<meta name="theme-color" content="${color}" media="(prefers-color-scheme: ${scheme})">`;
+
+export function rewriteShell(shell: Response, { lang, title, extras, body, contents, barColors }: ShellPage): Response {
   const Rewriter = (globalThis as unknown as { HTMLRewriter: new () => Rewriter }).HTMLRewriter;
   let rewriter = new Rewriter()
     .on('html', { element: (element) => element.setAttribute('lang', lang) })
@@ -143,6 +148,10 @@ export function rewriteShell(shell: Response, { lang, title, extras, body, conte
     .on('#root', { element: (element) => element.setInnerContent(body, { html: true }) });
   for (const [selector, value] of Object.entries(contents)) {
     rewriter = rewriter.on(selector, { element: (element) => element.setAttribute('content', value) });
+  }
+  if (barColors) {
+    const bars = Object.entries(barColors).map(barColor).join('');
+    rewriter = rewriter.on('meta[name="theme-color"]', { element: (element) => element.replace(bars, { html: true }) });
   }
   return rewriter.transform(shell);
 }

@@ -9,6 +9,8 @@ export interface InvitationAnswer {
   state: 'open' | 'full';
 }
 
+export const INVITE_UNAVAILABLE = 'INVITE_UNAVAILABLE';
+
 export interface Passage {
   label: string;
   href: string;
@@ -82,7 +84,7 @@ export function toInvitation(answer: InvitationAnswer, plan: GetReadingPlansPlan
   };
 }
 
-export const invitationCode = (param: string | undefined) => param?.match(/^[A-Za-z0-9]+/)?.[0] ?? null;
+export const invitationCode = (param: string | undefined) => param?.match(/^[a-z0-9]{16}/)?.[0] ?? null;
 
 export function dateIn(timeZone?: string, now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);

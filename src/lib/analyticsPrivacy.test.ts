@@ -38,6 +38,7 @@ describe('what reaches analytics', () => {
     const titled = (pathname: string, title: string) =>
       scrubEvent({ uuid: 'u', event: '$pageview', properties: { $pathname: pathname, title } })?.properties.title;
     expect(titled(`/join/${CODE}`, 'Ana invited you to read Hope · VerseMate')).toBeUndefined();
+    expect(titled(`/Join/${CODE}`, 'Ana invited you to read Hope · VerseMate')).toBeUndefined();
     expect(titled('/bible/john/3', 'John 3 explained')).toBe('John 3 explained');
   });
 

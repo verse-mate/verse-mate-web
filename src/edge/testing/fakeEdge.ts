@@ -178,7 +178,8 @@ export function fakeApi(data: FakeData) {
       });
     }
     if ((m = path.match(/^\/plan-groups\/invitations\/([^/]+)$/))) {
-      const invitation = data.invitations?.[m[1]];
+      if (!data.invitations) return json({ error: 'NOT_FOUND' }, 404);
+      const invitation = data.invitations[m[1]];
       return invitation ? json(invitation) : json({ error: 'INVITE_UNAVAILABLE' }, 404);
     }
     if ((m = path.match(/^\/reading-plans\/plans\/([^/]+)$/))) {

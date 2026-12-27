@@ -14,7 +14,7 @@ const GOOGLE_FILE_LINK = /(https?:\/\/(?:docs|drive|drive\.usercontent)\.google\
 const COACH_PATH = /\/coach((?:\/[^/?#\s"'<>\\]+)+)/gi;
 const INVITATION_LINK = /((?:\/|%2F)join)(?:\/|%2F)[a-z0-9]+/gi;
 const INVITATION_REQUEST = /(plan-groups\/invitations\/)[a-z0-9]+/gi;
-const INVITATION_PAGE = /^\/join(?:\/|$)/;
+const INVITATION_PAGE = /^\/join(?:\/|$)/i;
 const COACH_WORDS = new Set([
   'activity',
   'admin',

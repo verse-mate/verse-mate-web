@@ -41,14 +41,25 @@ export type ApiResponse<P extends ApiPath> = ReadOf<P>['response'];
 export type ApiGet = <P extends ApiPath>(
   path: P,
   params: ApiParams<P>,
-  options?: { ttl?: number },
+  options?: ReadOptions,
 ) => Promise<ApiResponse<P> | null>;
+
+interface ReadOptions {
+  ttl?: number;
+  missingWhen?: string;
+}
 
 type Values = Record<string, string | number | boolean | undefined> | undefined;
 
 function fill(template: string, path: Values) {
   return template.replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(String(path?.[name] ?? '')));
 }
+
+const errorIn = (response: Response) =>
+  response.json().then(
+    (body: { error?: string } | null) => body?.error,
+    () => undefined,
+  );
 
 export function apiCacheKey(url: string) {
   return `${SITE_ORIGIN}/__edge-cache/api/${encodeURIComponent(url)}`;
@@ -68,7 +79,7 @@ export function createApi(baseUrl: string, runtime: Runtime, options: ApiOptions
   let writesLeft = options.cacheWrites ?? Infinity;
   const memo = new Map<string, Promise<unknown>>();
 
-  async function read<T>(path: string, target: string, ttl: number | undefined): Promise<T | null> {
+  async function read<T>(path: string, target: string, { ttl, missingWhen }: ReadOptions): Promise<T | null> {
     const cacheKey = apiCacheKey(target);
     if (ttl && runtime.cache) {
       const hit = await runtime.cache.match(cacheKey);
@@ -82,7 +93,7 @@ export function createApi(baseUrl: string, runtime: Runtime, options: ApiOptions
         headers: { 'user-agent': USER_AGENT, accept: 'application/json' },
         signal: AbortSignal.timeout(timeoutMs),
       });
-      if (response.status === 404) return null;
+      if (response.status === 404 && (!missingWhen || (await errorIn(response)) === missingWhen)) return null;
       if (!response.ok) throw new ApiUnavailable(`${path}: HTTP ${response.status}`);
       text = await response.text();
     } catch (error) {
@@ -105,7 +116,7 @@ export function createApi(baseUrl: string, runtime: Runtime, options: ApiOptions
     return data;
   }
 
-  return function get<P extends ApiPath>(template: P, params: ApiParams<P>, options: { ttl?: number } = {}) {
+  return function get<P extends ApiPath>(template: P, params: ApiParams<P>, options: ReadOptions = {}) {
     type T = ApiResponse<P>;
     const { path: pathValues, query } = params as { path?: Values; query?: Values };
     const path = fill(template, pathValues);
@@ -114,10 +125,10 @@ export function createApi(baseUrl: string, runtime: Runtime, options: ApiOptions
       if (value !== undefined && value !== '') url.searchParams.set(key, String(value));
     }
     const target = url.toString();
-    if (!options.ttl) return read<T>(path, target, undefined);
+    if (!options.ttl) return read<T>(path, target, options);
     const known = memo.get(target);
     if (known) return known as Promise<T | null>;
-    const pending = read<T>(path, target, options.ttl);
+    const pending = read<T>(path, target, options);
     memo.set(target, pending);
     pending.catch(() => memo.delete(target));
     return pending;

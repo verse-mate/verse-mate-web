@@ -73,7 +73,7 @@ const SSO_CALLBACK_PATH = /^\/auth\/callback(\/|$)/;
 const PRODUCTION_HOST = "app.versemate.org";
 
 const PRIVATE_SCREEN =
-  /^\/(notes|bookmarks|highlights|memorize|menu|login|logout|create-account|auth|email-verified|coach|join)(\/|$)/;
+  /^\/(notes|bookmarks|highlights|memorize|menu|login|logout|create-account|auth|email-verified|coach|join)(\/|$)/i;
 
 const APP_LINK_FILES = new Set([
   "/.well-known/apple-app-site-association",

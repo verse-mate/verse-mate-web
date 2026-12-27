@@ -164,6 +164,8 @@ function canonicalRedirect(url: URL, prefix: string, bookParam: string, bookSlug
   return Response.redirect(target.href, 301);
 }
 
+const KEEPS_THE_CODE = { 'X-Robots-Tag': 'noindex', 'referrer-policy': 'strict-origin' };
+
 async function serveInvitation(edge: EdgeRequest, code: string | null) {
   const { env, url } = edge;
   try {
@@ -171,12 +173,12 @@ async function serveInvitation(edge: EdgeRequest, code: string | null) {
     const headers = {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'private, no-cache',
-      'X-Robots-Tag': 'noindex',
+      ...KEEPS_THE_CODE,
     };
     return new Response(page.body, { status: 200, headers });
   } catch (error) {
     reportFailure(error);
-    return shellResponse(env, url, 200, { 'X-Robots-Tag': 'noindex' });
+    return shellResponse(env, url, 200, KEEPS_THE_CODE);
   }
 }
 

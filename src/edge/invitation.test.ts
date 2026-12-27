@@ -89,6 +89,16 @@ describe('the link in a message', () => {
     expect(meta('name="apple-itunes-app"')).not.toContain('app-argument');
   });
 
+  it('is not called gone by a server that does not know the way yet, or has no such plan', async () => {
+    given(invited(), { invitations: undefined });
+    expect((await visit()).html).not.toContain(EMBEDDED_ID);
+
+    given(invited(), { plans: {} });
+    const { html, response } = await visit();
+    expect(response.status).toBe(200);
+    expect(html).not.toContain(EMBEDDED_ID);
+  });
+
   it('is in the language the asking phone wants, English when it does not say', async () => {
     given();
     const spanish = await visit({ headers: { 'accept-language': 'es-MX,es;q=0.9,en;q=0.8' } });
@@ -144,6 +154,17 @@ describe('the page itself', () => {
     expect(document.querySelector('h1')?.textContent).toBe('</script><img src=x> invited you to read Hope');
   });
 
+  it('gives the browser’s own bar the colour of the page, in light and in dark', async () => {
+    given();
+    const { document } = await visit();
+    const bars = [...document.querySelectorAll('meta[name="theme-color"]')];
+    const colorIn = (scheme: string) =>
+      bars.find((bar) => !bar.hasAttribute('media') || bar.getAttribute('media') === `(prefers-color-scheme: ${scheme})`);
+
+    expect(colorIn('light')?.getAttribute('content')).toBe('#ffffff');
+    expect(colorIn('dark')?.getAttribute('content')).toBe('#121212');
+  });
+
   it('opens this invitation from Safari’s banner', async () => {
     given();
     const banner = (await visit()).meta('name="apple-itunes-app"');
@@ -168,6 +189,13 @@ describe('what may keep or list an invitation', () => {
     expect(failed.response.headers.get('x-robots-tag')).toBe('noindex');
     expect(failed.document.getElementById('root')?.innerHTML).toBe('');
     expect(failed.html).not.toContain(EMBEDDED_ID);
+  });
+
+  it('no site it links to, also when the server is down', async () => {
+    given();
+    expect((await visit()).response.headers.get('referrer-policy')).toBe('strict-origin');
+    given(invited(), { down: true });
+    expect((await visit()).response.headers.get('referrer-policy')).toBe('strict-origin');
   });
 
   it('no cache for longer than a minute', async () => {

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { EMBEDDED_ID, type Embedded } from '../invitation/embedded';
 import { InvitationPage, type InvitationView, pageTitle } from '../invitation/InvitationPage';
-import { dateIn, type Invitation, invitationCode, previewOf, toInvitation } from '../invitation/invitation';
+import { dateIn, INVITE_UNAVAILABLE, type Invitation, invitationCode, previewOf, toInvitation } from '../invitation/invitation';
 import { deviceOf } from '../invitation/ways';
 import { pageLanguage, type PageLanguage, shortDate, WORDS } from '../invitation/words';
 import { type ApiGet, ApiUnavailable, createApi } from './api';
@@ -20,7 +20,11 @@ export function matchInvitation(pathname: string) {
 }
 
 async function loadInvitation(api: ApiGet, code: string): Promise<Invitation | null> {
-  const answer = await api('/plan-groups/invitations/{code}', { path: { code } }, { ttl: INVITATION_TTL });
+  const answer = await api(
+    '/plan-groups/invitations/{code}',
+    { path: { code } },
+    { ttl: INVITATION_TTL, missingWhen: INVITE_UNAVAILABLE },
+  );
   if (!answer) return null;
   const plan = await api('/reading-plans/plans/{slug}', { path: { slug: answer.plan.slug } }, { ttl: ITEM_TTL });
   if (!plan) throw new ApiUnavailable(`no plan ${answer.plan.slug}`);
@@ -62,13 +66,13 @@ export async function renderInvitation(edge: EdgeRequest, shell: Response, code:
   const extras = [
     '<meta name="robots" content="noindex">',
     `<meta property="og:url" content="${escapeHtml(url)}">`,
-    '<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">',
     `<script type="application/json" id="${EMBEDDED_ID}">${jsonForScript(embedded)}</script>`,
   ];
   return rewriteShell(shell, {
     lang: visitor.language,
     title: `${title} · VerseMate`,
     extras: extras.join(''),
+    barColors: { light: '#ffffff', dark: '#121212' },
     body: renderToStaticMarkup(<InvitationPage view={view} code={code ?? ''} {...visitor} />),
     contents: {
       'meta[name="description"]': description,
@@ -80,7 +84,6 @@ export async function renderInvitation(edge: EdgeRequest, shell: Response, code:
       'meta[name="twitter:title"]': title,
       'meta[name="twitter:description"]': description,
       'meta[name="twitter:image"]': image,
-      'meta[name="theme-color"]': '#ffffff',
       'meta[name="apple-itunes-app"]': invitation ? `${SMART_BANNER}, app-argument=${url}?via=page` : SMART_BANNER,
     },
   });

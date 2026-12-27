@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import posthog from 'posthog-js';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EMBEDDED_ID } from '@/invitation/embedded';
 import { type InvitationAnswer, toInvitation } from '@/invitation/invitation';
 import { CODE, hope, invited, mcheyne } from '@/invitation/testing/fixtures';
-import InvitationScreen from './InvitationScreen';
+import InvitationScreen, { LOAD_LIMIT_MS } from './InvitationScreen';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36';
@@ -36,6 +36,16 @@ function open(path = `/join/${CODE}`) {
       </MemoryRouter>
     </QueryClientProvider>,
   );
+}
+
+const neverAnswers = () => new Promise<Response>(() => {});
+
+function embed(code: string, invitation = toInvitation(invited(), hope)) {
+  const script = document.createElement('script');
+  script.type = 'application/json';
+  script.id = EMBEDDED_ID;
+  script.textContent = JSON.stringify({ code, invitation });
+  document.head.append(script);
 }
 
 const link = (name: string) => screen.getByRole('link', { name });
@@ -199,24 +209,38 @@ describe('an open invitation', () => {
     expect(screen.getByText('Meditação')).not.toHaveAttribute('lang');
   });
 
-  it('drops what a messaging app stuck to the end of the link', async () => {
+  it.each(['.', 'Look'])('drops “%s”, which a message stuck to the end of the link', async (stuck) => {
     answer(invited());
-    open(`/join/${CODE}.`);
+    open(`/join/${CODE}${stuck}`);
 
     await screen.findByRole('heading', { level: 1, name: 'Ana invited you to read Hope' });
     expect(asked[0]).toBe(`/plan-groups/invitations/${CODE}`);
   });
 
   it('that came with the page is shown at once, without asking the server', () => {
-    const script = document.createElement('script');
-    script.type = 'application/json';
-    script.id = EMBEDDED_ID;
-    script.textContent = JSON.stringify({ code: CODE, invitation: toInvitation(invited(), hope) });
-    document.head.append(script);
+    embed(CODE);
     open();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Ana invited you to read Hope' })).toBeInTheDocument();
     expect(asked).toEqual([]);
+  });
+
+  it('is not mistaken for another one that came with the page', async () => {
+    embed('zzzz2xtr9a4bcdef', toInvitation(invited({ host_first_name: 'Zoe' }), hope));
+    answer(invited());
+    open();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Ana invited you to read Hope' })).toBeInTheDocument();
+  });
+
+  it('on an iPad, which says it is a Mac, offers the App Store', async () => {
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5, configurable: true });
+    answer(invited());
+    open();
+
+    await screen.findByRole('heading', { level: 1 });
+    expect(href('Get the App')).toContain('https://apps.apple.com/');
+    Reflect.deleteProperty(navigator, 'maxTouchPoints');
   });
 
   it('counts as opened once on this device', async () => {
@@ -265,6 +289,70 @@ describe('no invitation to show', () => {
     expect(document.title).toBe('This invitation is no longer available · VerseMate');
     expect(href('Find Plans')).toBe('https://mobile.versemate.org/plans');
     expect(capture).not.toHaveBeenCalled();
+  });
+
+  it('a link with no code in it is one of those, without asking the server', async () => {
+    open('/join/HELLO');
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'This invitation is no longer available' }),
+    ).toBeInTheDocument();
+    expect(asked).toEqual([]);
+  });
+
+  it.each([
+    ['the server does not know the way yet', `/plan-groups/invitations/${CODE}`, () => json({ error: 'NOT_FOUND' }, 404)],
+    ['its plan could not be read', '/reading-plans/plans/hope', () => json({}, 404)],
+  ])('one that may still work is not called gone when %s', async (_, path, says) => {
+    answer(invited());
+    answers[path] = says;
+    open();
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Couldn’t load this invitation' })).toBeInTheDocument();
+  });
+
+  it.each([`/plan-groups/invitations/${CODE}`, '/reading-plans/plans/hope'])(
+    'stops waiting when %s never answers, and offers to try again',
+    async (path) => {
+      vi.useRealTimers();
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      answer(invited());
+      answers[path] = neverAnswers;
+      open();
+
+      await vi.advanceTimersByTimeAsync(LOAD_LIMIT_MS - 1000);
+      expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true');
+      await act(() => vi.advanceTimersByTimeAsync(1100));
+      vi.useRealTimers();
+      expect(await screen.findByRole('button', { name: 'Try Again' })).toBeInTheDocument();
+    },
+  );
+
+  it('says it again when trying again fails too', async () => {
+    answer(invited());
+    answers[`/plan-groups/invitations/${CODE}`] = () => json({}, 503);
+    open();
+    const tryAgain = await screen.findByRole('button', { name: 'Try Again' });
+
+    let release: (response: Response) => void = () => {};
+    answers[`/plan-groups/invitations/${CODE}`] = () => new Promise((resolve) => (release = resolve));
+    fireEvent.click(tryAgain);
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Loading the invitation'));
+    release(json({}, 503));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Couldn’t load this invitation'));
+  });
+
+  it('brings the focus to the answer when trying again finds it gone', async () => {
+    answers[`/plan-groups/invitations/${CODE}`] = () => json({}, 503);
+    open();
+    const tryAgain = await screen.findByRole('button', { name: 'Try Again' });
+    answer(null);
+    tryAgain.focus();
+    fireEvent.click(tryAgain);
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'This invitation is no longer available' }),
+    ).toHaveFocus();
   });
 
   it('a server that does not answer is not the same, and Try Again brings the invitation and the focus', async () => {

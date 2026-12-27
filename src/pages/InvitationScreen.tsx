@@ -1,12 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useParams } from 'react-router-dom';
-import { publicClient, unwrap } from '@/api/client';
+import { ApiError, publicClient, unwrap } from '@/api/client';
 import { getReadingPlansPlansBySlug } from '@/api/generated/sdk.gen';
 import '@/invitation/invitation.css';
 import { readEmbedded } from '@/invitation/embedded';
 import { InvitationPage, type InvitationView, pageTitle } from '@/invitation/InvitationPage';
-import { dateIn, type Invitation, type InvitationAnswer, invitationCode, toInvitation } from '@/invitation/invitation';
+import {
+  dateIn,
+  INVITE_UNAVAILABLE,
+  type Invitation,
+  type InvitationAnswer,
+  invitationCode,
+  toInvitation,
+} from '@/invitation/invitation';
 import { openedForTheFirstTime } from '@/invitation/opened';
 import { deviceOf, type Store } from '@/invitation/ways';
 import { pageLanguage } from '@/invitation/words';
@@ -14,16 +21,26 @@ import { analytics } from '@/lib/analytics';
 import { onFirstTouch, readFirstTouch } from '@/lib/firstTouch';
 
 const NO_CHANNEL = 'none';
+export const LOAD_LIMIT_MS = 15_000;
 
-async function fetchInvitation(code: string): Promise<Invitation | null> {
-  const asked = await publicClient.get<{ 200: InvitationAnswer }>({
+async function readInvitation(code: string): Promise<Invitation | null> {
+  const asked = await publicClient.get<{ 200: InvitationAnswer }, { 404: { error?: string } }>({
     url: '/plan-groups/invitations/{code}',
     path: { code },
   });
-  if (asked.response?.status === 404) return null;
+  if (asked.response?.status === 404 && asked.error?.error === INVITE_UNAVAILABLE) return null;
   const answer = await unwrap<InvitationAnswer>(Promise.resolve(asked));
   const plan = await unwrap(getReadingPlansPlansBySlug({ client: publicClient, path: { slug: answer.plan.slug } }));
   return toInvitation(answer, plan);
+}
+
+function fetchInvitation(code: string) {
+  let timer: ReturnType<typeof setTimeout>;
+  const limit = new Promise<never>((_, reject) => {
+    const late = new ApiError(0, null, 'Network error: the invitation took too long to load');
+    timer = setTimeout(() => reject(late), LOAD_LIMIT_MS);
+  });
+  return Promise.race([readInvitation(code), limit]).finally(() => clearTimeout(timer));
 }
 
 const channelNow = () => {
@@ -69,6 +86,7 @@ export default function InvitationScreen() {
   const headline = useRef<HTMLHeadingElement>(null);
   const language = pageLanguage([new URLSearchParams(window.location.search).get('lang'), ...navigator.languages]);
   const title = pageTitle(view, language);
+  const answered = view.kind === 'open' || view.kind === 'gone';
   const openedPlan = view.kind === 'open' ? view.invitation.slug : null;
 
   useEffect(() => {
@@ -77,12 +95,14 @@ export default function InvitationScreen() {
   }, [language, title]);
 
   useEffect(() => {
-    if (!openedPlan || !code) return;
-    if (retried) headline.current?.focus();
-    if (openedForTheFirstTime(code)) {
+    if (retried && answered) headline.current?.focus();
+  }, [retried, answered]);
+
+  useEffect(() => {
+    if (openedPlan && code && openedForTheFirstTime(code)) {
       analytics.track('PLAN_INVITATION_OPENED', { slug: openedPlan, where: 'page' });
     }
-  }, [openedPlan, code, retried]);
+  }, [openedPlan, code]);
 
   return (
     <InvitationPage
