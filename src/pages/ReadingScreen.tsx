@@ -38,6 +38,7 @@ import { OVERLAY_MODAL_WIDTH, OVERLAY_MODAL_HEIGHT } from '@/constants/overlayMo
 import { loadAlignmentFor, type ChapterAlignment } from '@versemate/lexicon';
 import { vmTokens } from '@/styles/themeStyles';
 import { recordChapterRead } from '@/lib/badgeActivity';
+import { groupIntoParagraphs } from '@/lib/paragraphs';
 
 // Style primitives come from @/styles/themeStyles so colors flip with the
 // active theme. Hex values that are intentionally constant across themes
@@ -628,8 +629,9 @@ export default function ReadingScreen({
                     <p className="section-range">{group.range}</p>
                   </>
                 )}
-                <div>
-                  {group.items.map(verse => {
+                {groupIntoParagraphs(group.items).map(paragraph => (
+                <div key={paragraph[0].number} className="verse-paragraph">
+                  {paragraph.map(verse => {
                     const hl = getHighlightForVerse(verse.number);
                     const isSelected = state.selectedVerse === verse.number;
                     const isFlashing =
@@ -697,6 +699,7 @@ export default function ReadingScreen({
                     );
                   })}
                 </div>
+                ))}
               </div>
             ));
           })()}

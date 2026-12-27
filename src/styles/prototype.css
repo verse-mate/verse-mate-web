@@ -106,8 +106,8 @@ button { font-family: inherit; }
 .font-scripture {
   font-family: var(--font-ui);
   font-weight: 400;
-  font-size: 20px;
-  line-height: 1.9;
+  font-size: 18px;
+  line-height: 2;
   color: var(--fg-primary);
 }
 .font-title { font-family: var(--font-ui); font-weight: 500; }
@@ -450,6 +450,9 @@ button { font-family: inherit; }
 .section-range { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--fg-muted); margin: 0 0 12px; font-feature-settings: 'tnum'; }
 
 /* Verses */
+.verse-paragraph { margin-bottom: 12px; }
+.font-scripture .verse-paragraph { margin-bottom: 24px; }
+.verse-paragraph:last-child, .font-scripture .verse-paragraph:last-child { margin-bottom: 0; }
 .verse-span {
   display: inline;
   cursor: pointer;
@@ -1344,10 +1347,10 @@ button { font-family: inherit; }
 }
 .byline-summary-text {
   font-family: var(--font-ui);
-  /* Match the Summary / Study body: full reading font size + the shared 1.55
+  /* Match the Summary / Study body: full reading font size + the shared 1.6
      line-height so all three commentary tabs read identically. */
   font-size: 1em;
-  line-height: 1.55;
+  line-height: 1.6;
   color: var(--fg-primary);
   margin: 0;
   text-wrap: pretty;

@@ -16,7 +16,7 @@ test.describe('Highlights — Auto-Highlights + back nav', () => {
   test('Auto Highlights section heading is visible', async ({ page }) => {
     const highlights = new HighlightsPage(page);
     await highlights.goto();
-    await expect(page.getByText(/auto highlights/i).first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('heading', { name: 'Auto-Highlights' })).toBeVisible({ timeout: 10_000 });
     await expect(page.getByText(/enable all auto-highlights/i)).toBeVisible();
   });
 

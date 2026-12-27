@@ -386,7 +386,7 @@ function CommentaryBody({ text }: { text: string }) {
     if (line.startsWith('>')) {
       flushPara();
       elements.push(
-        <blockquote key={key++} style={{ borderLeft: `2px solid ${vmTokens.gold}`, paddingLeft: 12, fontStyle: 'italic', marginBottom: 12, fontFamily: 'var(--font-ui)', fontSize: bodyFontSize, lineHeight: `${bodyLineHeight}px`, color: vmTokens.textTertiary }}>
+        <blockquote key={key++} style={{ borderLeft: `2px solid ${vmTokens.gold}`, paddingLeft: 12, fontStyle: 'italic', marginBottom: 16, fontFamily: 'var(--font-ui)', fontSize: bodyFontSize, lineHeight: `${bodyLineHeight}px`, color: vmTokens.textTertiary }}>
           {inlineFormat(line.replace(/^>\s?/, ''))}
         </blockquote>
       );

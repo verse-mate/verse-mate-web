@@ -14,6 +14,7 @@
 
 import { BookOpen } from 'lucide-react';
 import { vmTokens } from '@/styles/themeStyles';
+import { groupIntoParagraphs } from '@/lib/paragraphs';
 
 /** Scripture surfaces render this shape whatever API produced it. */
 export interface ScriptureVerse {
@@ -64,7 +65,7 @@ export function ReferencePillRow({ children }: { children: React.ReactNode }) {
 
 /**
  * The verses themselves, run together as prose the way a printed Bible sets
- * them — one flowing paragraph with superscript numbers, not a list of rows.
+ * them — flowing paragraphs with superscript numbers, not a list of rows.
  *
  * `onVerseClick` and `renderVerseText` are how a surface makes its scripture
  * behave like the reader's — a verse that opens Verse Insight, words that open
@@ -73,7 +74,7 @@ export function ReferencePillRow({ children }: { children: React.ReactNode }) {
  */
 export function ScriptureText({
   verses,
-  fontSize = 20,
+  fontSize = 18,
   onVerseClick,
   renderVerseText,
 }: {
@@ -92,11 +93,13 @@ export function ScriptureText({
         fontSize,
         fontFamily: 'var(--font-ui)',
         fontWeight: 400,
-        lineHeight: '1.7',
+        lineHeight: 2,
         color: vmTokens.textPrimary,
       }}
     >
-      {verses.map((v, i) => {
+      {groupIntoParagraphs(verses).map((paragraph, p) => (
+      <div key={p} className="verse-paragraph">
+      {paragraph.map((v, i) => {
         // A drag that ends inside the verse is a text selection, not a tap —
         // the same rule the reader applies, so copying a phrase out of a
         // passage doesn't also pop the sheet open.
@@ -147,6 +150,8 @@ export function ScriptureText({
           </span>
         );
       })}
+      </div>
+      ))}
     </div>
   );
 }

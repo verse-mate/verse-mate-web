@@ -68,7 +68,7 @@ function markVisited(): void {
 const SCRIPTURE =
   'Consider it all joy, my brethren, when you encounter various trials, knowing that the testing of your faith produces endurance. And let endurance have its perfect result, so that you may be perfect and complete, lacking in nothing. But if any of you lacks wisdom, let him ask of God, who gives to all generously and without reproach, and it will be given to him.';
 
-const goldTint = 'rgba(212, 176, 90, 0.14)';
+const goldTint = 'var(--gold-tint)';
 
 const CRAWLER_USER_AGENT = /(bot|crawler|spider)\/|Google-InspectionTool|ChatGPT-User|Claude-User|Perplexity-User/i;
 
