@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { canMoveOn, isDue, isUnlocked, localDay, moveOn, newItem, nextMethod, recordTry, reference, startAgain, upNext, type MemorizeItem } from './progress';
 import { changeItems, readItems } from './store';
-import { chooseForMe, WELL_KNOWN } from './suggestions';
+import { chooseForMe, TOP_100 } from './suggestions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 
 const ref = { version: 'KJV', bookId: 19, book: 'Psalms', chapter: 119, verseStart: 11, verseEnd: 11 };
@@ -110,24 +110,23 @@ describe('the saved list', () => {
 });
 
 describe('choose for me', () => {
-  it('lists real chapters, one to three verses each, with no repeats', () => {
-    for (const [bookId, chapter, start, end = start] of WELL_KNOWN) {
+  it('is a list of 100 different verses from real chapters', () => {
+    for (const [bookId, chapter] of TOP_100) {
       expect(chapter).toBeLessThanOrEqual(BIBLE_BOOKS[bookId - 1].chapters);
-      expect(end - start).toBeGreaterThanOrEqual(0);
-      expect(end - start).toBeLessThan(3);
     }
-    expect(new Set(WELL_KNOWN.map(v => v.slice(0, 3).join(':'))).size).toBe(WELL_KNOWN.length);
+    expect(new Set(TOP_100.map(String)).size).toBe(100);
+    expect(TOP_100).toContainEqual([43, 3, 16]);
   });
 
   it('leaves out verses other Bibles number differently', () => {
-    const others = WELL_KNOWN.filter(([b, c]) => b !== 19 && !(b === 23 && c === 9))
-      .map(([bookId, chapter, s, e = s]) => ({ ...ref, bookId, chapter, verseStart: s, verseEnd: e }));
+    const others = TOP_100.filter(([b, c]) => b !== 19 && !(b === 23 && c === 9))
+      .map(([bookId, chapter, verse]) => ({ ...ref, bookId, chapter, verseStart: verse, verseEnd: verse }));
     expect(chooseForMe('SYN', [], others)).toBeNull();
     expect(chooseForMe('KJV', [], others)).not.toBeNull();
   });
 
   it('skips verses already added or shown, and ends when none are left', () => {
-    const [first, ...rest] = WELL_KNOWN.map(([bookId, chapter, s, e = s]) => ({ ...ref, bookId, chapter, verseStart: s, verseEnd: e }));
+    const [first, ...rest] = TOP_100.map(([bookId, chapter, verse]) => ({ ...ref, bookId, chapter, verseStart: verse, verseEnd: verse }));
     expect(chooseForMe('KJV', [], rest)).toMatchObject({ bookId: first.bookId, chapter: first.chapter });
     expect(chooseForMe('KJV', [], [first, ...rest])).toBeNull();
   });
