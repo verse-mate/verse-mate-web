@@ -14,6 +14,13 @@
  *                          notetaker can join it; scheduling for a leader and
  *                          connected Zoom accounts live on /coach/admin/classes
  *
+ * The nav offers only what coaches need for now (oversightNav). Class links and
+ * the pipeline, parallel-run, rotating-class and duplicate views are out of it
+ * while unfinished; they still open through location state ({ view }).
+ *
+ * On a phone (the app's WebView) the nav folds into a Menu, rows stack, and
+ * tables that scroll sideways keep their label column in view (coachPhone).
+ *
  * Wired to the real admin API (useAdminCoaches / useAdminMonthly /
  * useCoachReportSummaries / useCoachTrendsFor / useLeaderMonthlySummary /
  * useAdminClasses / useAddLeader / useAddNote).
@@ -48,7 +55,7 @@ import type {
   AdminCoachClass,
   TrendRow,
 } from '@/services/coachService';
-import { CoachGate } from '@/components/coach/CoachDashboardShell';
+import { CoachBrand, CoachGate } from '@/components/coach/CoachDashboardShell';
 import CoachSessionDetail from '@/components/coach/CoachSessionDetail';
 import PendingReshares from '@/components/coach/PendingReshares';
 import PipelineHealth from '@/components/coach/PipelineHealth';
@@ -56,11 +63,12 @@ import ParallelRunComparison from '@/components/coach/ParallelRunComparison';
 import RotatingClassesAdmin from '@/components/coach/RotatingClassesAdmin';
 import LikelyDuplicates from '@/components/coach/LikelyDuplicates';
 import { JoinRequests } from '@/components/coach/learning/JoinRequests';
-import { LEARN } from '@/components/coach/learning/ui';
 import ReportReview from '@/components/coach/ReportReview';
 import { AxisLineChart, BandedTrend, RadarChart, MultiLineChart } from '@/components/coach/oversightCharts';
 import { dt, statusBand, firstName, ratingForScore } from '@/components/coach/dashboardTheme';
 import { PipelineCopyTag } from '@/components/coach/CoachUi';
+import { FIELD, NAV_FOLD, TAP, usePhone } from '@/components/coach/coachPhone';
+import { oversightNav, type OversightNavEntry } from '@/components/coach/oversightNav';
 import { bandLabelsOf, clusterOrder, shortCode, useRubric } from '@/hooks/useRubric';
 import { classWhen, notetakerState, notetakerText } from '@/lib/coachClassSchedule';
 import { type RubricContract, bandFloor, statusForScore } from '@/services/rubric';
@@ -116,9 +124,6 @@ function leaderMonthlySeries(months: { data: CoachMonthly | undefined }[]): Map<
 // ─── Screen ─────────────────────────────────────────────────────────────────
 
 export default function CoachAdminScreen() {
-  const navigate = useNavigate();
-  const { state } = useApp();
-
   const location = useLocation();
   const [view, setView] = useState<View>((location.state as { view?: View } | null)?.view ?? 'leaders');
   const [selLeader, setSelLeader] = useState<string | null>(null);
@@ -134,12 +139,6 @@ export default function CoachAdminScreen() {
   const coaches = coachState(coachesQuery);
   const roster = useMemo(() => [...(coaches.data || [])], [coaches.data]);
 
-  const initials = (() => {
-    const f = (state.userFirstName || '').trim();
-    const l = (state.userLastName || '').trim();
-    return ((f ? f[0] : '') + (l ? l[0] : '') || (state.userEmail || '?')[0] || '?').toUpperCase();
-  })();
-
   const openLeader = (id: string) => {
     setSelLeader(id);
     setView('leader');
@@ -149,29 +148,7 @@ export default function CoachAdminScreen() {
     <div style={shellRoot}>
       <div style={{ width: 1240, maxWidth: '100%', padding: '0 clamp(14px, 4vw, 44px)' }}>
         <div style={card}>
-          {/* Top nav */}
-          <div style={topbar}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-              <div style={logoMark} aria-hidden>V</div>
-              <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600, letterSpacing: '-.01em' }}>VerseMate</span>
-              <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid #DEDEDC', paddingLeft: 11 }}>COACHING</span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap', fontSize: 14, fontWeight: 500, color: dt.textMuted }}>
-              <NavItem label="Dashboard" active={view === 'leaders' || view === 'leader'} onClick={() => setView('leaders')} testId="oversight-nav-dashboard" />
-              <NavItem label="Program" active={false} onClick={() => navigate(LEARN.admin)} testId="oversight-nav-program" />
-              <NavItem label="Trends" active={view === 'trends'} onClick={() => setView('trends')} testId="oversight-nav-trends" />
-              <NavItem label="Class links" active={view === 'links'} onClick={() => setView('links')} testId="oversight-nav-links" />
-              <NavItem label="Class schedule" active={false} onClick={() => navigate('/coach/admin/classes')} testId="oversight-nav-schedule" />
-              {!me?.isCoach && <NavItem label="My classes" active={false} onClick={() => navigate('/coach/sessions')} testId="oversight-nav-my-classes" />}
-              <NavItem label="Pipeline" active={view === 'pipeline'} onClick={() => setView('pipeline')} testId="oversight-nav-pipeline" />
-              <NavItem label="Parallel run" active={view === 'parallel-run'} onClick={() => setView('parallel-run')} testId="oversight-nav-parallel-run" />
-              <NavItem label="Rotating classes" active={view === 'rotating'} onClick={() => setView('rotating')} testId="oversight-nav-rotating" />
-              <NavItem label="Duplicates" active={view === 'duplicates'} onClick={() => setView('duplicates')} testId="oversight-nav-duplicates" />
-              <NavItem label="Upload" active={false} onClick={() => navigate('/coach/upload')} testId="oversight-nav-upload" />
-              <button type="button" onClick={() => navigate('/coach/settings')} aria-label="Coach settings" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#9A9484', fontSize: 16 }}>⚙</button>
-              <div style={avatarChip}>{state.userAvatarUrl ? <img src={state.userAvatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} /> : initials}</div>
-            </div>
-          </div>
+          <OversightTopBar view={view} onView={setView} isCoach={me?.isCoach} />
 
           <CoachGate loading={coaches.loading} authError={coaches.authError} error={coaches.error} onRetry={() => coachesQuery.refetch()}>
             {view === 'leaders' && <JoinRequests />}
@@ -200,6 +177,72 @@ export default function CoachAdminScreen() {
   );
 }
 
+// ─── Top bar ────────────────────────────────────────────────────────────────
+
+/** The brand, the oversight nav (oversightNav) and the account's avatar. Under
+ *  NAV_FOLD the nav folds into a Menu button that opens it as a list, the same
+ *  width learning/ui's TopBar folds this nav at on the Learning pages. */
+function OversightTopBar({ view, onView, isCoach }: { view: View; onView: (view: View) => void; isCoach: boolean | undefined }) {
+  const navigate = useNavigate();
+  const { state } = useApp();
+  const folded = useMediaQuery(NAV_FOLD);
+  const [menu, setMenu] = useState(false);
+  useEffect(() => {
+    if (!folded) setMenu(false);
+  }, [folded]);
+
+  const entries = oversightNav(isCoach);
+  const isActive = (e: OversightNavEntry) => (e.view === 'leaders' ? view === 'leaders' || view === 'leader' : e.view === view);
+  const go = (e: OversightNavEntry) => {
+    setMenu(false);
+    if (e.view) onView(e.view);
+    else navigate(e.to);
+  };
+
+  const initials = (() => {
+    const f = (state.userFirstName || '').trim();
+    const l = (state.userLastName || '').trim();
+    return ((f ? f[0] : '') + (l ? l[0] : '') || (state.userEmail || '?')[0] || '?').toUpperCase();
+  })();
+
+  return (
+    <div style={topbar}>
+      <CoachBrand />
+      <div style={{ display: 'flex', alignItems: 'center', gap: folded ? 12 : 22, fontSize: 14, fontWeight: 500, color: dt.textMuted }}>
+        {folded ? (
+          <button type="button" onClick={() => setMenu((m) => !m)} aria-expanded={menu} aria-controls="oversight-menu" data-testid="oversight-menu-button" style={menuButton}>
+            {menu ? 'Close menu' : 'Menu'}
+          </button>
+        ) : (
+          <nav aria-label="Coaching" style={{ display: 'flex', alignItems: 'center', gap: 22, flexWrap: 'wrap' }}>
+            {entries.map((e) => (
+              <NavItem key={e.key} label={e.label} active={isActive(e)} onClick={() => go(e)} testId={`oversight-nav-${e.key}`} />
+            ))}
+          </nav>
+        )}
+        {/* Who is signed in, nothing more: the account's settings are the app's. */}
+        <div aria-hidden style={avatarChip}>{state.userAvatarUrl ? <img src={state.userAvatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%' }} /> : initials}</div>
+      </div>
+      {folded && menu && (
+        <nav id="oversight-menu" aria-label="Coaching" data-testid="oversight-menu" style={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+          {entries.map((e) => (
+            <button
+              key={e.key}
+              type="button"
+              onClick={() => go(e)}
+              data-testid={`oversight-nav-${e.key}`}
+              aria-current={isActive(e) ? 'page' : undefined}
+              style={{ minHeight: 44, textAlign: 'left', background: 'none', border: 'none', borderTop: `1px solid ${dt.rowDivider}`, padding: '0 4px', cursor: 'pointer', font: 'inherit', fontSize: 15, fontWeight: isActive(e) ? 700 : 500, color: isActive(e) ? dt.textPrimary : dt.textMuted }}
+            >
+              {e.label}
+            </button>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
 // ─── View 1 · Roster ────────────────────────────────────────────────────────
 
 function RosterView({
@@ -213,7 +256,7 @@ function RosterView({
   onInvite: () => void;
   onViewTrends: () => void;
 }) {
-  const phone = useMediaQuery(PHONE);
+  const phone = usePhone();
   const month = currentMonth();
   const monthlyQuery = useAdminMonthly(month);
   const monthly = monthlyQuery.data;
@@ -285,9 +328,9 @@ function RosterView({
       {/* Status mix */}
       <div style={{ display: 'grid', gridTemplateColumns: phone ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 300px', gap: 20, marginBottom: 34 }}>
         <div style={{ ...innerCard, padding: '20px 22px 12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 4 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '0 12px', marginBottom: 4 }}>
             <span style={{ ...kicker, marginBottom: 0 }}>PROGRAM COMPOSITE · LAST {programLine.length || 3} MONTHS</span>
-            <button type="button" onClick={onViewTrends} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, color: dt.gold }}>View full trends →</button>
+            <button type="button" onClick={onViewTrends} className={TAP} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: 700, color: dt.gold, padding: 0 }}>View full trends →</button>
           </div>
           {programLine.length > 1 ? (
             <AxisLineChart values={programLine} min={bandFloor(bands, programLine)} max={100} color={dt.gold} labels={programLabels} />
@@ -417,7 +460,7 @@ function LeaderDetailView({
 
   return (
     <div style={{ paddingTop: 22 }}>
-      <button type="button" onClick={onBack} data-testid="oversight-back" style={backLink}>← All leaders</button>
+      <button type="button" onClick={onBack} data-testid="oversight-back" className={TAP} style={backLink}>← All leaders</button>
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap', margin: '16px 0 24px' }}>
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
@@ -473,7 +516,7 @@ function LeaderDetailView({
                 {summaries.isFetchNextPageError ? (
                   <>
                     Could not load these classes.{' '}
-                    <button type="button" onClick={() => summaries.fetchNextPage()} data-testid="oversight-classes-retry" style={{ ...backLink, fontSize: 14.5 }}>
+                    <button type="button" onClick={() => summaries.fetchNextPage()} data-testid="oversight-classes-retry" className={TAP} style={{ ...backLink, fontSize: 14.5 }}>
                       Try again
                     </button>
                   </>
@@ -484,10 +527,10 @@ function LeaderDetailView({
             )}
 
             {totalPages > 1 && (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14 }}>
-                <button type="button" onClick={() => turnTo(page - 1)} style={{ background: 'none', border: 'none', cursor: page > 0 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page > 0 ? dt.textPrimary : '#C4BDAE' }}>← Newer</button>
-                <span style={{ fontSize: 12.5, color: dt.textLight }}>Page {page + 1} of {totalPages} · {sessionCount} classes</span>
-                <button type="button" onClick={() => turnTo(page + 1)} style={{ background: 'none', border: 'none', cursor: page < totalPages - 1 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page < totalPages - 1 ? dt.textPrimary : '#C4BDAE' }}>Older →</button>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 14 }}>
+                <button type="button" onClick={() => turnTo(page - 1)} className={TAP} style={{ background: 'none', border: 'none', cursor: page > 0 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page > 0 ? dt.textPrimary : '#C4BDAE' }}>← Newer</button>
+                <span style={{ fontSize: 12.5, color: dt.textLight, textAlign: 'center' }}>Page {page + 1} of {totalPages} · {sessionCount} classes</span>
+                <button type="button" onClick={() => turnTo(page + 1)} className={TAP} style={{ background: 'none', border: 'none', cursor: page < totalPages - 1 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page < totalPages - 1 ? dt.textPrimary : '#C4BDAE' }}>Older →</button>
               </div>
             )}
           </>
@@ -526,7 +569,7 @@ function StrengthsGrowth({ summary }: { summary: LeaderMonthlySummary }) {
 function Development({ trends, latest, monthly }: { trends: CoachTrends | undefined; latest: CoachReport; monthly: LeaderMonthlySummary | null }) {
   // Cluster names and order from the served rubric (task 8.2).
   const { rubric } = useRubric();
-  const phone = useMediaQuery(PHONE);
+  const phone = usePhone();
   const scoreSeries = trends?.scoreSeries ?? [];
   const trendValues = scoreSeries.slice(-7).map((p) => Math.round(p.score));
   const trendLabels = scoreSeries.slice(-7).map((p) => shortDate(p.date));
@@ -557,9 +600,12 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
       }))
     : [];
 
-  // Dimensions over time, last 4 dated columns from the dimension series.
+  // Dimensions over time, last 4 dated columns from the dimension series. A
+  // phone scrolls the dates sideways under a narrower, sticky name column.
   const dimSeries = (trends?.dimensionSeries ?? []).slice(-4);
   const matrixDates = dimSeries.map((r) => shortDate(String(r.date)));
+  const matrixColumns = phone ? `128px repeat(${matrixDates.length}, minmax(56px, 1fr))` : `1fr repeat(${matrixDates.length}, 62px)`;
+  const matrixMinWidth = phone ? 32 + 128 + matrixDates.length * (56 + 8) : 520;
 
   return (
     <div style={{ borderTop: `1px solid ${dt.rowDivider}`, marginTop: 28, paddingTop: 24, marginBottom: 28 }}>
@@ -599,15 +645,15 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
         <>
           <div style={{ ...kicker, margin: '4px 0 10px' }}>DIMENSIONS OVER TIME</div>
           <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 12, overflow: 'hidden' }}>
-            <div style={{ overflowX: 'auto' }}>
-              <div style={{ minWidth: 520 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: `1fr repeat(${matrixDates.length}, 62px)`, gap: 8, padding: '10px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
-                  <div>DIMENSION</div>
+            <div style={{ overflowX: 'auto' }} data-testid="oversight-dim-matrix">
+              <div style={{ minWidth: matrixMinWidth }}>
+                <div style={{ display: 'grid', gridTemplateColumns: matrixColumns, gap: 8, padding: '10px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
+                  <div style={stickyLabel(phone, '#F6EFD8')}>DIMENSION</div>
                   {matrixDates.map((d, i) => <div key={i} style={{ textAlign: 'center' }}>{d}</div>)}
                 </div>
                 {latest.dimensions.map((dim) => (
-                  <div key={dim.n} style={{ display: 'grid', gridTemplateColumns: `1fr repeat(${matrixDates.length}, 62px)`, gap: 8, padding: '6px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'center' }}>
-                    <div style={{ fontWeight: 600 }}>{dim.name}</div>
+                  <div key={dim.n} style={{ display: 'grid', gridTemplateColumns: matrixColumns, gap: 8, padding: '6px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'center' }}>
+                    <div data-testid="oversight-dim-name" style={{ fontWeight: 600, ...stickyLabel(phone, dt.cardBg) }}>{dim.name}</div>
                     {dimSeries.map((r, i) => {
                       const raw = Number(r[dim.name]);
                       const v = Number.isFinite(raw) ? Math.round(raw) : null;
@@ -661,11 +707,18 @@ function ClassCardBody({
   const weak = sortedDesc[sortedDesc.length - 1]?.name ?? '—';
   const improveList = sortedDesc.slice(-3).reverse();
   const micro = report.feedback?.headline ? report.feedback.headline.split('. ')[0] + '.' : '';
+  // A phone stacks the comment count and "Deep dive" under the session's name
+  // rather than squeezing the name beside them.
+  const phone = usePhone();
 
   return (
     <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 13, overflow: 'hidden' }}>
-      <button type="button" onClick={onToggle} data-testid={`oversight-class-${report.id}`} style={{ padding: '16px 20px', background: dt.innerBg, borderBottom: `1px solid ${dt.rowDivider}`, cursor: 'pointer', width: '100%', border: 'none', textAlign: 'left' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}>
+      <button type="button" onClick={onToggle} data-testid={`oversight-class-${report.id}`} style={{ padding: phone ? '14px 14px' : '16px 20px', background: dt.innerBg, borderBottom: `1px solid ${dt.rowDivider}`, cursor: 'pointer', width: '100%', border: 'none', textAlign: 'left' }}>
+        <div
+          data-testid={`oversight-class-head-${report.id}`}
+          data-layout={phone ? 'stacked' : 'row'}
+          style={phone ? { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 10 } : { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}
+        >
           <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
             <div style={{ flex: 'none', width: 48, height: 48, borderRadius: 11, background: cb.bg, color: cb.c, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
               <span style={{ fontWeight: 700, fontSize: 17, lineHeight: 1 }}>{Math.round(report.score)}</span>
@@ -677,7 +730,7 @@ function ClassCardBody({
               <PipelineCopyTag reportId={report.id} held={held} />
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 'none', ...(phone ? { paddingLeft: 62 } : null) }}>
             <span style={{ fontSize: 12.5, color: dt.gold, fontWeight: 600 }}>{report.notes?.length ?? 0} comments</span>
             <span style={{ fontSize: 12.5, color: dt.textPrimary, fontWeight: 700 }}>Deep dive {open ? '▾' : '▸'}</span>
           </div>
@@ -694,7 +747,7 @@ function ClassCardBody({
             <div style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '.05em', color: dt.rust, textTransform: 'uppercase', marginBottom: 8 }}>Key improvement areas</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
               {improveList.map((d) => (
-                <div key={d.n} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+                <div key={d.n} style={phone ? { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 } : { display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <span style={{ flex: 'none', fontSize: 10, fontWeight: 700, color: dt.rust, background: dt.rustBg, padding: '3px 7px', borderRadius: 5 }}>{d.name} · {d.score}/5</span>
                   {d.note?.trim() && <span style={{ fontSize: 12, color: dt.body, lineHeight: 1.45 }}>{d.note.trim()}</span>}
                 </div>
@@ -705,18 +758,18 @@ function ClassCardBody({
       </button>
 
       {open && (
-        <div style={{ padding: '16px 20px', borderBottom: `1px solid ${dt.rowDivider}` }}>
+        <div style={{ padding: phone ? '14px 12px' : '16px 20px', borderBottom: `1px solid ${dt.rowDivider}` }}>
           <CoachSessionDetail report={report} delta={null} label="FULL SESSION REPORT" coachId={leaderId} held={held} leaderName={leaderName} />
           <ReportReview key={report.id} report={report} coachId={leaderId} />
         </div>
       )}
 
-      <CommentThread report={report} leaderId={leaderId} />
+      <CommentThread report={report} leaderId={leaderId} phone={phone} />
     </div>
   );
 }
 
-function CommentThread({ report, leaderId }: { report: CoachReport; leaderId: string }) {
+function CommentThread({ report, leaderId, phone }: { report: CoachReport; leaderId: string; phone: boolean }) {
   const addNote = useAddNote(leaderId);
   const [draft, setDraft] = useState('');
   const [refusal, setRefusal] = useState<string | null>(null);
@@ -739,7 +792,7 @@ function CommentThread({ report, leaderId }: { report: CoachReport; leaderId: st
   };
 
   return (
-    <div style={{ padding: '14px 20px 18px' }}>
+    <div style={{ padding: phone ? '14px 14px 16px' : '14px 20px 18px' }}>
       {notes.length > 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 14 }}>
           {notes.map((m) => (
@@ -760,9 +813,10 @@ function CommentThread({ report, leaderId }: { report: CoachReport; leaderId: st
           placeholder="Add a coaching comment…"
           rows={2}
           data-testid={`oversight-comment-${report.id}`}
+          className={FIELD}
           style={{ flex: 1, resize: 'vertical', fontSize: 13.5, padding: '10px 12px', border: `1px solid ${dt.inputBorder}`, borderRadius: 9, background: dt.cardBg, color: dt.textPrimary, lineHeight: 1.5, fontFamily: dt.sans }}
         />
-        <button type="button" onClick={submit} disabled={addNote.isPending || !draft.trim()} data-testid={`oversight-comment-send-${report.id}`} style={{ flex: 'none', background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: draft.trim() ? 'pointer' : 'default', opacity: addNote.isPending || !draft.trim() ? 0.6 : 1 }}>
+        <button type="button" onClick={submit} disabled={addNote.isPending || !draft.trim()} data-testid={`oversight-comment-send-${report.id}`} className={TAP} style={{ flex: 'none', background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: draft.trim() ? 'pointer' : 'default', opacity: addNote.isPending || !draft.trim() ? 0.6 : 1 }}>
           {addNote.isPending ? 'Sending…' : 'Comment'}
         </button>
       </div>
@@ -795,7 +849,7 @@ function TrendsView({ onOpenLeader, onBack }: { onOpenLeader: (id: string) => vo
 
   return (
     <div style={{ paddingTop: 22 }}>
-      <button type="button" onClick={onBack} style={backLink}>← All leaders</button>
+      <button type="button" onClick={onBack} className={TAP} style={backLink}>← All leaders</button>
       <div style={{ margin: '14px 0 20px' }}>
         <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 30, margin: '0 0 6px', letterSpacing: '-.01em' }}>Program-wide trends</h2>
         <p style={{ fontSize: 15, color: dt.textMuted, margin: 0 }}>Group coaching health across all your leaders. Click a month for its full breakdown.</p>
@@ -879,12 +933,17 @@ function TrendsDetail({
   // Legends are built from the served rubric (task 8.2), and so are the band
   // colours: they follow a band's POSITION in the served order.
   const { rubric } = useRubric();
+  const phone = usePhone();
   const bandLabels = bandLabelsOf(rubric);
   const programStatus = compositeStatus(composite, rubric);
   const band = statusBand(programStatus, bandLabels);
   const leaders = [...data.leaders].sort((a, b) => (b.avgScore ?? 0) - (a.avgScore ?? 0));
   const clusterCodes = clusterOrder(rubric).map(shortCode);
-  const leaderboardGrid = `34px 1fr 54px ${clusterCodes.map(() => '46px').join(' ')} 64px 96px`;
+  // A phone scrolls the leaderboard's numbers sideways; the rank moves into
+  // the name column, which stays in view.
+  const leaderboardGrid = phone
+    ? `minmax(124px, 1.4fr) 44px ${clusterCodes.map(() => '46px').join(' ')} 56px 92px`
+    : `34px 1fr 54px ${clusterCodes.map(() => '46px').join(' ')} 64px 96px`;
   const top = leaders[0];
 
   // Multi-month program composite + per-leader comparison.
@@ -899,7 +958,10 @@ function TrendsDetail({
     .filter((s) => s.values.length > 1);
 
   const heatDims = rubric?.dimensions ?? [];
-  const heatColumns = `150px repeat(${heatDims.length}, 1fr)`;
+  const heatColumns = `${phone ? 112 : 150}px repeat(${heatDims.length}, 1fr)`;
+  // The priority matrix is prose, not numbers: a phone stacks each row instead
+  // of scrolling it.
+  const priorityColumns = phone ? 'minmax(0, 1fr) 52px 84px' : '150px 56px 110px 1.4fr';
 
   // Score distribution by status.
   const distribution = bandLabels.map((label) => {
@@ -911,7 +973,7 @@ function TrendsDetail({
   return (
     <>
       {/* Month header band */}
-      <div style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 14, padding: '26px 30px', marginBottom: 22 }}>
+      <div style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 14, padding: phone ? '20px 18px' : '26px 30px', marginBottom: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
           <div>
             <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '.12em', color: dt.brightGold, marginBottom: 8 }}>PROGRAM-WIDE MONTHLY SUMMARY</div>
@@ -945,7 +1007,7 @@ function TrendsDetail({
               const idx = activeCompare.indexOf(l.id);
               const on = idx >= 0;
               return (
-                <button key={l.id} type="button" onClick={() => onToggleCompare(l.id)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: '6px 11px', borderRadius: 99, background: on ? dt.darkBg : dt.innerBg, color: on ? dt.goldChip : dt.textMuted, border: `1px solid ${on ? dt.darkBg : dt.cardBorder}` }}>
+                <button key={l.id} type="button" onClick={() => onToggleCompare(l.id)} className={TAP} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: '6px 11px', borderRadius: 99, background: on ? dt.darkBg : dt.innerBg, color: on ? dt.goldChip : dt.textMuted, border: `1px solid ${on ? dt.darkBg : dt.cardBorder}` }}>
                   <span style={{ width: 9, height: 9, borderRadius: '50%', background: on ? CLUSTER_PALETTE[idx % CLUSTER_PALETTE.length] : '#C4BDAE' }} />{l.name}
                 </button>
               );
@@ -972,9 +1034,9 @@ function TrendsDetail({
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 640 }}>
             <div style={{ display: 'grid', gridTemplateColumns: leaderboardGrid, gap: 8, padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
-              <div>#</div><div>LEADER</div>
+              {phone ? <div style={stickyLabel(phone, '#F6EFD8')}>LEADER</div> : <><div>#</div><div>LEADER</div></>}
               {['SESS', ...clusterCodes, 'COMP'].map((h) => (
-                <button key={h} type="button" onClick={onToggleKey} style={{ textAlign: 'right', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{h}</button>
+                <button key={h} type="button" onClick={onToggleKey} className={TAP} style={{ textAlign: 'right', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{h}</button>
               ))}
               <div style={{ textAlign: 'right' }}>STATUS</div>
             </div>
@@ -984,8 +1046,17 @@ function TrendsDetail({
               const cl = clusterAvgs(l, rubric);
               return (
                 <button key={l.id} type="button" data-testid={`oversight-leaderboard-${l.id}`} onClick={() => onOpenLeader(l.id)} style={{ display: 'grid', gridTemplateColumns: leaderboardGrid, gap: 8, padding: '8px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'center', cursor: 'pointer', width: '100%', background: 'none', border: 'none', textAlign: 'left' }}>
-                  <div style={{ color: dt.textLighter, fontWeight: 700 }}>{i + 1}</div>
-                  <div style={{ fontWeight: 600 }}>{l.name}</div>
+                  {phone ? (
+                    <div data-testid="oversight-leaderboard-name" style={{ fontWeight: 600, ...stickyLabel(phone, dt.cardBg) }}>
+                      <span style={{ color: dt.textLighter, fontWeight: 700, marginRight: 8 }}>{i + 1}</span>
+                      {l.name}
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ color: dt.textLighter, fontWeight: 700 }}>{i + 1}</div>
+                      <div style={{ fontWeight: 600 }}>{l.name}</div>
+                    </>
+                  )}
                   <div style={{ textAlign: 'right', color: dt.textLight }}>{l.sessions}</div>
                   {clusterCodes.map((code) => (
                     <div key={code} style={{ textAlign: 'right', color: dt.textMuted, fontVariantNumeric: 'tabular-nums' }}>{cl[code.toLowerCase()] ?? '—'}</div>
@@ -1014,7 +1085,7 @@ function TrendsDetail({
       </div>
 
       {/* Heat map */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 11, margin: '0 0 6px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 11px', margin: '0 0 6px' }}>
         <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 22, margin: 0 }}>Dimension heat map</h3>
         <span style={{ fontSize: 11.5, fontWeight: 600, color: dt.textLight }}>{(rubric?.dimensionBands ?? []).map((b) => `${b.label} ≥ ${b.min}`).join(' · ')}</span>
       </div>
@@ -1022,15 +1093,24 @@ function TrendsDetail({
       <div style={{ overflowX: 'auto', border: `1px solid ${dt.cardBorder}`, borderRadius: 12, marginBottom: 30 }}>
         <div style={{ minWidth: 760 }}>
           <div style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, padding: '10px 12px', background: '#F6EFD8', fontSize: 10, fontWeight: 700, color: dt.gold }}>
-            <div>LEADER</div>
+            <div style={stickyLabel(phone, '#F6EFD8')}>LEADER</div>
             {heatDims.map((d) => (
-              <button key={d.n} type="button" onClick={onToggleKey} style={{ textAlign: 'center', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{`D${d.n}`}</button>
+              <button key={d.n} type="button" onClick={onToggleKey} className={TAP} style={{ textAlign: 'center', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{`D${d.n}`}</button>
             ))}
           </div>
           {showKey && <div style={{ padding: '10px 12px', background: '#FBF7EE', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 12, color: dt.gold2, lineHeight: 1.7 }}>{dimKeyLine(rubric)}</div>}
           {leaders.map((l) => (
             <div key={l.id} style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, padding: '5px 12px', borderTop: `1px solid ${dt.rowDivider}`, alignItems: 'center' }}>
-              <button type="button" onClick={() => onOpenLeader(l.id)} title={`Open ${l.name}'s page`} style={{ ...leaderNameButton, fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{l.name}</button>
+              <button
+                type="button"
+                onClick={() => onOpenLeader(l.id)}
+                title={`Open ${l.name}'s page`}
+                data-testid="oversight-heat-name"
+                className={TAP}
+                style={{ ...leaderNameButton, fontSize: 12, fontWeight: 600, ...(phone ? { overflowWrap: 'anywhere', ...stickyLabel(phone, dt.cardBg) } : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }) }}
+              >
+                {l.name}
+              </button>
               {l.dimensions.map((d) => {
                 const v = d.avg;
                 const cc = cellColor(v, rubric);
@@ -1057,19 +1137,19 @@ function TrendsDetail({
       <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 22, margin: '0 0 12px' }}>Coaching priority matrix</h3>
       <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 12, overflow: 'hidden', marginBottom: 30 }}>
         <div style={{ overflowX: 'auto' }}>
-          <div style={{ minWidth: 620 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '150px 56px 110px 1.4fr', gap: 12, padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
-              <div>LEADER</div><div style={{ textAlign: 'right' }}>COMP</div><div>PRIORITY</div><div>KEY AREA TO WORK ON</div>
+          <div style={{ minWidth: phone ? 0 : 620 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: priorityColumns, gap: 12, padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
+              <div>LEADER</div><div style={{ textAlign: 'right' }}>COMP</div><div>PRIORITY</div>{!phone && <div>KEY AREA TO WORK ON</div>}
             </div>
             {leaders.map((l) => {
               const pri = priorityFor(l);
               const weak = [...l.dimensions].filter((d) => d.avg != null).sort((a, b) => (a.avg ?? 0) - (b.avg ?? 0))[0];
               return (
-                <div key={l.id} style={{ display: 'grid', gridTemplateColumns: '150px 56px 110px 1.4fr', gap: 12, padding: '12px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'start' }}>
-                  <button type="button" onClick={() => onOpenLeader(l.id)} title={`Open ${l.name}'s page`} style={{ ...leaderNameButton, fontWeight: 600, paddingTop: 1 }}>{l.name}</button>
+                <div key={l.id} data-testid="oversight-priority-row" data-layout={phone ? 'stacked' : 'row'} style={{ display: 'grid', gridTemplateColumns: priorityColumns, gap: phone ? '6px 12px' : 12, padding: '12px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'start' }}>
+                  <button type="button" onClick={() => onOpenLeader(l.id)} title={`Open ${l.name}'s page`} className={TAP} style={{ ...leaderNameButton, fontWeight: 600, paddingTop: 1, ...(phone ? { overflowWrap: 'anywhere' } : null) }}>{l.name}</button>
                   <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', paddingTop: 1 }}>{l.avgScore?.toFixed(1) ?? '—'}</div>
                   <div><span style={{ fontSize: 10.5, fontWeight: 700, color: pri.c, background: pri.bg, padding: '4px 8px', borderRadius: 6, display: 'inline-block' }}>{pri.label}</span></div>
-                  <div style={{ fontSize: 12.5, color: dt.body, lineHeight: 1.5 }}>{weak ? `Lowest dimension: ${weak.name} (${weak.avg?.toFixed(1)}/5).` : '—'}</div>
+                  <div style={{ fontSize: 12.5, color: dt.body, lineHeight: 1.5, ...(phone ? { gridColumn: '1 / -1' } : null) }}>{weak ? `Lowest dimension: ${weak.name} (${weak.avg?.toFixed(1)}/5).` : '—'}</div>
                 </div>
               );
             })}
@@ -1113,7 +1193,7 @@ function ClassLinksView({ roster, onBack, onInvite }: { roster: CoachSummary[]; 
 
   return (
     <div style={{ paddingTop: 22 }}>
-      <button type="button" onClick={onBack} style={backLink}>← All leaders</button>
+      <button type="button" onClick={onBack} className={TAP} style={backLink}>← All leaders</button>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, flexWrap: 'wrap', margin: '14px 0 20px' }}>
         <div>
           <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 30, margin: '0 0 6px', letterSpacing: '-.01em' }}>Class links</h2>
@@ -1194,14 +1274,14 @@ function InviteModal({ onClose, onAdded }: { onClose: () => void; onAdded: (id: 
   };
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(20,18,16,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-      <div onClick={(e) => e.stopPropagation()} data-testid="oversight-invite-modal" style={{ width: 460, maxWidth: '100%', background: dt.cardBg, borderRadius: 16, padding: '28px 30px', boxShadow: '0 30px 70px -20px rgba(20,18,16,.6)' }}>
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(20,18,16,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(12px, 4vw, 24px)' }}>
+      <div onClick={(e) => e.stopPropagation()} data-testid="oversight-invite-modal" style={{ width: 460, maxWidth: '100%', maxHeight: '100%', overflowY: 'auto', background: dt.cardBg, borderRadius: 16, padding: 'clamp(20px, 5vw, 28px) clamp(18px, 5vw, 30px)', boxShadow: '0 30px 70px -20px rgba(20,18,16,.6)' }}>
         <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 24, margin: '0 0 4px' }}>Invite a leader</h3>
         <p style={{ fontSize: 14, color: dt.textMuted, margin: '0 0 20px' }}>They'll get an email to connect their class recordings and start receiving coaching.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <ModalField label="Leader name"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" data-testid="oversight-invite-name" style={modalInput} /></ModalField>
-          <ModalField label="Email"><input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@church.org" data-testid="oversight-invite-email" style={modalInput} /></ModalField>
-          <ModalField label="Study / group"><input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="e.g. Men's Study" style={modalInput} /></ModalField>
+          <ModalField label="Leader name"><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" data-testid="oversight-invite-name" className={FIELD} style={modalInput} /></ModalField>
+          <ModalField label="Email"><input value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@church.org" data-testid="oversight-invite-email" className={FIELD} style={modalInput} /></ModalField>
+          <ModalField label="Study / group"><input value={study} onChange={(e) => setStudy(e.target.value)} placeholder="e.g. Men's Study" className={FIELD} style={modalInput} /></ModalField>
         </div>
         {error && <div role="alert" data-testid="oversight-invite-error" style={{ marginTop: 14, fontSize: 13.5, color: dt.rust, lineHeight: 1.5 }}>{error}</div>}
         <div style={{ display: 'flex', gap: 10, marginTop: 22 }}>
@@ -1217,13 +1297,13 @@ function InviteModal({ onClose, onAdded }: { onClose: () => void; onAdded: (id: 
 
 function NavItem({ label, active, onClick, testId }: { label: string; active: boolean; onClick: () => void; testId: string }) {
   return (
-    <button type="button" onClick={onClick} data-testid={testId} style={{ background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', color: active ? dt.textPrimary : dt.textMuted, fontWeight: 500 }}>{label}</button>
+    <button type="button" onClick={onClick} data-testid={testId} aria-current={active ? 'page' : undefined} style={{ background: 'none', border: 'none', cursor: 'pointer', font: 'inherit', color: active ? dt.textPrimary : dt.textMuted, fontWeight: 500 }}>{label}</button>
   );
 }
 
 function StatBox({ label, labelC, children }: { label: string; labelC: string; children: React.ReactNode }) {
   return (
-    <div style={{ minWidth: 180, background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 12, padding: '16px 18px' }}>
+    <div style={{ flex: '1 1 180px', minWidth: 180, background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 12, padding: '16px 18px' }}>
       <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: labelC, marginBottom: 8 }}>{label}</div>
       {children}
     </div>
@@ -1379,10 +1459,9 @@ const topbar: React.CSSProperties = {
   borderBottom: `1px solid ${dt.rowDivider}`,
 };
 
-const logoMark: React.CSSProperties = {
-  width: 30, height: 30, borderRadius: 8, background: dt.darkBg,
-  display: 'flex', alignItems: 'center', justifyContent: 'center',
-  color: dt.goldChip, fontFamily: dt.serif, fontWeight: 600, fontSize: 17,
+const menuButton: React.CSSProperties = {
+  minHeight: 44, padding: '0 14px', borderRadius: 10, border: `1px solid ${dt.inputBorder}`,
+  background: dt.cardBg, color: dt.textPrimary, fontWeight: 600, fontSize: 14, fontFamily: dt.sans, cursor: 'pointer',
 };
 
 const avatarChip: React.CSSProperties = {
@@ -1413,14 +1492,18 @@ const rosterRow: React.CSSProperties = {
   textAlign: 'left',
 };
 
-const PHONE = '(max-width: 640px)';
-
 const rosterRowPhone: React.CSSProperties = {
   ...rosterRow,
   gridTemplateColumns: '44px minmax(0, 1fr) auto',
   gap: '10px 12px',
   padding: '14px 16px',
 };
+
+/** The label column of a table that scrolls sideways on a phone: it stays put
+ *  while the numbers scroll under it, so every row still says whose it is. */
+function stickyLabel(phone: boolean, background: string): React.CSSProperties {
+  return phone ? { position: 'sticky', left: 0, zIndex: 1, background, boxShadow: '8px 0 8px -8px rgba(50,40,20,.3)' } : {};
+}
 
 // Leader names render as buttons that open the leader's dedicated page.
 // Styled to read like the surrounding text (no chrome) but with a dotted

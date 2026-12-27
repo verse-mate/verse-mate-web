@@ -24,7 +24,6 @@ vi.mock('@/components/coach/ReportCard', async () => {
     },
   };
 });
-vi.mock('@/components/coach/CoachProfileAvatar', () => ({ default: () => null }));
 vi.mock('@/components/coach/CoachTrendCharts', () => ({
   ScoreTrendCard: ({ onSelectDate }: { onSelectDate: (d: string, reportId?: string) => void }) => (
     <>

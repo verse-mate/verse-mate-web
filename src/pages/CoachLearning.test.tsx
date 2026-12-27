@@ -376,7 +376,8 @@ describe('the completion record', () => {
   });
 
   it.each([
-    ['open', 'Request open · sent October 11, 2026', null, false],
+    // The open request's date sits beside its tag, so a phone can wrap it.
+    ['open', 'sent October 11, 2026', null, false],
     ['approved', 'Approved · October 12, 2026', null, true],
     ['already-in-program', 'Already in the program', null, true],
     ['declined', 'Declined · October 12, 2026', 'Groups must meet weekly', false],
@@ -384,6 +385,7 @@ describe('the completion record', () => {
     L.state.mockResolvedValue(done({ isLeader, request: { id: 1, status, reason, note: '', sentAt: '2026-10-11T12:00:00Z', answeredAt: '2026-10-12T12:00:00Z' } }));
     at('/coach/learning/completion', learner);
     expect(await screen.findByText(tag)).toBeTruthy();
+    if (status === 'open') expect(screen.getByText('Request open')).toBeTruthy();
     if (reason) expect(screen.getByText(reason)).toBeTruthy();
     expect(!!screen.queryByRole('button', { name: 'Send request' })).toBe(status === 'declined');
   });

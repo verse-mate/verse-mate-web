@@ -11,6 +11,7 @@ import { AlertTriangle, CalendarDays, Check, CheckCircle2, CircleOff, Pencil, Tr
 import { vmTokens } from '@/styles/themeStyles';
 import { CoachCard } from './CoachUi';
 import ClassActivityLines from './ClassActivity';
+import { FIELD, TAP } from './coachPhone';
 import type { ClassActivity, CoachClass, CoachClassInput, CoachClassRecurrence } from '@/services/coachService';
 import {
   COMMON_TIME_ZONES,
@@ -159,6 +160,7 @@ export function ClassForm({
               value={leader}
               onChange={(e) => setLeader(e.target.value)}
               data-testid="coach-class-leader"
+              className={FIELD}
               style={inputStyle(false)}
             >
               <option value="">Choose a leader</option>
@@ -177,6 +179,7 @@ export function ClassForm({
             onChange={(e) => set('name', e.target.value)}
             placeholder="Thursday Evening — James"
             data-testid="coach-class-name"
+            className={FIELD}
             style={inputStyle(false)}
           />
         </Field>
@@ -188,6 +191,7 @@ export function ClassForm({
               value={draft.classDate}
               onChange={(e) => set('classDate', e.target.value)}
               data-testid="coach-class-date"
+              className={FIELD}
               style={inputStyle(false)}
             />
           </Field>
@@ -196,6 +200,7 @@ export function ClassForm({
               value={draft.recurrence}
               onChange={(e) => set('recurrence', e.target.value as CoachClassRecurrence)}
               data-testid="coach-class-recurrence"
+              className={FIELD}
               style={inputStyle(false)}
             >
               {RECURRENCE_OPTIONS.map((o) => (
@@ -214,6 +219,7 @@ export function ClassForm({
               value={draft.startTime}
               onChange={(e) => set('startTime', e.target.value)}
               data-testid="coach-class-time"
+              className={FIELD}
               style={inputStyle(false)}
             />
           </Field>
@@ -222,6 +228,7 @@ export function ClassForm({
               value={draft.timeZone}
               onChange={(e) => set('timeZone', e.target.value)}
               data-testid="coach-class-zone"
+              className={FIELD}
               style={inputStyle(zoneMissing)}
             >
               <TimeZoneOptions keep={initial?.timeZone} empty={draft.timeZone === ''} />
@@ -245,6 +252,7 @@ export function ClassForm({
             autoCorrect="off"
             spellCheck={false}
             data-testid="coach-class-zoom"
+            className={FIELD}
             style={inputStyle(linkInvalid)}
           />
           {linkInvalid && (
@@ -275,7 +283,7 @@ export function ClassForm({
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 2 }}>
-          <button type="button" onClick={onCancel} data-testid="coach-class-cancel" style={ghostBtnStyle}>
+          <button type="button" onClick={onCancel} data-testid="coach-class-cancel" className={TAP} style={ghostBtnStyle}>
             <X size={15} /> Cancel
           </button>
           <button
@@ -283,6 +291,7 @@ export function ClassForm({
             onClick={submit}
             disabled={!canSave}
             data-testid="coach-class-save"
+            className={TAP}
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -406,6 +415,7 @@ function IconButton({
       onClick={onClick}
       disabled={disabled}
       data-testid={testId}
+      className={TAP}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

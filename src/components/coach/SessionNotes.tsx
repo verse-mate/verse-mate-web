@@ -14,6 +14,7 @@ import { Send, Video } from 'lucide-react';
 import { vmTokens } from '@/styles/themeStyles';
 import RetainedRecording from './RetainedRecording';
 import { REPLAY_BLOCK_CLASS } from '@/lib/analyticsPrivacy';
+import { TAP_ALL } from './coachPhone';
 import { refusalText, type CoachNote, type CoachReport } from '@/services/coachService';
 import { useAddNote, useSetRecordingLink } from '@/hooks/useCoach';
 
@@ -57,7 +58,7 @@ export default function SessionNotes({
       }}
     >
       <p style={{ margin: '0 0 10px', ...labelStyle(compact) }}>Recording &amp; coaching notes</p>
-      <div className={REPLAY_BLOCK_CLASS}>
+      <div className={`${REPLAY_BLOCK_CLASS} ${TAP_ALL}`}>
         <RecordingRow report={report} editable={editable} coachId={coachId} recording={recording} />
       </div>
       {retained && !recording && (
@@ -218,7 +219,7 @@ function NotesPanel({
           {notes.map((n) => (
             <div key={n.id} style={noteCardStyle} data-testid={`coach-note-${n.id}`}>
               {n.body.split(/\n{2,}/).map((para, j) => (
-                <p key={j} style={{ margin: j === 0 ? 0 : '6px 0 0', fontSize, color: BODY, lineHeight: 1.6 }}>
+                <p key={j} style={{ margin: j === 0 ? 0 : '6px 0 0', fontSize, color: BODY, lineHeight: 1.6, overflowWrap: 'anywhere' }}>
                   {para}
                 </p>
               ))}

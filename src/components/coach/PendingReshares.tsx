@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { vmTokens } from '@/styles/themeStyles';
+import { TAP } from './coachPhone';
 import {
   CoachApiError,
   PARALLEL_RUN_COPY,
@@ -101,16 +102,18 @@ export default function PendingReshares() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            // A phone puts the buttons under the session instead of beside it.
+            flexWrap: 'wrap',
             gap: 12,
             padding: '10px 0',
             borderTop: `1px solid ${vmTokens.divider}`,
           }}
         >
-          <div style={{ minWidth: 0 }}>
+          <div style={{ minWidth: 0, flex: '1 1 220px' }}>
             <div style={{ fontSize: 14, fontWeight: 600 }}>
               {r.title || 'Untitled session'}
             </div>
-            <div style={{ fontSize: 12.5, color: vmTokens.textTertiary }}>
+            <div style={{ fontSize: 12.5, color: vmTokens.textTertiary, overflowWrap: 'anywhere' }}>
               {r.coachId ?? 'unattributed'} · {sessionDateText(r)} · {r.attempts}{' '}
               attempts
             </div>
@@ -127,6 +130,7 @@ export default function PendingReshares() {
                 onClick={() => act(r.sourceSessionId, 'send')}
                 disabled={busy === r.sourceSessionId || r.asked}
                 data-testid={`coach-reshare-send-${r.sourceSessionId}`}
+                className={TAP}
                 style={r.asked ? { ...btn, color: vmTokens.textTertiary, cursor: 'default' } : btn}
               >
                 {r.asked ? 'Asked' : 'Ask the leader'}
@@ -137,6 +141,7 @@ export default function PendingReshares() {
               onClick={() => act(r.sourceSessionId, 'resolve')}
               disabled={busy === r.sourceSessionId}
               data-testid={`coach-reshare-resolve-${r.sourceSessionId}`}
+              className={TAP}
               style={btn}
             >
               Mark re-shared

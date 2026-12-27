@@ -5,14 +5,15 @@
  * confirming the key design elements + real-data wiring land on the page.
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import CoachDashboardScreen from './CoachDashboardScreen';
 import CoachSessionsScreen from './CoachSessionsScreen';
 import CoachTrendsScreen from './CoachTrendsScreen';
 import * as coachService from '@/services/coachService';
+import { phoneViewport } from '@/test/viewport';
 import type {
   CoachReport,
   CoachMe,
@@ -310,6 +311,58 @@ describe('Coaching dashboard, Trends', () => {
     // Per-session appendix expands.
     fireEvent.click(await screen.findByTestId('coach-appendix-0'));
     expect(screen.getByText('Session Structure')).toBeInTheDocument();
+  });
+});
+
+describe('Coaching dashboard, top bar', () => {
+  it('shows who is signed in without a way into a separate settings page', async () => {
+    renderAt('/coach', <CoachDashboardScreen />);
+    const avatar = await screen.findByTestId('coach-profile-avatar');
+    expect(avatar.tagName).toBe('SPAN');
+    expect(avatar).toHaveAttribute('aria-hidden');
+    expect(screen.queryByRole('button', { name: /settings/i })).toBeNull();
+    expect(screen.getByTestId('coach-nav')).toHaveAttribute('data-layout', 'inline');
+  });
+});
+
+describe('Coaching dashboard on a phone', () => {
+  let restore: () => void = () => {};
+  beforeEach(() => {
+    restore = phoneViewport();
+  });
+  afterEach(() => restore());
+
+  it('gives the nav a row of its own under the brand and the avatar', async () => {
+    renderAt('/coach', <CoachDashboardScreen />);
+    const nav = await screen.findByTestId('coach-nav');
+    expect(nav).toHaveAttribute('data-layout', 'own-row');
+    expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Home', 'Sessions', 'Trends']);
+    expect(within(nav).queryByTestId('coach-profile-avatar')).toBeNull();
+    expect(screen.getByTestId('coach-profile-avatar')).toBeInTheDocument();
+  });
+
+  it('stacks the trajectory, gives the facts box two columns, and stacks each scorecard row', async () => {
+    renderAt('/coach', <CoachDashboardScreen />);
+    expect(await screen.findByTestId('coach-trajectory')).toHaveAttribute('data-layout', 'stacked');
+    expect(screen.getByTestId('coach-session-facts')).toHaveStyle({ gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' });
+    fireEvent.click(screen.getByTestId('coach-tab-scorecard'));
+    expect(await screen.findByTestId('coach-dim-1')).toHaveAttribute('data-layout', 'stacked');
+    for (const row of screen.getAllByTestId('coach-cluster-row')) expect(row).toHaveAttribute('data-layout', 'stacked');
+  });
+
+  it('stacks each past session into a small card', async () => {
+    renderAt('/coach/sessions', <CoachSessionsScreen />);
+    const rows = await screen.findAllByTestId('coach-past-session');
+    for (const row of rows) expect(row).toHaveAttribute('data-layout', 'stacked');
+  });
+
+  it('stacks the per-session rows on Trends and keeps the glance table labelled', async () => {
+    renderAt('/coach/trends', <CoachTrendsScreen />);
+    const row = await screen.findByTestId('coach-appendix-0');
+    expect(row).toHaveAttribute('data-layout', 'stacked');
+    for (const label of screen.getAllByTestId('coach-glance-label')) expect(label).toHaveStyle({ position: 'sticky' });
+    fireEvent.click(row);
+    for (const line of screen.getAllByTestId('coach-appendix-dimension')) expect(line).toHaveAttribute('data-layout', 'stacked');
   });
 });
 

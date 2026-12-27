@@ -10,6 +10,7 @@ import { vmTokens } from '@/styles/themeStyles';
 import { classActivityLines, type RunLine, type RunTone } from '@/lib/notetakerActivity';
 import type { ClassActivity } from '@/services/coachService';
 import { dt } from './dashboardTheme';
+import { TAP } from './coachPhone';
 
 const PALETTES: Record<'dashboard' | 'portal', Record<RunTone | 'next', string>> = {
   dashboard: { next: dt.body, good: dt.green, waiting: dt.gold2, missed: dt.rust, progress: dt.textMuted },
@@ -57,7 +58,7 @@ export default function ClassActivityLines({
       )}
       {earlier.length > 0 && (
         <details data-testid="coach-class-earlier-runs">
-          <summary style={{ cursor: 'pointer', color: colors.progress, fontSize: size - 0.5 }}>Earlier runs</summary>
+          <summary className={TAP} style={{ cursor: 'pointer', color: colors.progress, fontSize: size - 0.5 }}>Earlier runs</summary>
           <ul style={{ margin: '4px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 2 }}>
             {earlier.map((l, i) => (
               <li key={i}>{line(l)}</li>

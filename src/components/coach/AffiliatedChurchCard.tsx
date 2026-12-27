@@ -1,17 +1,17 @@
 /**
- * Editable "Affiliated church" card — part of the coach setup area. Captures
+ * Editable "Affiliated church" card, in Class settings (ClassSettings). Captures
  * the church a leader's Bible study is connected to, so the coaching program
  * can group and report on leaders by congregation.
  */
 
 import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Check, Church } from 'lucide-react';
+import { Church } from 'lucide-react';
 import { toast } from 'sonner';
-import { vmTokens } from '@/styles/themeStyles';
 import { saveCoachAffiliatedChurch } from '@/services/coachService';
 import { coachKeys } from '@/hooks/useCoach';
-import { CoachCard } from './CoachUi';
+import { SettingCard, settingInput, settingSave } from './settingCard';
+import { FIELD, TAP } from './coachPhone';
 
 export default function AffiliatedChurchCard({ initialChurch }: { initialChurch: string }) {
   const [value, setValue] = useState(initialChurch);
@@ -33,59 +33,40 @@ export default function AffiliatedChurchCard({ initialChurch }: { initialChurch:
   });
 
   const dirty = value.trim() !== (initialChurch || '').trim();
+  const canSave = dirty && !mutation.isPending;
 
   return (
-    <CoachCard testId="coach-church-card">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-        <Church size={18} style={{ color: vmTokens.gold }} strokeWidth={1.75} />
-        <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600, color: vmTokens.textPrimary }}>Affiliated church</h3>
-      </div>
-      <p style={{ margin: '0 0 12px', fontSize: 12.5, color: vmTokens.textSecondary, lineHeight: 1.45 }}>
-        The church your Bible study is connected to. We use it to group leaders by congregation.
-      </p>
-
-      <input
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        placeholder="e.g. Austin Ridge Church"
-        maxLength={200}
-        autoCapitalize="words"
-        spellCheck={false}
-        data-testid="coach-church-input"
-        style={{
-          width: '100%',
-          padding: '10px 12px',
-          borderRadius: 10,
-          border: `1px solid ${vmTokens.inputBorder}`,
-          background: vmTokens.inputBg,
-          color: vmTokens.textPrimary,
-          fontSize: 14,
-          outline: 'none',
-        }}
-      />
-
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 12 }}>
+    <SettingCard
+      testId="coach-church-card"
+      icon={Church}
+      title="Affiliated church"
+      labelFor="coach-church-input"
+      why="The church your Bible study is connected to. We use it to group leaders by congregation."
+    >
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        <input
+          id="coach-church-input"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="e.g. Austin Ridge Church"
+          maxLength={200}
+          autoCapitalize="words"
+          spellCheck={false}
+          data-testid="coach-church-input"
+          className={FIELD}
+          style={{ ...settingInput, flex: '1 1 200px' }}
+        />
         <button
+          type="button"
           onClick={() => mutation.mutate(value.trim())}
-          disabled={!dirty || mutation.isPending}
+          disabled={!canSave}
           data-testid="coach-church-save"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '9px 18px',
-            borderRadius: 10,
-            border: 'none',
-            background: !dirty ? vmTokens.divider : vmTokens.gold,
-            color: !dirty ? vmTokens.textTertiary : vmTokens.goldOnLight,
-            fontSize: 13.5,
-            fontWeight: 600,
-            cursor: !dirty || mutation.isPending ? 'default' : 'pointer',
-          }}
+          className={TAP}
+          style={settingSave(canSave)}
         >
-          <Check size={15} /> {mutation.isPending ? 'Saving…' : 'Save'}
+          {mutation.isPending ? 'Saving…' : 'Save'}
         </button>
       </div>
-    </CoachCard>
+    </SettingCard>
   );
 }

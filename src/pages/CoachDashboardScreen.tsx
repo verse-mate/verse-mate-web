@@ -33,6 +33,7 @@ import CoachDashboardShell, { CoachGate } from '@/components/coach/CoachDashboar
 import CoachSessionDetail from '@/components/coach/CoachSessionDetail';
 import { PipelineCopyTag } from '@/components/coach/CoachUi';
 import CoachLineChart from '@/components/coach/CoachLineChart';
+import { FIELD, TAP, usePhone } from '@/components/coach/coachPhone';
 import {
   dimensionBandIndex,
   type DimensionBand,
@@ -137,7 +138,7 @@ export default function CoachDashboardScreen() {
             />
             {selected.id !== latest.id && (
               <div style={{ marginTop: 16 }}>
-                <button type="button" onClick={() => setParams({}, { replace: true })} style={linkBtn}>
+                <button type="button" onClick={() => setParams({}, { replace: true })} className={TAP} style={linkBtn}>
                   ← Back to the most recent session
                 </button>
               </div>
@@ -258,10 +259,12 @@ function NextClassBand({
   onManage: () => void;
 }) {
   const focus = focusReminders(latest, useRubric().rubric?.dimensionBands ?? []);
+  // On a phone the two halves stack, so the rule between them turns sideways.
+  const phone = usePhone();
   return (
-    <div style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 14, padding: '26px 30px' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: 30 }}>
-        <div style={{ borderRight: `1px solid ${dt.darkBorder}`, paddingRight: 28 }}>
+    <div style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 14, padding: phone ? '20px 18px' : '26px 30px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))', gap: phone ? 18 : 30 }}>
+        <div style={phone ? { borderBottom: `1px solid ${dt.darkBorder}`, paddingBottom: 18 } : { borderRight: `1px solid ${dt.darkBorder}`, paddingRight: 28 }}>
           <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '.14em', color: dt.brightGold, marginBottom: 12 }}>NEXT CLASS</div>
           {nextClass ? (
             <>
@@ -272,7 +275,7 @@ function NextClassBand({
                 {recurrenceLabel(nextClass.recurrence)}
               </div>
               {nextClass.zoomLink && (
-                <a href={nextClass.zoomLink} target="_blank" rel="noreferrer" style={{ display: 'inline-block', marginTop: 12, fontSize: 13, fontWeight: 700, color: dt.brightGold }}>
+                <a href={nextClass.zoomLink} target="_blank" rel="noreferrer" className={TAP} style={{ display: 'inline-block', marginTop: 12, fontSize: 13, fontWeight: 700, color: dt.brightGold }}>
                   Join meeting →
                 </a>
               )}
@@ -282,7 +285,7 @@ function NextClassBand({
               <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 22, lineHeight: 1.15, margin: '0 0 12px' }}>
                 {admin ? 'No classes registered' : 'No class scheduled'}
               </h2>
-              <button type="button" onClick={onManage} style={{ fontSize: 13, fontWeight: 700, color: dt.brightGold, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+              <button type="button" onClick={onManage} className={TAP} style={{ fontSize: 13, fontWeight: 700, color: dt.brightGold, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
                 {admin ? 'View sessions →' : 'Add a recurring class →'}
               </button>
             </>
@@ -372,6 +375,7 @@ function Trajectory({
   }
 
   const cards = statCards(selected, prev);
+  const phone = usePhone();
 
   return (
     <div style={{ marginTop: 34, borderTop: `1px solid ${dt.border2}`, paddingTop: 30 }}>
@@ -382,8 +386,8 @@ function Trajectory({
             Months and sessions, at a glance
           </h2>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-          <button type="button" onClick={onViewTrends} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: dt.gold }}>
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 14, maxWidth: '100%' }}>
+          <button type="button" onClick={onViewTrends} className={TAP} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: dt.gold }}>
             View full trends →
           </button>
           <select
@@ -391,7 +395,8 @@ function Trajectory({
             onChange={(e) => setDim(e.target.value)}
             aria-label="Trend series"
             data-testid="coach-trend-select"
-            style={{ fontFamily: dt.sans, fontSize: 14, fontWeight: 600, color: dt.textPrimary, background: dt.fill1, border: `1px solid ${dt.inputBorder}`, borderRadius: 9, padding: '9px 13px', cursor: 'pointer' }}
+            className={FIELD}
+            style={{ maxWidth: '100%', minHeight: 40, fontFamily: dt.sans, fontSize: 14, fontWeight: 600, color: dt.textPrimary, background: dt.fill1, border: `1px solid ${dt.inputBorder}`, borderRadius: 9, padding: '9px 13px', cursor: 'pointer' }}
           >
             {options.map((o) => (
               <option key={o.key} value={o.key}>
@@ -401,9 +406,9 @@ function Trajectory({
           </select>
         </div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 260px', gap: 26, alignItems: 'center' }}>
-        <div style={{ background: dt.innerBg, border: `1px solid ${dt.border2}`, borderRadius: 12, padding: '20px 22px 12px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 6 }}>
+      <div data-testid="coach-trajectory" data-layout={phone ? 'stacked' : 'row'} style={{ display: 'grid', gridTemplateColumns: phone ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 260px', gap: phone ? 16 : 26, alignItems: 'center' }}>
+        <div style={{ background: dt.innerBg, border: `1px solid ${dt.border2}`, borderRadius: 12, padding: phone ? '16px 14px 10px' : '20px 22px 12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '2px 12px', marginBottom: 6 }}>
             <span style={{ fontSize: 13.5, fontWeight: 600, color: dt.textMuted }}>{trendLabel}</span>
             {trendSub && <span style={{ fontSize: 13, fontWeight: 600, color: dt.green }}>{trendSub}</span>}
           </div>
@@ -451,6 +456,7 @@ function EmptyHome({ leaderName, admin, onAddClass }: { leaderName: string; admi
       <button
         type="button"
         onClick={onAddClass}
+        className={TAP}
         style={{ background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
       >
         {admin ? 'View sessions →' : '+ Add a class'}
@@ -682,7 +688,7 @@ function SessionNotFound({ onBack }: { onBack: () => void }) {
         The link may be out of date, or the session may belong to another
         leader. Your other sessions are unaffected.
       </p>
-      <button type="button" onClick={onBack} style={linkBtn}>
+      <button type="button" onClick={onBack} className={TAP} style={linkBtn}>
         ← Back to the most recent session
       </button>
     </div>

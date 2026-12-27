@@ -42,7 +42,6 @@ import CoachClassesScreen from "@/pages/CoachClassesScreen";
 import CoachUploadScreen from "@/pages/CoachUploadScreen";
 import EmailVerifiedScreen from "@/pages/EmailVerifiedScreen";
 import CoachAdminClassesScreen from "@/pages/CoachAdminClassesScreen";
-import CoachSettingsScreen from "@/pages/CoachSettingsScreen";
 import CoachMonthlyScreen from "@/pages/CoachMonthlyScreen";
 import CoachLeaderMonthlyScreen from "@/pages/CoachLeaderMonthlyScreen";
 import CoachTrendsScreen from "@/pages/CoachTrendsScreen";
@@ -145,9 +144,10 @@ const App = () => (
               {/* Sessions — manage recurring classes + revisit past reports
                   (coaching-dashboard design). */}
               <Route path="/coach/sessions" element={<CoachSessionsScreen />} />
-              {/* Coach Settings — coach-scoped profile, church affiliation,
-                  and Bible-coach selection (reached from the header avatar). */}
-              <Route path="/coach/settings" element={<CoachSettingsScreen />} />
+              {/* The old Coach Settings page: its church + Bible-coach settings
+                  are Class settings on Sessions now, and the account's own
+                  details are the app's Settings. Old links land on them. */}
+              <Route path="/coach/settings" element={<Navigate to="/coach/sessions#class-settings" replace />} />
               {/* Class Setup — register the classes/meeting links the coaching
                   Notetaker bot joins. */}
               <Route path="/coach/classes" element={<CoachClassesScreen />} />

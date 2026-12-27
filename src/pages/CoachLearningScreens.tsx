@@ -42,7 +42,7 @@ import { type Check, type Continue, type Grade, type Lesson, type ProgramState, 
 import { isCoachInApp } from '@/components/coach/coachInApp';
 
 const card: CSSProperties = { border: `1px solid ${dt.cardBorder}`, borderRadius: 14, padding: 'clamp(18px, 3vw, 26px)', background: dt.cardBg };
-const panel: CSSProperties = { background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 14, padding: '20px 22px' };
+const panel: CSSProperties = { background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 14, padding: 'clamp(16px, 3vw, 20px) clamp(16px, 3vw, 22px)' };
 
 function useViewer(p: ProgramState | undefined): { nav: NavKey; active: string } {
   const me = useCoachMe();
@@ -711,7 +711,10 @@ function CompletionView({ p, viewer }: { p: ProgramState; viewer: { nav: NavKey;
             {leaderCard && <p style={{ ...muted, color: dt.body }}>Your account already belongs to the coaching program, so there is nothing to request. Your dashboard is where it was.</p>}
             {!leaderCard && r?.status === 'open' && (
               <>
-                <p><Tag tone="gold">Request open · sent {formatDate(day(r.sentAt))}</Tag></p>
+                <p style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', margin: 0 }}>
+                  <Tag tone="gold">Request open</Tag>
+                  <span style={{ fontSize: 13, color: dt.textMuted }}>sent {formatDate(day(r.sentAt))}</span>
+                </p>
                 <p style={{ ...muted, color: dt.body }}>An admin will read it. The answer shows here; nothing else is needed from you.</p>
                 {r.note && <blockquote style={{ margin: 0, padding: '2px 0 2px 14px', borderLeft: `1px solid ${dt.brightGold}`, fontFamily: dt.serif, fontSize: 16, lineHeight: 1.6, color: dt.body, overflowWrap: 'anywhere' }}>{r.note}</blockquote>}
               </>
@@ -772,6 +775,7 @@ function ConfirmButton() {
     <span style={{ display: 'grid', gap: 6 }}>
       <Btn
         kind="dark"
+        style={{ whiteSpace: 'normal', textAlign: 'center' }}
         disabled={state === 'sending'}
         onClick={async () => {
           setState('sending');

@@ -16,6 +16,7 @@ import { dateLabelOf, pdfDownloadUrl, statusColor } from '@/services/coachServic
 import { dt } from './dashboardTheme';
 import ConfirmEmailGate from './ConfirmEmailGate';
 import { isCoachInApp } from './coachInApp';
+import { TAP } from './coachPhone';
 import { useEmailCheck } from '@/hooks/useCoach';
 import type { CoachAuthReason, CoachReportSummary } from '@/services/coachService';
 
@@ -79,6 +80,7 @@ export function PdfDownload({
         rel="noopener noreferrer"
         download
         data-testid={`coach-report-pdf-${reportId}`}
+        className={TAP}
         style={look}
       >
         <Download size={15} strokeWidth={2} /> Download PDF
@@ -91,6 +93,7 @@ export function PdfDownload({
       type="button"
       onClick={onPrint}
       data-testid={`coach-report-pdf-${reportId}`}
+      className={TAP}
       style={{ ...look, background: 'none', cursor: 'pointer' }}
     >
       <Download size={15} strokeWidth={2} /> Download PDF
@@ -108,6 +111,7 @@ export function SectionLabel({ children }: { children: ReactNode }) {
         textTransform: 'uppercase',
         color: vmTokens.textTertiary,
         margin: '0 0 10px 2px',
+        overflowWrap: 'anywhere',
       }}
     >
       {children}

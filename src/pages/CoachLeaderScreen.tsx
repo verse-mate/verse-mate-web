@@ -17,7 +17,6 @@ import { useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BarChart3, Maximize2, Minimize2, TrendingUp } from 'lucide-react';
 import ScreenHeader from '@/components/ScreenHeader';
-import CoachProfileAvatar from '@/components/coach/CoachProfileAvatar';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { vmTokens } from '@/styles/themeStyles';
 import { scoreDelta } from '@/services/coachService';
@@ -171,7 +170,7 @@ export default function CoachLeaderScreen() {
 
   return (
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
-      <ScreenHeader title={profile?.name || 'Leader'} onBack={() => navigate('/coach')} backTestId="coach-leader-back-button" rightAction={<CoachProfileAvatar />} />
+      <ScreenHeader title={profile?.name || 'Leader'} onBack={() => navigate('/coach')} backTestId="coach-leader-back-button" />
 
       <div
         data-testid="coach-leader"

@@ -1,9 +1,11 @@
 import { type CSSProperties, Fragment, type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Circle, CircleDot, Lock, Settings } from 'lucide-react';
+import { CheckCircle2, Circle, CircleDot, Lock } from 'lucide-react';
 import { dt } from '@/components/coach/dashboardTheme';
+import { oversightNav } from '@/components/coach/oversightNav';
 import { useApp } from '@/contexts/AppContext';
+import { useCoachMe } from '@/hooks/useCoach';
 import { getBookSlug } from '@/lib/bookSlugs';
 import { REPLAY_BLOCK_CLASS } from '@/lib/analyticsPrivacy';
 
@@ -23,25 +25,15 @@ export type NavKey = 'learner' | 'leader' | 'admin';
 
 type NavEntry = { label: string; to: string; key: string; view?: string };
 
-const NAVS: Record<NavKey, NavEntry[]> = {
+// The admin's entries are the oversight page's own nav (oversightNav), so the
+// two top bars an admin moves between always offer the same places.
+const NAVS: Record<Exclude<NavKey, 'admin'>, NavEntry[]> = {
   learner: [{ label: 'Learning', to: LEARN.path, key: 'learning' }],
   leader: [
     { label: 'Home', to: '/coach', key: 'home' },
     { label: 'Sessions', to: '/coach/sessions', key: 'sessions' },
     { label: 'Trends', to: '/coach/trends', key: 'trends' },
     { label: 'Learning', to: LEARN.path, key: 'learning' },
-  ],
-  admin: [
-    { label: 'Dashboard', to: '/coach', key: 'dashboard', view: 'leaders' },
-    { label: 'Program', to: LEARN.admin, key: 'program' },
-    { label: 'Trends', to: '/coach', key: 'trends', view: 'trends' },
-    { label: 'Class links', to: '/coach', key: 'links', view: 'links' },
-    { label: 'Class schedule', to: '/coach/admin/classes', key: 'schedule' },
-    { label: 'Pipeline', to: '/coach', key: 'pipeline', view: 'pipeline' },
-    { label: 'Parallel run', to: '/coach', key: 'parallel', view: 'parallel-run' },
-    { label: 'Rotating classes', to: '/coach', key: 'rotating', view: 'rotating' },
-    { label: 'Duplicates', to: '/coach', key: 'duplicates', view: 'duplicates' },
-    { label: 'Upload', to: '/coach/upload', key: 'upload' },
   ],
 };
 
@@ -93,6 +85,8 @@ export function TopBar({ nav, active }: { nav: NavKey | null; active?: string })
   const { state } = useApp();
   const [menu, setMenu] = useState(false);
   const many = nav === 'admin';
+  const me = useCoachMe({ enabled: many });
+  const entries: NavEntry[] = !nav ? [] : nav === 'admin' ? oversightNav(me.data?.isCoach) : NAVS[nav];
   const initials = ((state.userFirstName || '')[0] ?? '') + ((state.userLastName || '')[0] ?? '') || (state.userEmail || '?')[0];
   return (
     <div className="nt20" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', paddingBottom: 22, borderBottom: `1px solid ${dt.border2}` }}>
@@ -109,18 +103,12 @@ export function TopBar({ nav, active }: { nav: NavKey | null; active?: string })
           </button>
         )}
         <span id="nt20-admin-menu" className={many ? `nt20-nav-items${menu ? ' nt20-nav-open' : ''}` : undefined} style={{ display: 'contents' }}>
-        {nav &&
-          NAVS[nav].map((n) => (
-            <Link key={n.key} to={n.to} state={n.view ? { view: n.view } : undefined} data-testid={`learning-nav-${n.key}`} aria-current={active === n.key ? 'page' : undefined} style={{ color: active === n.key ? dt.textPrimary : dt.textMuted, textDecoration: 'none', fontWeight: active === n.key ? 700 : 500, borderBottom: `2px solid ${active === n.key ? dt.brightGold : 'transparent'}`, minHeight: 44, minWidth: 44, justifyContent: 'center', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>
-              {n.label}
-            </Link>
-          ))}
-        </span>
-        {many && (
-          <Link to="/coach/settings" aria-label="Coach settings" style={{ minHeight: 44, minWidth: 44, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: dt.textMuted }}>
-            <Settings size={18} aria-hidden />
+        {entries.map((n) => (
+          <Link key={n.key} to={n.to} state={n.view ? { view: n.view } : undefined} data-testid={`learning-nav-${n.key}`} aria-current={active === n.key ? 'page' : undefined} style={{ color: active === n.key ? dt.textPrimary : dt.textMuted, textDecoration: 'none', fontWeight: active === n.key ? 700 : 500, borderBottom: `2px solid ${active === n.key ? dt.brightGold : 'transparent'}`, minHeight: 44, minWidth: 44, justifyContent: 'center', display: 'inline-flex', alignItems: 'center', boxSizing: 'border-box' }}>
+            {n.label}
           </Link>
-        )}
+        ))}
+        </span>
         {state.isSignedIn && (
           <span aria-label="Your account" role="img" style={{ width: 34, height: 34, borderRadius: '50%', background: '#E8E8E6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: dt.goldHover, fontSize: 13 }}>
             {initials.toUpperCase()}
@@ -244,7 +232,7 @@ export function Dialog({ title, children, onClose, focusTitle }: { title: string
     <div className={REPLAY_BLOCK_CLASS} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(20,18,16,.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }} onClick={onClose}>
       <style>{GLOBAL_CSS}</style>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="nt20-dialog-title" onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="nt20" style={{ width: 500, maxWidth: '100%', maxHeight: '90vh', overflowY: 'auto', background: dt.cardBg, borderRadius: 16, padding: 'clamp(20px, 4vw, 30px)', boxShadow: '0 30px 70px -20px rgba(20,18,16,.6)', fontFamily: dt.sans, color: dt.textPrimary }}>
-        <h2 id="nt20-dialog-title" tabIndex={-1} style={{ ...h2, marginBottom: 6, outline: 'none' }}>{title}</h2>
+        <h2 id="nt20-dialog-title" tabIndex={-1} style={{ ...h2, marginBottom: 6, outline: 'none', overflowWrap: 'anywhere' }}>{title}</h2>
         {children}
       </div>
     </div>,
