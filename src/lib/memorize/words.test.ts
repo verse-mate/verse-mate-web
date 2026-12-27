@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkWritten, chooseBlanks, endsMidSentence, firstLetterHint, intoParts, isRightWord, normalize,
-  seededRandom, splitWords, startsWrong,
+  seededRandom, splitWords, startsWrong, withoutVerseMarkers,
 } from './words';
 
 const PSALM = 'Thy word have I hid in mine heart, that I might not sin against thee.';
@@ -115,6 +115,13 @@ describe('hiding words', () => {
     expect(firstLetterHint('I')).toBe('I');
     expect(firstLetterHint('की').startsWith('की')).toBe(true);
   });
+});
+
+it('drops the Hebrew verse numbers some texts carry', () => {
+  expect(withoutVerseMarkers('(051-12) Schaffe mir, o Gott')).toBe('Schaffe mir, o Gott');
+  expect(withoutVerseMarkers('Ein Psalm Davids. (03-2) Ach, HERR')).toBe('Ein Psalm Davids. Ach, HERR');
+  expect(withoutVerseMarkers('(H9-5) Poiché un fanciullo')).toBe('Poiché un fanciullo');
+  expect(withoutVerseMarkers('zählte 70000 Lastträger (und mehr)')).toBe('zählte 70000 Lastträger (und mehr)');
 });
 
 it('knows a verse that stops mid-sentence', () => {

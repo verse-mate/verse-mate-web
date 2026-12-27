@@ -119,6 +119,13 @@ describe('choose for me', () => {
     expect(new Set(WELL_KNOWN.map(v => v.slice(0, 3).join(':'))).size).toBe(WELL_KNOWN.length);
   });
 
+  it('leaves out verses other Bibles number differently', () => {
+    const others = WELL_KNOWN.filter(([b, c]) => b !== 19 && !(b === 23 && c === 9))
+      .map(([bookId, chapter, s, e = s]) => ({ ...ref, bookId, chapter, verseStart: s, verseEnd: e }));
+    expect(chooseForMe('SYN', [], others)).toBeNull();
+    expect(chooseForMe('KJV', [], others)).not.toBeNull();
+  });
+
   it('skips verses already added or shown, and ends when none are left', () => {
     const [first, ...rest] = WELL_KNOWN.map(([bookId, chapter, s, e = s]) => ({ ...ref, bookId, chapter, verseStart: s, verseEnd: e }));
     expect(chooseForMe('KJV', [], rest)).toMatchObject({ bookId: first.bookId, chapter: first.chapter });

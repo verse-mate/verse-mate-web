@@ -67,6 +67,7 @@ import {
   postAuthSsoExchange,
   putAuthProfile,
 } from '@/api/generated/sdk.gen';
+import { withoutVerseMarkers } from '@/lib/memorize/words';
 import { bibleVersions, BibleVersionInfo, TestamentCoverage } from '@/constants/bible-versions';
 import { getPreferredLanguageCode, getVisitLanguage } from '@/hooks/usePreferredLanguage';
 import { getStudyFor, type InductiveStudy, type StudyLabels } from '@versemate/studies';
@@ -242,7 +243,7 @@ export async function fetchVerseOfTheDay(date: string, version: BibleVersion): P
       chapter: chapterNumber,
       verseStart,
       verseEnd: verseEnd ?? verseStart,
-      text: data.verses.map(v => v.text.trim()).join(' '),
+      text: data.verses.map(v => withoutVerseMarkers(v.text)).join(' '),
     };
   } catch {
     return null;
@@ -260,7 +261,7 @@ export async function fetchPassageText(
 ): Promise<string | null> {
   const { verses } = await fetchChapterById(bookId, book, chapter, version);
   const wanted = verses.filter(v => v.number >= start && v.number <= end && v.text.trim());
-  return wanted.length === end - start + 1 ? wanted.map(v => v.text.trim()).join(' ') : null;
+  return wanted.length === end - start + 1 ? wanted.map(v => withoutVerseMarkers(v.text)).join(' ') : null;
 }
 
 // ─── Bible versions (discovery) ────────────────────────────────────────────

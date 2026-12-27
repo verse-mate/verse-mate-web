@@ -19,6 +19,12 @@ export interface Word {
 const LETTER = '[\\p{L}\\p{N}\\p{M}\\u200c\\u200d]';
 const WORD = new RegExp(`${LETTER}+(?:(?:['’ʼ]|(?<=\\p{N})[.,](?=\\p{N}))${LETTER}+)*`, 'gu');
 
+/**
+ * The German and Italian texts carry the Hebrew verse number inside the verse,
+ * as "(051-12)" or "(H9-5)". It is not part of what a reader learns.
+ */
+export const withoutVerseMarkers = (verse: string) => verse.replace(/\(H?\d{1,3}-\d{1,3}\)\s*/g, '').trim();
+
 export function splitWords(verse: string): Word[] {
   const text = verse.replace(/\s+/g, ' ').trim();
   const matches = [...text.matchAll(WORD)];
