@@ -126,26 +126,43 @@ type RewrittenElement = {
   append(content: string, options?: { html: boolean }): void;
 };
 
-export function rewritePage(shell: Response, head: Head, article: string): Response {
+export interface ShellPage {
+  lang: string;
+  title: string;
+  extras: string;
+  body: string;
+  contents: Record<string, string>;
+}
+
+export function rewriteShell(shell: Response, { lang, title, extras, body, contents }: ShellPage): Response {
   const Rewriter = (globalThis as unknown as { HTMLRewriter: new () => Rewriter }).HTMLRewriter;
-  const content: Record<string, string> = {
-    'meta[name="description"]': head.description,
-    'meta[property="og:type"]': 'article',
-    'meta[property="og:title"]': head.title,
-    'meta[property="og:description"]': head.description,
-    'meta[property="og:image"]': head.image,
-    'meta[property="og:image:alt"]': head.imageAlt,
-    'meta[name="twitter:title"]': head.title,
-    'meta[name="twitter:description"]': head.description,
-    'meta[name="twitter:image"]': head.image,
-  };
   let rewriter = new Rewriter()
-    .on('html', { element: (element) => element.setAttribute('lang', head.lang) })
-    .on('title', { element: (element) => element.setInnerContent(head.title) })
-    .on('head', { element: (element) => element.append(headExtras(head), { html: true }) })
-    .on('#root', { element: (element) => element.setInnerContent(article, { html: true }) });
-  for (const [selector, value] of Object.entries(content)) {
+    .on('html', { element: (element) => element.setAttribute('lang', lang) })
+    .on('title', { element: (element) => element.setInnerContent(title) })
+    .on('head', { element: (element) => element.append(extras, { html: true }) })
+    .on('#root', { element: (element) => element.setInnerContent(body, { html: true }) });
+  for (const [selector, value] of Object.entries(contents)) {
     rewriter = rewriter.on(selector, { element: (element) => element.setAttribute('content', value) });
   }
   return rewriter.transform(shell);
+}
+
+export function rewritePage(shell: Response, head: Head, article: string): Response {
+  return rewriteShell(shell, {
+    lang: head.lang,
+    title: head.title,
+    extras: headExtras(head),
+    body: article,
+    contents: {
+      'meta[name="description"]': head.description,
+      'meta[property="og:type"]': 'article',
+      'meta[property="og:title"]': head.title,
+      'meta[property="og:description"]': head.description,
+      'meta[property="og:image"]': head.image,
+      'meta[property="og:image:alt"]': head.imageAlt,
+      'meta[name="twitter:title"]': head.title,
+      'meta[name="twitter:description"]': head.description,
+      'meta[name="twitter:image"]': head.image,
+    },
+  });
 }

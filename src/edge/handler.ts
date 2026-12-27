@@ -7,6 +7,7 @@ import { buildHead, pageUrl, rewritePage } from './head';
 import { indexingFor, loadCoverage, type Indexing } from './indexing';
 import { DAY, reportFailure, type EdgeRequest, type ExecutionContextLike, type Rendered } from './common';
 import { checkRoute, loadPage, matchPageRoute, type PageData, type PageRoute } from './pageData';
+import { matchInvitation, renderInvitation } from './invitation';
 import { matchCard, renderCard } from './og';
 import { llmsTxt, pageMarkdown } from './pageMarkdown';
 import { buildSitemap, matchSitemap } from './sitemaps';
@@ -163,6 +164,22 @@ function canonicalRedirect(url: URL, prefix: string, bookParam: string, bookSlug
   return Response.redirect(target.href, 301);
 }
 
+async function serveInvitation(edge: EdgeRequest, code: string | null) {
+  const { env, url } = edge;
+  try {
+    const page = await renderInvitation(edge, await fetchShell(env, url), code);
+    const headers = {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'private, no-cache',
+      'X-Robots-Tag': 'noindex',
+    };
+    return new Response(page.body, { status: 200, headers });
+  } catch (error) {
+    reportFailure(error);
+    return shellResponse(env, url, 200, { 'X-Robots-Tag': 'noindex' });
+  }
+}
+
 async function dispatch(edge: EdgeRequest) {
   const card = matchCard(edge.url.pathname);
   if (card) {
@@ -171,6 +188,9 @@ async function dispatch(edge: EdgeRequest) {
     if (check.kind === 'moved') return canonicalRedirect(edge.url, '/og/bible', check.bookParam, check.bookSlug);
     return renderShareCard(edge, card);
   }
+
+  const invited = matchInvitation(edge.url.pathname);
+  if (invited) return serveInvitation(edge, invited.code);
 
   const isLlms = edge.url.pathname === '/llms.txt';
   const sitemap = matchSitemap(edge.url.pathname);
