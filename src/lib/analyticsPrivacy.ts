@@ -12,6 +12,9 @@ const TEXT_TOKEN = /[^\s"'`\\()<>[\]]+/g;
 const PATH_START = /^\/|[=:]\//;
 const GOOGLE_FILE_LINK = /(https?:\/\/(?:docs|drive|drive\.usercontent)\.google\.com)(?=[/?#\s"'\\()<>[\]]|$)[^\s"'\\()<>[\]]*/gi;
 const COACH_PATH = /\/coach((?:\/[^/?#\s"'<>\\]+)+)/gi;
+const INVITATION_LINK = /((?:\/|%2F)join)(?:\/|%2F)[a-z0-9]+/gi;
+const INVITATION_REQUEST = /(plan-groups\/invitations\/)[a-z0-9]+/gi;
+const INVITATION_PAGE = /^\/join(?:\/|$)/;
 const COACH_WORDS = new Set([
   'activity',
   'admin',
@@ -83,7 +86,14 @@ function stripEmbeddedQueries(text: string): string {
 }
 
 function scrubText(text: string, isUrl = false): string {
-  return scrubCoachPath((isUrl ? stripQuery(text) : stripEmbeddedQueries(text)).replace(GOOGLE_FILE_LINK, '$1'));
+  const withoutQueries = isUrl ? stripQuery(text) : stripEmbeddedQueries(text);
+  return scrubInvitationCode(scrubCoachPath(withoutQueries.replace(GOOGLE_FILE_LINK, '$1')));
+}
+
+export const isInvitation = (pathname: string) => INVITATION_PAGE.test(pathname);
+
+function scrubInvitationCode(text: string): string {
+  return text.replace(INVITATION_REQUEST, '$1:code').replace(INVITATION_LINK, '$1');
 }
 
 export function scrubCoachPath(text: string): string {
@@ -115,6 +125,7 @@ function scrubProperties<T extends Record<string, unknown> | undefined>(props: T
   if (!props) return props;
   const out = scrubValue(props) as Record<string, unknown>;
   for (const key of QUERY_PROPERTIES) delete out[key];
+  if (isInvitation(String(out.$pathname))) delete out.title;
   for (const key of Object.keys(out)) if (SEARCH_KEYWORD.test(key)) delete out[key];
   if (out.$heatmap_data) out.$heatmap_data = scrubHeatmap(out.$heatmap_data as Record<string, unknown[]>);
   return out as T;
