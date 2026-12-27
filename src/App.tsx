@@ -57,6 +57,7 @@ import {
   LearningAdminPreviewScreen,
   LearningAdminScreen,
 } from "@/pages/CoachLearningAdminScreens";
+import InvitationScreen from "@/pages/InvitationScreen";
 import NotFound from "@/pages/NotFound";
 import { REPLAY_BLOCK_CLASS } from "@/lib/analyticsPrivacy";
 import { queryClient } from "@/lib/queryClient";
@@ -96,6 +97,7 @@ const App = () => (
             <Route element={<ReplayBlocked />}>
               <Route path="/class/:token" element={<ClassRecordingsScreen />} />
             </Route>
+            <Route path="/join/:code" caseSensitive element={<InvitationScreen />} />
             <Route element={<AppLayout />}>
               {/* Production URLs from frontend-next — preserve exact shape for SEO */}
               <Route path="/bible/:bookSlug/:chapterNumber" element={<BibleRoute />} />

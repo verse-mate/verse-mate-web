@@ -3,7 +3,7 @@ import { PostHogProvider as PHProvider } from 'posthog-js/react';
 import { Component, type ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { analytics } from '@/lib/analytics';
-import { scrubEvent, scrubNetworkRequest, scrubStoredInitialInfo, stripQuery } from '@/lib/analyticsPrivacy';
+import { isInvitation, scrubEvent, scrubNetworkRequest, scrubStoredInitialInfo, stripQuery } from '@/lib/analyticsPrivacy';
 import { collectErrorContext, shouldExcludeError, toReportableError } from '@/lib/errorFilters';
 import { recordFirstTouch } from '@/lib/firstTouch';
 import { storageAvailable } from '@/lib/storageAvailable';
@@ -30,7 +30,7 @@ if (POSTHOG_KEY && typeof window !== 'undefined' && !posthog.__loaded && storage
     api_host: POSTHOG_HOST,
     capture_pageview: false,
     capture_pageleave: true,
-    disable_session_recording: !POSTHOG_SESSION_REPLAY,
+    disable_session_recording: !POSTHOG_SESSION_REPLAY || isInvitation(window.location.pathname),
     session_recording: {
       maskAllInputs: true,
       recordBody: false,

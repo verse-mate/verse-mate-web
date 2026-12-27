@@ -147,6 +147,19 @@ describe('the analytics client', () => {
     });
   });
 
+  it('records the screen where it may, and never an invitation, which names the host', async () => {
+    vi.stubEnv('VITE_POSTHOG_SESSION_REPLAY', 'true');
+    const recordingOff = async (url: string) => {
+      vi.resetModules();
+      client.__loaded = false;
+      window.history.replaceState({}, '', url);
+      (await mount(url)).unmount();
+      return init.mock.lastCall?.[1].disable_session_recording;
+    };
+    expect(await recordingOff('/bible/john/3')).toBe(false);
+    expect(await recordingOff('/join/k7qm2xtr9a4bcdef')).toBe(true);
+  });
+
   it('sends a pageview without the query string', async () => {
     window.history.pushState({}, '', '/coach?s=report-1&leader=l1');
     await mount('/coach?s=report-1&leader=l1');
