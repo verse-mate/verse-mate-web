@@ -307,12 +307,14 @@ export default function VerseInsightSheet({
               label={savedAt ? 'Saved' : 'Save'}
               onClick={handleSaveHighlight}
             />
-            <DrawerActionButton
-              icon={memorize.memorized ? <Check {...ICON} /> : <BookHeart {...ICON} />}
-              label={memorize.label}
-              onClick={memorize.onClick}
-              data-testid="memorize-button"
-            />
+            {memorize.enabled && (
+              <DrawerActionButton
+                icon={memorize.memorized ? <Check {...ICON} /> : <BookHeart {...ICON} />}
+                label={memorize.label}
+                onClick={memorize.onClick}
+                data-testid="memorize-button"
+              />
+            )}
           </div>
           {actionError && <p role="alert" className="dr-error">{actionError}</p>}
         </div>

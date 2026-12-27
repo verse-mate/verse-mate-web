@@ -91504,6 +91504,160 @@
         ]
       }
     },
+    "/features/public": {
+      "get": {
+        "description": "Whether each declared feature flag is on for everyone. A flag on only for a share of accounts, or only for pinned accounts, is off here. A flag the server cannot read is off.",
+        "operationId": "getFeaturesPublic",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "boolean"
+                  },
+                  "properties": {},
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 200"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 400"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 422"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 429"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 500"
+          }
+        },
+        "summary": "Feature flags for a signed-out reader",
+        "tags": [
+          "Feature Flags"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "getHealth"
@@ -101233,6 +101387,2171 @@
         "summary": "Get a lemma card (Strong's-keyed) in any supported language",
         "tags": [
           "Lemma"
+        ]
+      }
+    },
+    "/memorize": {
+      "get": {
+        "description": "Every verse the signed-in account is memorizing and its progress, with verses removed in the last 180 days (deleted_at set) so a device can drop them too.",
+        "operationId": "getMemorize",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "verses": {
+                      "description": "Every verse on the account's list, with removed ones (deleted_at set) from the last 180 days",
+                      "items": {
+                        "properties": {
+                          "book_id": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "1 (Genesis) to 66 (Revelation)",
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "1 (Genesis) to 66 (Revelation)"
+                          },
+                          "chapter_number": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "created_at": {
+                            "description": "When it was added, by the device's clock",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "deleted_at": {
+                            "anyOf": [
+                              {
+                                "description": "When it was removed; the entry stays so other devices drop it",
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "id": {
+                            "description": "Made on the device that added the verse",
+                            "maxLength": 64,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9_-]+$",
+                            "type": "string"
+                          },
+                          "memorized_at": {
+                            "anyOf": [
+                              {
+                                "description": "When it was first memorized",
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "misses": {
+                            "description": "Tries in a row that did not pass, per step",
+                            "properties": {
+                              "blanks": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "letters": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "rebuild": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "write": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "blanks",
+                              "rebuild",
+                              "letters",
+                              "write"
+                            ],
+                            "type": "object"
+                          },
+                          "next_refresh": {
+                            "anyOf": [
+                              {
+                                "description": "The reader's calendar day of the next refresh",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "refresh_stage": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "maximum": 4,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            ],
+                            "maximum": 4,
+                            "minimum": 0
+                          },
+                          "right": {
+                            "description": "Times each step was got right",
+                            "properties": {
+                              "blanks": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "letters": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "rebuild": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "write": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "blanks",
+                              "rebuild",
+                              "letters",
+                              "write"
+                            ],
+                            "type": "object"
+                          },
+                          "step": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "Steps done: 0 is new, 4 is memorized",
+                                "maximum": 4,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "Steps done: 0 is new, 4 is memorized",
+                            "maximum": 4,
+                            "minimum": 0
+                          },
+                          "updated_at": {
+                            "description": "When it last changed, by the device's clock; the newer change wins",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "verse_end": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "The last verse; a passage is at most 3 verses",
+                                "maximum": 200,
+                                "minimum": 1,
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "The last verse; a passage is at most 3 verses",
+                            "maximum": 200,
+                            "minimum": 1
+                          },
+                          "verse_start": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "maximum": 200,
+                                "minimum": 1,
+                                "type": "integer"
+                              }
+                            ],
+                            "maximum": 200,
+                            "minimum": 1
+                          },
+                          "version_key": {
+                            "description": "The Bible version the verse is learned in, e.g. NASB1995",
+                            "maxLength": 32,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "version_key",
+                          "book_id",
+                          "chapter_number",
+                          "verse_start",
+                          "verse_end",
+                          "step",
+                          "right",
+                          "misses",
+                          "memorized_at",
+                          "refresh_stage",
+                          "next_refresh",
+                          "created_at",
+                          "updated_at",
+                          "deleted_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "verses"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 200"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 400"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {},
+                        "details": {
+                          "additionalProperties": true,
+                          "properties": {},
+                          "type": "object"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "retryAfter": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Response for status 401"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 422"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 429"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 500"
+          }
+        },
+        "summary": "The account's memorize list",
+        "tags": [
+          "Memorize"
+        ]
+      }
+    },
+    "/memorize/sync": {
+      "post": {
+        "description": "Saves verses changed on a device, then answers with the whole list. For each verse the change with the newer updated_at wins; an older one is ignored. A passage the account already has under another id is merged into it (renamed). Verses that can't be saved come back in rejected and the rest is saved.",
+        "operationId": "postMemorizeSync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "device_time": {
+                    "description": "The device's clock when it sent this; the server moves the request's times by the difference to its own clock",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "verses": {
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "created_at": {
+                          "description": "When it was added, by the device's clock",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "deleted_at": {
+                          "anyOf": [
+                            {
+                              "description": "When it was removed; the entry stays so other devices drop it",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "description": "Made on the device that added the verse",
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9_-]+$",
+                          "type": "string"
+                        },
+                        "memorized_at": {
+                          "anyOf": [
+                            {
+                              "description": "When it was first memorized",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "misses": {
+                          "description": "Tries in a row that did not pass, per step",
+                          "properties": {
+                            "blanks": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "letters": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "rebuild": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "write": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "blanks",
+                            "rebuild",
+                            "letters",
+                            "write"
+                          ],
+                          "type": "object"
+                        },
+                        "next_refresh": {
+                          "anyOf": [
+                            {
+                              "description": "The reader's calendar day of the next refresh",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "refresh_stage": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "maximum": 4,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ],
+                          "maximum": 4,
+                          "minimum": 0
+                        },
+                        "right": {
+                          "description": "Times each step was got right",
+                          "properties": {
+                            "blanks": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "letters": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "rebuild": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "write": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "blanks",
+                            "rebuild",
+                            "letters",
+                            "write"
+                          ],
+                          "type": "object"
+                        },
+                        "step": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Steps done: 0 is new, 4 is memorized",
+                              "maximum": 4,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Steps done: 0 is new, 4 is memorized",
+                          "maximum": 4,
+                          "minimum": 0
+                        },
+                        "updated_at": {
+                          "description": "When it last changed, by the device's clock; the newer change wins",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "verse_end": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "The last verse; a passage is at most 3 verses",
+                              "maximum": 200,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "The last verse; a passage is at most 3 verses",
+                          "maximum": 200,
+                          "minimum": 1
+                        },
+                        "verse_start": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "maximum": 200,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          ],
+                          "maximum": 200,
+                          "minimum": 1
+                        },
+                        "version_key": {
+                          "description": "The Bible version the verse is learned in, e.g. NASB1995",
+                          "maxLength": 32,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version_key",
+                        "book_id",
+                        "chapter_number",
+                        "verse_start",
+                        "verse_end",
+                        "step",
+                        "right",
+                        "misses",
+                        "memorized_at",
+                        "refresh_stage",
+                        "next_refresh",
+                        "created_at",
+                        "updated_at",
+                        "deleted_at"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 200,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "device_time",
+                  "verses"
+                ],
+                "type": "object"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "device_time": {
+                    "description": "The device's clock when it sent this; the server moves the request's times by the difference to its own clock",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "verses": {
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "created_at": {
+                          "description": "When it was added, by the device's clock",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "deleted_at": {
+                          "anyOf": [
+                            {
+                              "description": "When it was removed; the entry stays so other devices drop it",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "description": "Made on the device that added the verse",
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9_-]+$",
+                          "type": "string"
+                        },
+                        "memorized_at": {
+                          "anyOf": [
+                            {
+                              "description": "When it was first memorized",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "misses": {
+                          "description": "Tries in a row that did not pass, per step",
+                          "properties": {
+                            "blanks": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "letters": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "rebuild": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "write": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "blanks",
+                            "rebuild",
+                            "letters",
+                            "write"
+                          ],
+                          "type": "object"
+                        },
+                        "next_refresh": {
+                          "anyOf": [
+                            {
+                              "description": "The reader's calendar day of the next refresh",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "refresh_stage": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "maximum": 4,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ],
+                          "maximum": 4,
+                          "minimum": 0
+                        },
+                        "right": {
+                          "description": "Times each step was got right",
+                          "properties": {
+                            "blanks": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "letters": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "rebuild": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "write": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "blanks",
+                            "rebuild",
+                            "letters",
+                            "write"
+                          ],
+                          "type": "object"
+                        },
+                        "step": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Steps done: 0 is new, 4 is memorized",
+                              "maximum": 4,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Steps done: 0 is new, 4 is memorized",
+                          "maximum": 4,
+                          "minimum": 0
+                        },
+                        "updated_at": {
+                          "description": "When it last changed, by the device's clock; the newer change wins",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "verse_end": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "The last verse; a passage is at most 3 verses",
+                              "maximum": 200,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "The last verse; a passage is at most 3 verses",
+                          "maximum": 200,
+                          "minimum": 1
+                        },
+                        "verse_start": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "maximum": 200,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          ],
+                          "maximum": 200,
+                          "minimum": 1
+                        },
+                        "version_key": {
+                          "description": "The Bible version the verse is learned in, e.g. NASB1995",
+                          "maxLength": 32,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version_key",
+                        "book_id",
+                        "chapter_number",
+                        "verse_start",
+                        "verse_end",
+                        "step",
+                        "right",
+                        "misses",
+                        "memorized_at",
+                        "refresh_stage",
+                        "next_refresh",
+                        "created_at",
+                        "updated_at",
+                        "deleted_at"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 200,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "device_time",
+                  "verses"
+                ],
+                "type": "object"
+              }
+            },
+            "multipart/form-data": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "device_time": {
+                    "description": "The device's clock when it sent this; the server moves the request's times by the difference to its own clock",
+                    "format": "date-time",
+                    "type": "string"
+                  },
+                  "verses": {
+                    "items": {
+                      "properties": {
+                        "book_id": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "1 (Genesis) to 66 (Revelation)",
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "1 (Genesis) to 66 (Revelation)"
+                        },
+                        "chapter_number": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "type": "integer"
+                            }
+                          ]
+                        },
+                        "created_at": {
+                          "description": "When it was added, by the device's clock",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "deleted_at": {
+                          "anyOf": [
+                            {
+                              "description": "When it was removed; the entry stays so other devices drop it",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "description": "Made on the device that added the verse",
+                          "maxLength": 64,
+                          "minLength": 1,
+                          "pattern": "^[A-Za-z0-9_-]+$",
+                          "type": "string"
+                        },
+                        "memorized_at": {
+                          "anyOf": [
+                            {
+                              "description": "When it was first memorized",
+                              "format": "date-time",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "misses": {
+                          "description": "Tries in a row that did not pass, per step",
+                          "properties": {
+                            "blanks": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "letters": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "rebuild": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "write": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "blanks",
+                            "rebuild",
+                            "letters",
+                            "write"
+                          ],
+                          "type": "object"
+                        },
+                        "next_refresh": {
+                          "anyOf": [
+                            {
+                              "description": "The reader's calendar day of the next refresh",
+                              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "refresh_stage": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "maximum": 4,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ],
+                          "maximum": 4,
+                          "minimum": 0
+                        },
+                        "right": {
+                          "description": "Times each step was got right",
+                          "properties": {
+                            "blanks": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "letters": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "rebuild": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            },
+                            "write": {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 100000,
+                                  "minimum": 0,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 100000,
+                              "minimum": 0
+                            }
+                          },
+                          "required": [
+                            "blanks",
+                            "rebuild",
+                            "letters",
+                            "write"
+                          ],
+                          "type": "object"
+                        },
+                        "step": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "Steps done: 0 is new, 4 is memorized",
+                              "maximum": 4,
+                              "minimum": 0,
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "Steps done: 0 is new, 4 is memorized",
+                          "maximum": 4,
+                          "minimum": 0
+                        },
+                        "updated_at": {
+                          "description": "When it last changed, by the device's clock; the newer change wins",
+                          "format": "date-time",
+                          "type": "string"
+                        },
+                        "verse_end": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "description": "The last verse; a passage is at most 3 verses",
+                              "maximum": 200,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          ],
+                          "description": "The last verse; a passage is at most 3 verses",
+                          "maximum": 200,
+                          "minimum": 1
+                        },
+                        "verse_start": {
+                          "anyOf": [
+                            {
+                              "default": 0,
+                              "format": "integer",
+                              "type": "string"
+                            },
+                            {
+                              "maximum": 200,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          ],
+                          "maximum": 200,
+                          "minimum": 1
+                        },
+                        "version_key": {
+                          "description": "The Bible version the verse is learned in, e.g. NASB1995",
+                          "maxLength": 32,
+                          "minLength": 1,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "version_key",
+                        "book_id",
+                        "chapter_number",
+                        "verse_start",
+                        "verse_end",
+                        "step",
+                        "right",
+                        "misses",
+                        "memorized_at",
+                        "refresh_stage",
+                        "next_refresh",
+                        "created_at",
+                        "updated_at",
+                        "deleted_at"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 200,
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "device_time",
+                  "verses"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "rejected": {
+                      "description": "Verses not saved: no such verse or Bible version, a date that does not exist, or the list is full. The rest of the request is saved",
+                      "items": {
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "reason": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "reason"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "renamed": {
+                      "description": "Verses the account already had under another id (added on two devices): the device should use the `to` id from now on",
+                      "items": {
+                        "properties": {
+                          "from": {
+                            "type": "string"
+                          },
+                          "to": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "from",
+                          "to"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "verses": {
+                      "description": "Every verse on the account's list, with removed ones (deleted_at set) from the last 180 days",
+                      "items": {
+                        "properties": {
+                          "book_id": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "1 (Genesis) to 66 (Revelation)",
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "1 (Genesis) to 66 (Revelation)"
+                          },
+                          "chapter_number": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "type": "integer"
+                              }
+                            ]
+                          },
+                          "created_at": {
+                            "description": "When it was added, by the device's clock",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "deleted_at": {
+                            "anyOf": [
+                              {
+                                "description": "When it was removed; the entry stays so other devices drop it",
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "id": {
+                            "description": "Made on the device that added the verse",
+                            "maxLength": 64,
+                            "minLength": 1,
+                            "pattern": "^[A-Za-z0-9_-]+$",
+                            "type": "string"
+                          },
+                          "memorized_at": {
+                            "anyOf": [
+                              {
+                                "description": "When it was first memorized",
+                                "format": "date-time",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "misses": {
+                            "description": "Tries in a row that did not pass, per step",
+                            "properties": {
+                              "blanks": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "letters": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "rebuild": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "write": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "blanks",
+                              "rebuild",
+                              "letters",
+                              "write"
+                            ],
+                            "type": "object"
+                          },
+                          "next_refresh": {
+                            "anyOf": [
+                              {
+                                "description": "The reader's calendar day of the next refresh",
+                                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "refresh_stage": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "maximum": 4,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            ],
+                            "maximum": 4,
+                            "minimum": 0
+                          },
+                          "right": {
+                            "description": "Times each step was got right",
+                            "properties": {
+                              "blanks": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "letters": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "rebuild": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              },
+                              "write": {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 100000,
+                                    "minimum": 0,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 100000,
+                                "minimum": 0
+                              }
+                            },
+                            "required": [
+                              "blanks",
+                              "rebuild",
+                              "letters",
+                              "write"
+                            ],
+                            "type": "object"
+                          },
+                          "step": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "Steps done: 0 is new, 4 is memorized",
+                                "maximum": 4,
+                                "minimum": 0,
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "Steps done: 0 is new, 4 is memorized",
+                            "maximum": 4,
+                            "minimum": 0
+                          },
+                          "updated_at": {
+                            "description": "When it last changed, by the device's clock; the newer change wins",
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "verse_end": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "description": "The last verse; a passage is at most 3 verses",
+                                "maximum": 200,
+                                "minimum": 1,
+                                "type": "integer"
+                              }
+                            ],
+                            "description": "The last verse; a passage is at most 3 verses",
+                            "maximum": 200,
+                            "minimum": 1
+                          },
+                          "verse_start": {
+                            "anyOf": [
+                              {
+                                "default": 0,
+                                "format": "integer",
+                                "type": "string"
+                              },
+                              {
+                                "maximum": 200,
+                                "minimum": 1,
+                                "type": "integer"
+                              }
+                            ],
+                            "maximum": 200,
+                            "minimum": 1
+                          },
+                          "version_key": {
+                            "description": "The Bible version the verse is learned in, e.g. NASB1995",
+                            "maxLength": 32,
+                            "minLength": 1,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "version_key",
+                          "book_id",
+                          "chapter_number",
+                          "verse_start",
+                          "verse_end",
+                          "step",
+                          "right",
+                          "misses",
+                          "memorized_at",
+                          "refresh_stage",
+                          "next_refresh",
+                          "created_at",
+                          "updated_at",
+                          "deleted_at"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "verses",
+                    "renamed",
+                    "rejected"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 200"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 400"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "data": {},
+                        "details": {
+                          "additionalProperties": true,
+                          "properties": {},
+                          "type": "object"
+                        },
+                        "error": {
+                          "type": "string"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "retryAfter": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "error",
+                        "message"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "properties": {
+                        "message": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "message"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "Response for status 401"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 422"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 429"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {},
+                    "details": {
+                      "additionalProperties": true,
+                      "properties": {},
+                      "type": "object"
+                    },
+                    "error": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "retryAfter": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "message"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Response for status 500"
+          }
+        },
+        "summary": "Save memorize changes",
+        "tags": [
+          "Memorize"
         ]
       }
     },

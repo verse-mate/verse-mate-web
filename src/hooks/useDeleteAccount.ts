@@ -4,6 +4,7 @@ import { useApp } from '@/contexts/AppContext';
 import { ApiError } from '@/api/client';
 import { checkSession, deleteAuthAccount } from '@/services/bibleService';
 import { forgetBadgeAccount } from '@/lib/badgeActivity';
+import { forgetOwner as forgetMemorizeList } from '@/lib/memorize/store';
 
 export type DeleteOutcome = 'deleted' | 'password-refused' | 'signed-out' | 'refused';
 
@@ -76,7 +77,10 @@ export function useDeleteAccount() {
 
       const deletedUserId = state.userId;
       await signOut();
-      if (deletedUserId) forgetBadgeAccount(deletedUserId);
+      if (deletedUserId) {
+        forgetBadgeAccount(deletedUserId);
+        forgetMemorizeList(deletedUserId);
+      }
       navigate('/login', { replace: true });
       setIsDeleting(false);
       return 'deleted';
