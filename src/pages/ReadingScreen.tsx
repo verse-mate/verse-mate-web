@@ -16,6 +16,7 @@ import { ChevronDown, Menu, Bookmark, FileText, ChevronLeft, ChevronRight } from
 import BookSelector from '@/components/BookSelector';
 import VerseActions from '@/components/VerseActions';
 import VerseInsightSheet from '@/components/VerseInsightSheet';
+import { InsightHeader } from '@/components/InsightChrome';
 import SelectionToolbar from '@/components/SelectionToolbar';
 import AddNoteSheet from '@/components/AddNoteSheet';
 import {
@@ -37,6 +38,7 @@ import { OVERLAY_MODAL_WIDTH, OVERLAY_MODAL_HEIGHT } from '@/constants/overlayMo
 import { loadAlignmentFor, type ChapterAlignment } from '@versemate/lexicon';
 import { vmTokens } from '@/styles/themeStyles';
 import { recordChapterRead } from '@/lib/badgeActivity';
+import { groupIntoParagraphs } from '@/lib/paragraphs';
 
 // Style primitives come from @/styles/themeStyles so colors flip with the
 // active theme. Hex values that are intentionally constant across themes
@@ -56,7 +58,12 @@ function isPlainClick(event: ReactMouseEvent) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-export default function ReadingScreen() {
+export default function ReadingScreen({
+  asBackdrop = false,
+}: {
+  /** Shown behind the menu: the page's address then belongs to the menu. */
+  asBackdrop?: boolean;
+} = {}) {
   const { state, dispatch, addBookmark, removeBookmark } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
@@ -77,7 +84,7 @@ export default function ReadingScreen() {
   // change with stale state and overwriting the new URL.
   const lastSyncedPassageRef = useRef<{ bookId: number; chapter: number } | null>(null);
   useEffect(() => {
-    if (!state.bookId || !state.chapter) return;
+    if (asBackdrop || !state.bookId || !state.chapter) return;
     const slug = getBookSlug(state.bookId);
     if (!slug) return;
     const last = lastSyncedPassageRef.current;
@@ -89,7 +96,7 @@ export default function ReadingScreen() {
     if (location.pathname !== target) {
       navigate(target, { replace: true });
     }
-  }, [state.bookId, state.chapter, location.pathname, navigate]);
+  }, [asBackdrop, state.bookId, state.chapter, location.pathname, navigate]);
   const [chapter, setChapter] = useState<Chapter | null>(null);
   const [showBookSelector, setShowBookSelector] = useState(false);
   // Seed text for the Search modal when it's opened via "just start typing".
@@ -506,85 +513,20 @@ export default function ReadingScreen() {
     // the reading panel). Mobile header is hidden at ≥768px so no overlap
     // issue from that.
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.headerBg }}>
-      {/* ─── DARK HEADER with TEXT pill tabs — hidden on desktop (DesktopLayout renders shared header) ─── */}
-      {/* `.safe-top` adds only the real notch inset (env(safe-area-inset-top),
-          0 on desktop / non-notched), so the bar is just its 56px row instead
-          of carrying a fixed status-bar floor that reads as dead space when a
-          zoomed-in desktop browser drops into this mobile layout. */}
-      <header className="reading-screen-header shrink-0 safe-top" style={{ backgroundColor: vmTokens.headerBg }}>
-        <div className="flex items-center justify-between px-4" data-nosnippet style={{ height: 56 }}>
-          {/* Left: Book + chapter dropdown */}
-          <button
-            onClick={() => setShowBookSelector(true)}
-            data-testid="chapter-selector-button"
-            className="flex items-center gap-1.5 min-h-[44px] pr-2 -ml-1"
-            style={{ color: vmTokens.headerFg }}
-          >
-            <span style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 400, fontSize: 14, lineHeight: '24px', color: vmTokens.headerFg }}>{state.book} {state.chapter}</span>
-            <ChevronDown size={18} style={{ color: vmTokens.headerFg }} strokeWidth={2} />
-          </button>
-
-          {/* Right: TEXT pill tabs (Bible/Insight) + Menu */}
-          <div className="flex items-center gap-2">
-            {/* Pill container */}
-            <div style={{ display: 'flex', backgroundColor: vmTokens.pillBg, borderRadius: 100, padding: '3px' }}>
-              {/* Bible pill — active (gold) */}
-              <button
-                aria-label="Bible"
-                data-testid="bible-view-icon"
-                style={{
-                  fontFamily: 'Roboto, sans-serif',
-                  fontWeight: 400,
-                  fontSize: 14,
-                  lineHeight: '24px',
-                  padding: '2px 12px',
-                  borderRadius: 100,
-                  backgroundColor: vmTokens.gold,
-                  color: vmTokens.goldOnLight,
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                Bible
-              </button>
-              {/* Insight pill — inactive */}
-              <button
-                aria-label="Insight"
-                data-testid="commentary-view-icon"
-                onClick={() => {
-                  // Issue #46 — use lowercase slug for parity with /bible/<slug>.
-                  // Falls back to the (capitalized) book name if no slug exists,
-                  // preserving the legacy URL shape for any pre-fix in-flight nav.
-                  const slug = getBookSlug(state.bookId) || encodeURIComponent(state.book);
-                  navigate(`/read/${slug}/${state.chapter}/commentary`);
-                }}
-                style={{
-                  fontFamily: 'Roboto, sans-serif',
-                  fontWeight: 400,
-                  fontSize: 14,
-                  lineHeight: '24px',
-                  padding: '2px 12px',
-                  borderRadius: 100,
-                  backgroundColor: 'transparent',
-                  color: vmTokens.headerFg,
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-              >
-                Insight
-              </button>
-            </div>
-            <button
-              onClick={() => navigate('/menu')}
-              aria-label="Open menu"
-              data-testid="hamburger-menu-button"
-              className="flex items-center justify-center w-[44px] h-[44px] -mr-2"
-            >
-              <Menu size={22} style={{ color: vmTokens.headerFg }} strokeWidth={2} />
-            </button>
-          </div>
-        </div>
-      </header>
+      {/* Phones only: DesktopLayout renders the shared header from 768px. */}
+      <InsightHeader
+        className="reading-screen-header"
+        title={`${state.book} ${state.chapter}`}
+        subtitle={state.version}
+        titleTestId="chapter-selector-button"
+        onTitleClick={() => setShowBookSelector(true)}
+        view="bible"
+        onInsight={() => {
+          // Issue #46 — lowercase slug, for parity with /bible/<slug>.
+          const slug = getBookSlug(state.bookId) || encodeURIComponent(state.book);
+          navigate(`/read/${slug}/${state.chapter}/commentary`);
+        }}
+      />
 
       {/* Prototype .reading-body + .reading-inner wrap the scripture column.
           .chapter-meta holds the h1 + icon buttons. .font-scripture is the
@@ -604,7 +546,7 @@ export default function ReadingScreen() {
           <h1 className="chapter-title" data-testid="chapter-header">
             {state.book} {state.chapter}
           </h1>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginRight: -10 }}>
             {(() => {
               const chapterBookmark = state.bookmarks.find(
                 b =>
@@ -632,7 +574,7 @@ export default function ReadingScreen() {
                   }}
                 >
                   <Bookmark
-                    size={18}
+                    size={22}
                     style={isBookmarked ? { color: vmTokens.textPrimary, fill: vmTokens.textPrimary } : { color: vmTokens.textPrimary }}
                     strokeWidth={1.75}
                   />
@@ -645,7 +587,7 @@ export default function ReadingScreen() {
               data-testid={`chapter-notes-button-${state.bookId}-${state.chapter}`}
               onClick={() => setShowNotesSheet(true)}
             >
-              <FileText size={18} style={{ color: vmTokens.textPrimary }} strokeWidth={1.75} />
+              <FileText size={22} style={{ color: vmTokens.textPrimary }} strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -662,7 +604,7 @@ export default function ReadingScreen() {
             if (subtitles.length === 0) {
               groups.push({
                 title: null,
-                range: verseCount ? `(${state.book} ${state.chapter}:1-${verseCount})` : '',
+                range: verseCount ? `1-${verseCount}` : '',
                 items: verses,
               });
             } else {
@@ -673,7 +615,7 @@ export default function ReadingScreen() {
                 if (items.length === 0) continue;
                 groups.push({
                   title: s.subtitle,
-                  range: `(${state.book} ${state.chapter}:${s.start_verse}-${s.end_verse})`,
+                  range: s.start_verse === s.end_verse ? `${s.start_verse}` : `${s.start_verse}-${s.end_verse}`,
                   items,
                 });
               }
@@ -687,8 +629,9 @@ export default function ReadingScreen() {
                     <p className="section-range">{group.range}</p>
                   </>
                 )}
-                <div>
-                  {group.items.map(verse => {
+                {groupIntoParagraphs(group.items).map(paragraph => (
+                <div key={paragraph[0].number} className="verse-paragraph">
+                  {paragraph.map(verse => {
                     const hl = getHighlightForVerse(verse.number);
                     const isSelected = state.selectedVerse === verse.number;
                     const isFlashing =
@@ -735,7 +678,7 @@ export default function ReadingScreen() {
                         } : undefined}
                       >
                         {state.settings.showVerseNumbers !== false && (
-                          <sup className="text-verse-number" style={{ fontSize: '12px', marginRight: 2, userSelect: 'none', verticalAlign: 'super' }}>
+                          <sup className="text-verse-number" style={{ fontSize: '12px', marginRight: 4, userSelect: 'none', verticalAlign: 'super' }}>
                             {verse.number}
                           </sup>
                         )}
@@ -756,6 +699,7 @@ export default function ReadingScreen() {
                     );
                   })}
                 </div>
+                ))}
               </div>
             ));
           })()}
@@ -777,7 +721,7 @@ export default function ReadingScreen() {
             data-testid="previous-chapter-button"
             className="chapter-nav-btn chapter-nav-prev"
           >
-            <ChevronLeft size={20} color={vmTokens.textPrimary} strokeWidth={2.25} />
+            <ChevronLeft size={24} strokeWidth={1.75} />
           </a>
         )}
         {state.chapter < maxChapter && (
@@ -787,7 +731,7 @@ export default function ReadingScreen() {
             data-testid="next-chapter-button"
             className="chapter-nav-btn chapter-nav-next"
           >
-            <ChevronRight size={20} color={vmTokens.textPrimary} strokeWidth={2.25} />
+            <ChevronRight size={24} strokeWidth={1.75} />
           </a>
         )}
 

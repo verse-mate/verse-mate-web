@@ -21,9 +21,6 @@ function openEmailForm(initialMode: 'signin' | 'signup') {
       <SignInScreen initialMode={initialMode} />
     </MemoryRouter>,
   );
-  fireEvent.click(
-    screen.getByRole('button', { name: initialMode === 'signup' ? 'Sign up with Email' : 'Continue with Email' }),
-  );
 }
 
 function fillSignup({ first = 'Ruth', last = 'Moab', email = 'ruth@example.com', password = VALID_PASSWORD } = {}) {

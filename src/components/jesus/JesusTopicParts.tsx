@@ -26,7 +26,7 @@ import { jesusTestId } from '@/lib/jesusSlugs';
 import type { JesusBrowse, JesusTopicGroup } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * The category's own introduction: what this is, how much of it there is, and

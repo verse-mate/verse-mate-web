@@ -11,7 +11,7 @@ import { vmTokens } from '@/styles/themeStyles';
  * two files importing each other.
  */
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 export function JesusTabToolbar({
   title,
@@ -36,7 +36,7 @@ export function JesusTabToolbar({
       <div className="commentary-actions">
         <button onClick={copy} className="icon-btn" aria-label={`Copy ${title}`} title="Copy">
           {copied ? (
-            <Check size={18} color={vmTokens.gold} strokeWidth={2} />
+            <Check size={18} color={vmTokens.goldText} strokeWidth={2} />
           ) : (
             <Copy size={18} color={vmTokens.textPrimary} strokeWidth={1.5} />
           )}
@@ -85,7 +85,7 @@ export function JesusTabSectionLabel({ children }: { children: React.ReactNode }
         fontFamily: FONT,
         fontSize: 13,
         fontWeight: 700,
-        color: vmTokens.gold,
+        color: vmTokens.goldText,
         textTransform: 'uppercase',
         letterSpacing: '0.6px',
         margin: '22px 0 10px',

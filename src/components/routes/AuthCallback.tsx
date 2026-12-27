@@ -73,16 +73,16 @@ export default function AuthCallback() {
     return (
       <div
         className="flex flex-col items-center justify-center h-full px-6 text-center"
-        style={{ backgroundColor: '#1B1B1B', color: '#E7E7E7' }}
+        style={{ backgroundColor: 'var(--bg-reading)', color: 'var(--fg-primary)' }}
       >
         <h1
-          style={{ fontFamily: "'Roboto Serif', Georgia, serif", fontSize: 22, marginBottom: 12 }}
+          style={{ fontFamily: 'var(--font-ui)', fontSize: 22, marginBottom: 12 }}
         >
           Sign-in failed
         </h1>
         <p
           style={{
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 14,
             color: 'rgba(255,255,255,0.7)',
             marginBottom: 24,
@@ -97,9 +97,9 @@ export default function AuthCallback() {
           style={{
             padding: '10px 24px',
             borderRadius: 10,
-            backgroundColor: '#B09A6D',
+            backgroundColor: 'var(--vm-dust)',
             color: '#000',
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 14,
             fontWeight: 600,
             border: 'none',
@@ -115,9 +115,9 @@ export default function AuthCallback() {
   return (
     <div
       className="flex flex-col items-center justify-center h-full"
-      style={{ backgroundColor: '#1B1B1B', color: '#E7E7E7' }}
+      style={{ backgroundColor: 'var(--bg-reading)', color: 'var(--fg-primary)' }}
     >
-      <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14 }}>
+      <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14 }}>
         Completing {provider === 'apple' ? 'Apple' : 'Google'} sign-in…
       </p>
     </div>

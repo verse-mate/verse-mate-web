@@ -13,8 +13,7 @@ test.describe('Notes — guest list', () => {
     await notes.goto();
     await expect(notes.list).toBeVisible();
     await expect(notes.emptyState).toBeVisible();
-    await expect(notes.emptyState).toContainText(/no notes yet/i);
-    await expect(notes.emptyState).toContainText(/long-press a verse/i);
+    await expect(notes.emptyState).toContainText('Log in to see your notes');
   });
 
   test('back button is visible', async ({ page }) => {

@@ -51,7 +51,7 @@ const headerStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 20,
   fontWeight: 700,
-  color: '#111827',
+  color: vmTokens.textPrimary,
   textAlign: 'center',
   marginTop: 12,
 };
@@ -65,7 +65,7 @@ const warningTextStyle: React.CSSProperties = {
 };
 
 const dataListStyle: React.CSSProperties = {
-  background: '#f9fafb',
+  background: vmTokens.surfaceRaisedBg,
   borderRadius: 8,
   padding: 16,
   marginBottom: 20,
@@ -74,7 +74,7 @@ const dataListStyle: React.CSSProperties = {
 const dataListTitleStyle: React.CSSProperties = {
   fontSize: 14,
   fontWeight: 600,
-  color: '#374151',
+  color: vmTokens.textPrimary,
   marginBottom: 12,
 };
 
@@ -86,7 +86,7 @@ const dataItemStyle: React.CSSProperties = {
 
 const dataItemTextStyle: React.CSSProperties = {
   fontSize: 14,
-  color: '#6b7280',
+  color: vmTokens.textSecondary,
   marginLeft: 8,
 };
 
@@ -97,8 +97,8 @@ const buttonContainerStyle: React.CSSProperties = {
 
 const cancelButtonStyle: React.CSSProperties = {
   flex: 1,
-  background: '#f3f4f6',
-  color: '#374151',
+  background: 'var(--control-bg)',
+  color: vmTokens.textPrimary,
   padding: '12px 20px',
   border: 'none',
   borderRadius: 8,
@@ -156,27 +156,27 @@ export function DeleteAccountWarningModal({
         <div style={dataListStyle}>
           <p style={dataListTitleStyle}>The following data will be permanently deleted:</p>
           <div style={dataItemStyle}>
-            <User size={16} color="#6b7280" />
+            <User size={16} color={vmTokens.textSecondary} />
             <span style={dataItemTextStyle}>Profile information</span>
           </div>
           <div style={dataItemStyle}>
-            <BookOpen size={16} color="#6b7280" />
+            <BookOpen size={16} color={vmTokens.textSecondary} />
             <span style={dataItemTextStyle}>Reading progress and history</span>
           </div>
           <div style={dataItemStyle}>
-            <Pencil size={16} color="#6b7280" />
+            <Pencil size={16} color={vmTokens.textSecondary} />
             <span style={dataItemTextStyle}>Notes and highlights</span>
           </div>
           <div style={dataItemStyle}>
-            <Bookmark size={16} color="#6b7280" />
+            <Bookmark size={16} color={vmTokens.textSecondary} />
             <span style={dataItemTextStyle}>Bookmarks and favorites</span>
           </div>
           <div style={dataItemStyle}>
-            <MessageSquare size={16} color="#6b7280" />
+            <MessageSquare size={16} color={vmTokens.textSecondary} />
             <span style={dataItemTextStyle}>Chat conversations</span>
           </div>
           <div style={dataItemStyle}>
-            <SettingsIcon size={16} color="#6b7280" />
+            <SettingsIcon size={16} color={vmTokens.textSecondary} />
             <span style={dataItemTextStyle}>All preferences and settings</span>
           </div>
         </div>

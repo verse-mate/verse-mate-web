@@ -16,8 +16,7 @@ test.describe('Bookmarks — guest list', () => {
     await bookmarks.goto();
     await expect(bookmarks.list).toBeVisible();
     await expect(bookmarks.emptyState).toBeVisible();
-    await expect(bookmarks.emptyState).toContainText(/no bookmarks yet/i);
-    await expect(bookmarks.emptyState).toContainText(/long-press a verse/i);
+    await expect(bookmarks.emptyState).toContainText('Log in to see your bookmarks');
   });
 
   test('back button is visible and labelled', async ({ page }) => {

@@ -15,21 +15,21 @@ import { TEST_EMAIL, TEST_PASSWORD, HAS_AUTH_CREDENTIALS, skipReasonNoAuth } fro
  * path always runs because it doesn't depend on a valid account.
  */
 
-test.describe('Auth — login (providers screen)', () => {
-  test('renders all three provider buttons + back nav', async ({ page }) => {
+test.describe('Auth — login', () => {
+  test('renders the email form, both provider buttons and back', async ({ page }) => {
     const login = new LoginPage(page);
     await login.goto('/login');
 
     await expect(login.googleButton).toBeVisible();
     await expect(login.appleButton).toBeVisible();
-    await expect(login.emailButton).toBeVisible();
+    await expect(login.emailInput).toBeVisible();
     await expect(page.getByTestId('login-back-button')).toBeVisible();
   });
 
-  test('switching to email screen reveals email + password inputs', async ({ page }) => {
+  test('shows the email and password fields with a login button', async ({ page }) => {
     const login = new LoginPage(page);
     await login.goto('/login');
-    await login.openEmailScreen();
+    await login.waitForForm();
 
     await expect(login.emailInput).toBeVisible();
     await expect(login.passwordInput).toBeVisible();
@@ -40,7 +40,7 @@ test.describe('Auth — login (providers screen)', () => {
   test('mode toggle reveals the signup name fields', async ({ page }) => {
     const login = new LoginPage(page);
     await login.goto('/login');
-    await login.openEmailScreen();
+    await login.waitForForm();
     await expect(login.firstNameInput).not.toBeVisible();
     await expect(login.lastNameInput).not.toBeVisible();
 
@@ -55,7 +55,7 @@ test.describe('Auth — login (email/password)', () => {
   test('submitting empty fields shows inline error', async ({ page }) => {
     const login = new LoginPage(page);
     await login.goto('/login');
-    await login.openEmailScreen();
+    await login.waitForForm();
     await page.getByTestId('login-submit').click();
 
     await expect(login.errorMessage).toBeVisible();

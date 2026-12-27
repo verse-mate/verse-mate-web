@@ -20,19 +20,11 @@ const sectionStyle: React.CSSProperties = {
   marginBottom: 32,
 };
 
-const sectionTitleStyle: React.CSSProperties = {
-  fontSize: 20,
-  fontWeight: 600,
-  color: vmTokens.textPrimary,
-  marginBottom: 16,
-  fontFamily: 'Roboto, sans-serif',
-};
-
 const containerStyle: React.CSSProperties = {
   backgroundColor: vmTokens.surfaceRaisedBg,
   border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-  borderRadius: 8,
-  padding: 20,
+  borderRadius: 14,
+  padding: 16,
 };
 
 const headerRowStyle: React.CSSProperties = {
@@ -43,14 +35,14 @@ const headerRowStyle: React.CSSProperties = {
 };
 
 const labelStyle: React.CSSProperties = {
-  fontSize: 14,
-  fontWeight: 500,
+  fontSize: 16,
+  fontWeight: 400,
   color: vmTokens.textPrimary,
 };
 
 const valueTextStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: vmTokens.textTertiary,
+  fontSize: 14,
+  color: vmTokens.textSecondary,
 };
 
 const controlRowStyle: React.CSSProperties = {
@@ -63,7 +55,7 @@ const baseButtonStyle: React.CSSProperties = {
   width: 36,
   height: 36,
   borderRadius: 18,
-  background: vmTokens.surfaceRaisedBorder,
+  background: 'var(--control-bg)',
   border: 'none',
   display: 'flex',
   alignItems: 'center',
@@ -86,7 +78,7 @@ const rangeLabelsStyle: React.CSSProperties = {
 };
 
 const rangeTextStyle: React.CSSProperties = {
-  fontSize: 11,
+  fontSize: 12,
   color: vmTokens.textMuted,
 };
 
@@ -106,7 +98,7 @@ export function FontSizeSelector() {
 
   return (
     <section style={sectionStyle}>
-      <h3 style={sectionTitleStyle}>Display</h3>
+      <h2 className="section-label">Display</h2>
       <div style={containerStyle}>
         <div style={headerRowStyle}>
           <span style={labelStyle}>Font size</span>

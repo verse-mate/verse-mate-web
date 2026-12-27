@@ -67,7 +67,7 @@ export default function TopicEventDetailScreen() {
               style={{ backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.divider}` }}
             >
               <div className="flex items-center gap-3">
-                <Trophy size={18} style={{ color: vmTokens.gold }} strokeWidth={1.5} />
+                <Trophy size={18} style={{ color: vmTokens.goldText }} strokeWidth={1.5} />
                 <span className="text-[14px]" style={{ color: vmTokens.textPrimary }}>Most Quoted Verses</span>
               </div>
               <ChevronRight size={18} style={{ color: vmTokens.textTertiary }} />

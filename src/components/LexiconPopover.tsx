@@ -41,7 +41,7 @@ const SECTION_LABEL_STYLE: React.CSSProperties = {
   fontSize: 10,
   fontWeight: 600,
   letterSpacing: '0.08em',
-  color: vmTokens.gold,
+  color: vmTokens.goldText,
   textTransform: 'uppercase',
   marginBottom: 4,
 };
@@ -408,7 +408,7 @@ export default function LexiconPopover({
             {/* Transliteration — the readable form, shown first + larger so
                 non-readers of the original script lead with what they can
                 pronounce. */}
-            <span style={{ fontSize: 16, color: vmTokens.gold, fontWeight: 500 }}>
+            <span style={{ fontSize: 16, color: vmTokens.goldText, fontWeight: 500 }}>
               {renderEntry.translit}
             </span>
             {/* Original-language lemma — the less-readable Greek/Hebrew script,
@@ -440,7 +440,7 @@ export default function LexiconPopover({
                   fontWeight: 600,
                   letterSpacing: '0.06em',
                   textTransform: 'uppercase',
-                  color: vmTokens.gold,
+                  color: vmTokens.goldText,
                   border: `1px solid ${vmTokens.gold}`,
                   borderRadius: 4,
                   padding: '1px 5px',
@@ -510,7 +510,7 @@ export default function LexiconPopover({
                     >
                       {r.lemma}
                     </span>
-                    <span style={{ fontSize: 12, color: vmTokens.gold }}>
+                    <span style={{ fontSize: 12, color: vmTokens.goldText }}>
                       {r.translit}
                     </span>
                   </div>
@@ -602,7 +602,7 @@ export default function LexiconPopover({
                   color: vmTokens.textPrimary,
                   border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
                   borderRadius: 12,
-                  fontFamily: 'Roboto, sans-serif',
+                  fontFamily: 'var(--font-ui)',
                   boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
                 }}
               >
@@ -635,7 +635,7 @@ export default function LexiconPopover({
           backgroundColor: vmTokens.surfaceRaisedBg,
           color: vmTokens.textPrimary,
           border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-          fontFamily: 'Roboto, sans-serif',
+          fontFamily: 'var(--font-ui)',
           // Radix exposes the actual available height after collision detection;
           // capping to it guarantees the popover never overflows the viewport.
           maxHeight: 'var(--radix-popover-content-available-height)',

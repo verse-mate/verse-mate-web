@@ -12,7 +12,7 @@ import { vmTokens } from '@/styles/themeStyles';
  * tell which lines came from the event record and which came from the study.
  */
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /** The labelled inset a step or movement card ends with. */
 export function EventAddendum({
@@ -44,7 +44,7 @@ export function EventAddendum({
           fontWeight: 700,
           letterSpacing: '0.08em',
           textTransform: 'uppercase',
-          color: vmTokens.gold,
+          color: vmTokens.goldText,
           margin: 0,
         }}
       >
@@ -158,7 +158,7 @@ export function EventInsideBadge({ count }: { count?: number }) {
         fontWeight: 700,
         letterSpacing: '0.06em',
         textTransform: 'uppercase',
-        color: vmTokens.gold,
+        color: vmTokens.goldText,
         border: `1px solid ${vmTokens.goldHover}`,
         flexShrink: 0,
       }}

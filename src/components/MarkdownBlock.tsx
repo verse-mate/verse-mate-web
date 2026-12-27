@@ -24,7 +24,7 @@ export default function MarkdownBlock({ text }: Props) {
   const flushPara = () => {
     if (para.length) {
       elements.push(
-        <p key={key++}>{inline(para.join(' '))}</p>
+        <p key={key++} className="mb-3 last:mb-0">{inline(para.join(' '))}</p>
       );
       para = [];
     }
@@ -34,7 +34,7 @@ export default function MarkdownBlock({ text }: Props) {
       elements.push(
         <blockquote
           key={key++}
-          className="border-l-2 border-[#b09a6d] pl-3 italic text-current/90"
+          className="border-l-2 border-gold pl-3 mb-4 last:mb-0 italic text-current/90"
         >
           {inline(quote.join(' '))}
         </blockquote>
@@ -54,13 +54,10 @@ export default function MarkdownBlock({ text }: Props) {
       flushPara();
       flushQuote();
       elements.push(
-        // Match Study panel's cardHeadingTitleStyle so Summary / Detailed
-        // (which also use MarkdownBlock) share the same visual hierarchy
-        // — white bold subheadings, slightly smaller than h4/h5.
         <h6
           key={key++}
-          className="font-semibold mt-4 mb-1"
-          style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 15, lineHeight: '22px', color: vmTokens.textPrimary }}
+          className="font-semibold mt-6 mb-2 first:mt-0"
+          style={{ fontSize: '1em', lineHeight: 1.3, color: vmTokens.textPrimary }}
         >
           {inline(line.replace(/^###\s*/, ''))}
         </h6>
@@ -73,8 +70,8 @@ export default function MarkdownBlock({ text }: Props) {
       elements.push(
         <h5
           key={key++}
-          className="font-semibold mt-5 mb-2"
-          style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary }}
+          className="font-semibold mt-8 mb-2 first:mt-0"
+          style={{ fontSize: 20, lineHeight: '28px', color: vmTokens.textPrimary }}
         >
           {inline(line.replace(/^##\s*/, ''))}
         </h5>
@@ -87,8 +84,8 @@ export default function MarkdownBlock({ text }: Props) {
       elements.push(
         <h4
           key={key++}
-          className="font-semibold mt-5 mb-2"
-          style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 600, fontSize: 17, lineHeight: '24px', color: vmTokens.textPrimary }}
+          className="font-semibold mt-8 mb-2 first:mt-0"
+          style={{ fontSize: 20, lineHeight: '28px', color: vmTokens.textPrimary }}
         >
           {inline(line.replace(/^#\s*/, ''))}
         </h4>
@@ -107,7 +104,7 @@ export default function MarkdownBlock({ text }: Props) {
   flushQuote();
 
   return (
-    <div className="space-y-2 text-foreground leading-relaxed" style={{ fontSize: 'inherit' }}>
+    <div className="text-foreground leading-[1.6]" style={{ fontSize: 'inherit' }}>
       {elements}
     </div>
   );

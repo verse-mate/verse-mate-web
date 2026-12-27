@@ -184,7 +184,7 @@ const App = () => (
               <Route path="/coach/admin/learning/lessons/:id" element={<LearningAdminLessonScreen />} />
               <Route path="/coach/admin/learning/lessons/:id/preview" element={<LearningAdminPreviewScreen />} />
               </Route>
-              <Route path="/menu" element={<MenuScreen />} />
+              <Route path="/menu" element={<MenuScreen behind={<ReadingScreen asBackdrop />} />} />
               <Route path="/menu/settings" element={<SettingsScreen />} />
               <Route path="/menu/about" element={<AboutScreen />} />
               <Route path="/menu/giving" element={<GivingScreen />} />

@@ -24,7 +24,7 @@ import { fetchJesusEventLife } from '@/services/jesusService';
 import type { JesusEventLifePeriod } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * JesusLifeScreen — "Follow His Life".
@@ -130,8 +130,8 @@ export default function JesusLifeScreen() {
                 data-testid="jesus-life-overview-line"
                 style={{
                   fontFamily: FONT,
-                  fontSize: 15,
-                  lineHeight: '23px',
+                  fontSize: 16,
+                  lineHeight: '24px',
                   color: vmTokens.textSecondary,
                 }}
               >
@@ -278,7 +278,7 @@ function PeriodEvents({
                 fontFamily: FONT,
                 fontSize: 13,
                 fontWeight: 500,
-                color: vmTokens.gold,
+                color: vmTokens.goldText,
               }}
             >
               Show all {period.event_count} in {period.name} →
@@ -292,7 +292,6 @@ function PeriodEvents({
             fontFamily: FONT,
             fontSize: 14,
             lineHeight: '21px',
-            fontStyle: 'italic',
             color: vmTokens.textSecondary,
           }}
         >

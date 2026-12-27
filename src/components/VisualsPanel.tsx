@@ -123,7 +123,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
       <div style={{ paddingTop: 32, textAlign: 'center' }}>
         <h2
           style={{
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontWeight: 700,
             fontSize: 20,
             color: vmTokens.textPrimary,
@@ -132,7 +132,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
         >
           Visuals for {book} {chapter}
         </h2>
-        <p style={{ fontFamily: 'Roboto, sans-serif', fontSize: 14, color: vmTokens.textSecondary }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: 14, color: vmTokens.textSecondary }}>
           No curated visuals for this book yet.
         </p>
       </div>
@@ -152,7 +152,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
       >
         <h2
           style={{
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontWeight: 700,
             fontSize: 20,
             lineHeight: '28px',
@@ -170,7 +170,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
             data-testid="copy-visuals-button"
           >
             {copied ? (
-              <Check size={20} color={vmTokens.gold} strokeWidth={2} />
+              <Check size={20} color={vmTokens.goldText} strokeWidth={2} />
             ) : (
               <Copy size={20} color={vmTokens.textPrimary} strokeWidth={1.5} />
             )}
@@ -261,7 +261,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
           <div style={{ textAlign: 'center' }}>
             <div
               style={{
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontWeight: 700,
                 fontSize: 18,
                 color: '#FAF6EA',
@@ -272,7 +272,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
             </div>
             <div
               style={{
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 13,
                 color: 'rgba(250,246,234,0.85)',
               }}
@@ -281,7 +281,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
             </div>
             <div
               style={{
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 11,
                 color: 'rgba(250,246,234,0.75)',
                 marginTop: 4,
@@ -302,7 +302,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
             color: 'rgba(250,246,234,0.9)',
             padding: '2px 8px',
             borderRadius: 4,
-            fontFamily: 'Roboto, sans-serif',
+            fontFamily: 'var(--font-ui)',
             fontSize: 10,
             fontWeight: 500,
             letterSpacing: 0.2,
@@ -375,7 +375,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
                   color: 'rgba(250,246,234,0.9)',
                   padding: '2px 7px',
                   borderRadius: 4,
-                  fontFamily: 'Roboto, sans-serif',
+                  fontFamily: 'var(--font-ui)',
                   fontSize: 10,
                   fontWeight: 500,
                   letterSpacing: 0.2,
@@ -392,7 +392,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
             <div style={{ padding: '8px 12px 10px' }}>
               <div
                 style={{
-                  fontFamily: 'Roboto, sans-serif',
+                  fontFamily: 'var(--font-ui)',
                   fontWeight: 600,
                   fontSize: 13,
                   color: vmTokens.textPrimary,
@@ -416,7 +416,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
           marginTop: 20,
           paddingTop: 10,
           borderTop: `1px solid ${vmTokens.divider}`,
-          fontFamily: 'Roboto, sans-serif',
+          fontFamily: 'var(--font-ui)',
           fontSize: 10.5,
           color: vmTokens.textSecondary,
           lineHeight: '14px',
@@ -479,7 +479,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
                 padding: '10px 16px',
                 background: '#000',
                 color: 'rgba(250,246,234,0.75)',
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 12,
                 textAlign: 'center',
               }}
@@ -489,7 +489,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
                 href={video.page}
                 target="_blank"
                 rel="noopener noreferrer"
-                style={{ color: vmTokens.gold, textDecoration: 'none' }}
+                style={{ color: vmTokens.goldText, textDecoration: 'none' }}
               >
                 BibleProject
               </a>{' '}
@@ -531,7 +531,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
                 style={{
                   flex: 1,
                   minWidth: 0,
-                  fontFamily: 'Roboto, sans-serif',
+                  fontFamily: 'var(--font-ui)',
                   fontWeight: 600,
                   fontSize: 14,
                   color: '#FAF6EA',
@@ -575,7 +575,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    fontFamily: 'Roboto, sans-serif',
+                    fontFamily: 'var(--font-ui)',
                     fontSize: 12,
                     fontWeight: 500,
                     color: '#FAF6EA',
@@ -681,7 +681,7 @@ export default function VisualsPanel({ book, chapter }: Props) {
                 bottom: 10,
                 left: 10,
                 zIndex: 3,
-                fontFamily: 'Roboto, sans-serif',
+                fontFamily: 'var(--font-ui)',
                 fontSize: 10,
                 color: 'rgba(250,246,234,0.85)',
                 background: 'rgba(0,0,0,0.55)',

@@ -94,7 +94,7 @@ so coverage gaps are obvious by comparison.
 | auth/ | login.spec.ts | Providers + email screens, mode toggle, empty/bad creds, happy-path signin |
 | auth/ | logout.spec.ts | Signed-in user logout |
 | auth/ | sso-callback.spec.ts | OAuth callback handler |
-| auth/ | email-screen-back.spec.ts | `login-screen-back`, providers back, providers mode toggle |
+| auth/ | login-navigation.spec.ts | Back, continue without an account, login ↔ create account |
 | bible/ | load-and-navigate.spec.ts | Chapter load, FAB nav, left-boundary, progress bar |
 | bible/ | chapter-picker.spec.ts | BookSelector modal — OT/NT/Topics tabs, search, end-to-end nav |
 | bible/ | verse-actions.spec.ts | Long-press → action sheet, 6 actions, 5 highlight colors (fixme'd) |

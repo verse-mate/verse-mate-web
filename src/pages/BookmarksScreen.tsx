@@ -1,6 +1,7 @@
 import { useApp } from '@/contexts/AppContext';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark, Trash2 } from 'lucide-react';
+import { EmptyState } from '@/components/PageParts';
 import ScreenHeader from '@/components/ScreenHeader';
 import { vmTokens } from '@/styles/themeStyles';
 
@@ -21,92 +22,43 @@ export default function BookmarksScreen() {
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
       <ScreenHeader title="Bookmarks" onBack={() => navigate('/menu')} backTestId="bookmarks-back-button" />
 
-      <div
-        data-testid="bookmarks-list"
-        style={{
-          flex: 1,
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 8,
-          padding: '12px 8px',
-          borderTop: `1px solid ${vmTokens.divider}`,
-          backgroundColor: vmTokens.commentaryBg,
-        }}
-      >
+      <div data-testid="bookmarks-list" className="page-body flex flex-col">
         {state.bookmarks.length === 0 ? (
-          <div
-            data-testid="bookmarks-empty-state"
-            style={{ padding: 16, textAlign: 'center', color: vmTokens.textTertiary, fontStyle: 'italic' }}
-          >
-            <Bookmark size={48} style={{ margin: '0 auto 12px', color: vmTokens.textTertiary }} strokeWidth={1.5} />
-            <p style={{ fontSize: 14 }}>No bookmarks yet</p>
-            <p style={{ fontSize: 12, marginTop: 4, color: vmTokens.textTertiary }}>
-              Long-press a verse to save it here
-            </p>
-          </div>
+          <EmptyState
+            testId="bookmarks-empty-state"
+            icon={<Bookmark size={64} strokeWidth={1.25} />}
+            title={state.isSignedIn ? 'No bookmarked chapters yet' : 'Log in to see your bookmarks'}
+            text={
+              state.isSignedIn
+                ? 'Tap the bookmark icon while reading to save chapters for later.'
+                : 'Save your favorite Bible chapters and find them on every device.'
+            }
+            action={state.isSignedIn ? undefined : { label: 'Log In', onClick: () => navigate('/login') }}
+          />
         ) : (
-          <>
+          <div className="list-cards">
             {state.bookmarks.map(b => (
-              <div
-                key={b.id}
-                data-testid={`bookmark-item-${b.id}`}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  padding: 12,
-                  backgroundColor: vmTokens.surfaceRaisedBg,
-                  border: `1px solid ${vmTokens.divider}`,
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                }}
-              >
-                <button
-                  onClick={() => handleOpen(b.book, b.chapter, b.bookId)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    flex: 1,
-                    textAlign: 'left',
-                    padding: 0,
-                  }}
-                >
-                  <Bookmark size={18} style={{ color: vmTokens.textPrimary }} strokeWidth={1.5} fill="currentColor" />
-                  <span style={{ fontSize: 15, fontWeight: 500, color: vmTokens.textPrimary }}>
+              <div key={b.id} data-testid={`bookmark-item-${b.id}`} className="list-card">
+                <button type="button" onClick={() => handleOpen(b.book, b.chapter, b.bookId)} className="list-card-main">
+                  <Bookmark size={24} color={vmTokens.goldText} strokeWidth={1.5} />
+                  <span>
                     {b.book} {b.chapter}
                     {b.verse ? `:${b.verse}` : ''}
                   </span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => handleDelete(b.id)}
                   aria-label="Remove Bookmark"
                   data-testid={`bookmark-delete-${b.id}`}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    padding: 6,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    borderRadius: '50%',
-                    width: 36,
-                    height: 36,
-                    color: vmTokens.textTertiary,
-                    transition: 'all 0.2s ease',
-                    flexShrink: 0,
-                  }}
+                  className="shrink-0 w-11 h-11 -my-2.5 -mr-3 flex items-center justify-center"
+                  style={{ color: vmTokens.statusError }}
                 >
-                  <Trash2 size={16} strokeWidth={1.5} />
+                  <Trash2 size={20} strokeWidth={1.5} />
                 </button>
               </div>
             ))}
-          </>
+          </div>
         )}
       </div>
     </div>

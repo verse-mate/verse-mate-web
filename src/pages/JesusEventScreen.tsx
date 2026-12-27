@@ -35,7 +35,7 @@ import { fetchJesusEvent } from '@/services/jesusService';
 import { jesusEyebrowStyle } from '@/lib/jesusRows';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * Phone puts the event itself behind the header's Bible pill, exactly as the
@@ -167,9 +167,9 @@ export default function JesusEventScreen() {
               data-testid="jesus-event-title"
               style={{
                 fontFamily: FONT,
-                fontSize: 28,
-                fontWeight: 500,
-                lineHeight: '36px',
+                fontSize: 32,
+                fontWeight: 600,
+                lineHeight: '40px',
                 color: vmTokens.textPrimary,
                 paddingTop: 16,
               }}
@@ -204,9 +204,9 @@ export default function JesusEventScreen() {
               data-testid="jesus-event-title"
               style={{
                 fontFamily: FONT,
-                fontSize: 28,
-                fontWeight: 500,
-                lineHeight: '36px',
+                fontSize: 32,
+                fontWeight: 600,
+                lineHeight: '40px',
                 color: vmTokens.textPrimary,
                 margin: '6px 0 0',
               }}

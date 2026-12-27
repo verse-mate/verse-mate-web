@@ -1,39 +1,13 @@
 /**
  * Theme-aware inline-style helpers.
  *
- * Every screen / overlay in the app uses React inline styles with hardcoded
- * dark hex values (e.g. `background: '#000000'`, `color: '#E7E7E7'`). To
- * support the Settings → Theme dropdown (Auto / Light / Dark) without
- * rewriting every screen as Tailwind classes, those inline values were
- * mechanically swapped to the CSS variables exported from this module.
+ * The values are CSS variables defined in `src/styles/prototype.css`, under
+ * `:root` (light) and `.dark`. They follow the mobile app's palette. AppContext
+ * puts the `dark` class on `<html>`, and `index.html` applies it before React
+ * mounts so there is no flash.
  *
- * The variables themselves are defined in `src/index.css` under `:root` (light)
- * and `.dark { ... }` (dark). The AppContext effect at
- * `src/contexts/AppContext.tsx` toggles the `dark` class on `<html>` based
- * on `state.settings.theme`, and `index.html` pre-applies it inline before
- * React mounts so there's no flash.
- *
- * Token semantics (light → dark):
- *
- *   --vm-page-bg               #FAF6EA → #000000   page / page container background
- *   --vm-chrome-bg             #FAF6EA → #1B1B1B   desktop centering backdrop
- *   --vm-surface-raised-bg     #FFFFFF → #323232   cards, pickers, modals
- *   --vm-surface-raised-border #EDE7D8 → #3a3a3a   borders on raised surfaces
- *   --vm-divider               #EDE7D8 → #323232   dividers / section borders
- *   --vm-text-primary          #1B1B1B → #E7E7E7   primary text
- *   --vm-text-secondary    rgba(27,27,27,0.62) → rgba(231,231,231,0.7)
- *   --vm-text-tertiary     rgba(27,27,27,0.50) → rgba(231,231,231,0.6)
- *   --vm-text-muted        rgba(27,27,27,0.42) → rgba(231,231,231,0.5)
- *   --vm-input-bg              #FFFFFF → #323232   input field background
- *   --vm-input-border          #E8E1CE → #3a3a3a   input field border
- *   --vm-row-selected-bg   rgba(27,27,27,0.05) → rgba(255,255,255,0.05)
- *   --vm-hover-bg              #F4EFE0 → rgba(255,255,255,0.05)
- *   --vm-status-error          #B91C1C → #dc2626   destructive / error text
- *   --vm-status-success        #15803D → #22c55e   saved / success text
- *
- * The brand gold (#B09A6D) is preserved across both themes — reference it
- * via `vmTokens.gold` rather than the inline hex so future tweaks stay in
- * one place.
+ * The brand gold is the same in both themes: use `vmTokens.gold` for fills
+ * and `vmTokens.goldText` for words and icons.
  */
 
 import type { CSSProperties } from 'react';
@@ -57,27 +31,28 @@ export const vmTokens = {
   // Text — prototype's --fg-* family
   textPrimary: 'var(--fg-primary)',
   textSecondary: 'var(--fg-secondary)',
-  textTertiary: 'var(--fg-secondary)', // prototype only has 2 text levels; alias
+  textTertiary: 'var(--fg-muted)',
   textMuted: 'var(--fg-muted)',
 
   // Inputs reuse card surfaces
-  inputBg: 'var(--btn-icon-bg)',
-  inputBorder: 'var(--btn-icon-border)',
+  inputBg: 'var(--float-field)',
+  inputBorder: 'var(--float-field-border)',
   rowSelectedBg: 'rgba(176,154,109,0.10)', // gold-tint per .book-row.active
   hoverBg: 'var(--hover-bg)',
   faintDivider: 'var(--divider)',
 
   // Status
   statusError: 'var(--fg-destructive)',
-  statusSuccess: '#15803D',
+  statusSuccess: 'var(--vm-status-success)',
 
   // Brand constants — identical in both themes per design spec
   gold: 'var(--vm-dust)',
+  /** Gold words and icons: darker than the fill in the light theme, so they read on white */
+  goldText: 'var(--gold-text)',
   goldHover: 'rgba(176,154,109,0.5)',
   goldOnLight: 'var(--fg-on-gold)',
   headerBg: 'var(--bg-header)',
-  headerFg: 'var(--fg-on-dark)',
-  // Pill container — prototype's --pill-bg stays dark on both themes
+  headerFg: 'var(--fg-on-header)',
   pillBg: 'var(--pill-bg)',
 } as const;
 
@@ -93,19 +68,19 @@ export const pageContainerStyle: CSSProperties = {
   // sub-screen) the user wants the same white body, not the cream reading
   // surface. Anchored to commentaryBg so it's white in light + black in dark.
   background: vmTokens.commentaryBg,
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
   color: vmTokens.textPrimary,
 };
 
 export const scrollContainerStyle: CSSProperties = {
   flex: 1,
   overflowY: 'auto',
-  paddingTop: 16,
-  paddingBottom: 32,
+  background: vmTokens.commentaryBg,
+  padding: '16px 0 40px',
 };
 
 export const sectionStyle: CSSProperties = {
-  marginBottom: 24,
+  marginBottom: 32,
   paddingLeft: 16,
   paddingRight: 16,
 };
@@ -113,10 +88,10 @@ export const sectionStyle: CSSProperties = {
 export const sectionLabelStyle: CSSProperties = {
   display: 'block',
   fontSize: 14,
-  fontWeight: 400,
+  lineHeight: '20px',
+  fontWeight: 600,
   color: vmTokens.textSecondary,
-  marginBottom: 12,
-  marginLeft: 4,
+  marginBottom: 8,
 };
 
 // ─── Select / picker controls (Bible Version, Language, Theme dropdowns) ─
@@ -131,9 +106,9 @@ export const selectButtonStyle: CSSProperties = {
   paddingBottom: 12,
   paddingLeft: 16,
   paddingRight: 16,
-  background: vmTokens.surfaceRaisedBg,
-  border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-  borderRadius: 12,
+  background: 'var(--float-field)',
+  border: '1px solid var(--float-field-border)',
+  borderRadius: 14,
   // minHeight (not a fixed height) so a long selected value — e.g. "New
   // American Standard Bible 1995 (NASB1995)" — wraps and grows the row
   // instead of overflowing it and overlapping the section labels above /
@@ -141,7 +116,7 @@ export const selectButtonStyle: CSSProperties = {
   minHeight: 48,
   cursor: 'pointer',
   color: vmTokens.textPrimary,
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
 };
 
 export const selectButtonTextStyle: CSSProperties = {
@@ -157,7 +132,7 @@ export const pickerContainerStyle: CSSProperties = {
   marginTop: 8,
   background: vmTokens.surfaceRaisedBg,
   border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-  borderRadius: 12,
+  borderRadius: 14,
   maxHeight: 300,
   overflow: 'hidden',
 };
@@ -178,7 +153,7 @@ export const pickerItemBaseStyle: CSSProperties = {
   width: '100%',
   textAlign: 'left',
   cursor: 'pointer',
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
 };
 
 // ─── Profile (header card + form fields) ─────────────────────────────────
@@ -187,7 +162,7 @@ export const profileHeaderStyle: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   background: vmTokens.surfaceRaisedBg,
-  borderRadius: 12,
+  borderRadius: 14,
   border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
   padding: 16,
   marginBottom: 16,
@@ -200,38 +175,39 @@ export const profileInfoStyle: CSSProperties = {
 
 export const profileNameStyle: CSSProperties = {
   fontSize: 16,
-  fontWeight: 500,
+  fontWeight: 400,
   color: vmTokens.textPrimary,
   marginBottom: 2,
 };
 
 export const profileSubtextStyle: CSSProperties = {
-  fontSize: 12,
+  fontSize: 14,
   color: vmTokens.textSecondary,
 };
 
 export const profileErrorTextStyle: CSSProperties = {
-  fontSize: 12,
+  fontSize: 14,
   color: vmTokens.statusError,
 };
 
 export const inputLabelStyle: CSSProperties = {
   display: 'block',
-  fontSize: 12,
+  fontSize: 14,
+  lineHeight: '20px',
   color: vmTokens.textSecondary,
-  marginBottom: 6,
-  fontWeight: 500,
+  marginBottom: 8,
+  fontWeight: 400,
 };
 
 export const textInputStyle: CSSProperties = {
   width: '100%',
   background: vmTokens.inputBg,
   border: `1px solid ${vmTokens.inputBorder}`,
-  borderRadius: 8,
+  borderRadius: 14,
   padding: '12px 14px',
   color: vmTokens.textPrimary,
   fontSize: 16,
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
   outline: 'none',
   boxSizing: 'border-box',
 };
@@ -245,14 +221,14 @@ export const fieldGroupStyle: CSSProperties = {
 export const goldOutlineButtonStyle: CSSProperties = {
   width: '100%',
   background: 'transparent',
-  color: vmTokens.gold,
+  color: vmTokens.goldText,
   border: `1px solid ${vmTokens.gold}`,
-  borderRadius: 8,
+  borderRadius: 14,
   padding: '14px 20px',
   fontSize: 16,
   fontWeight: 600,
   cursor: 'pointer',
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
 };
 
 export const destructiveOutlineButtonStyle: CSSProperties = {
@@ -264,24 +240,24 @@ export const destructiveOutlineButtonStyle: CSSProperties = {
   background: 'transparent',
   color: vmTokens.statusError,
   border: `1px solid ${vmTokens.statusError}`,
-  borderRadius: 8,
+  borderRadius: 14,
   padding: '12px 16px',
   fontSize: 16,
   fontWeight: 600,
   cursor: 'pointer',
-  fontFamily: 'Roboto, sans-serif',
+  fontFamily: 'var(--font-ui)',
 };
 
 export const goldFillButtonStyle: CSSProperties = {
   background: vmTokens.gold,
   color: vmTokens.goldOnLight,
   border: 'none',
-  borderRadius: 8,
+  borderRadius: 14,
   padding: '12px 32px',
   fontSize: 16,
   fontWeight: 600,
   cursor: 'pointer',
-  fontFamily: 'Inter, sans-serif',
+  fontFamily: 'var(--font-ui)',
 };
 
 // ─── Picker-item text helpers (used for selected vs unselected rows) ─────
@@ -290,7 +266,7 @@ export function pickerItemTextStyle(isSelected: boolean): CSSProperties {
   return {
     flex: 1,
     fontSize: 16,
-    color: isSelected ? vmTokens.gold : vmTokens.textPrimary,
+    color: isSelected ? vmTokens.goldText : vmTokens.textPrimary,
     fontWeight: isSelected ? 500 : 400,
   };
 }
@@ -312,7 +288,7 @@ export const modalOverlayStyle: CSSProperties = {
 /** Card that the modal content sits in. */
 export const modalCardStyle: CSSProperties = {
   background: vmTokens.surfaceRaisedBg,
-  borderRadius: 12,
+  borderRadius: 14,
   padding: 20,
   width: '100%',
   maxWidth: 400,
@@ -338,7 +314,7 @@ export const modalSubtitleStyle: CSSProperties = {
 /** Inset box that lists the data that will be deleted. */
 export const modalDataListStyle: CSSProperties = {
   background: vmTokens.rowSelectedBg,
-  borderRadius: 8,
+  borderRadius: 14,
   padding: 16,
   marginBottom: 20,
 };
@@ -378,7 +354,7 @@ export const modalCancelButtonStyle: CSSProperties = {
   color: vmTokens.textPrimary,
   padding: '12px 20px',
   border: 'none',
-  borderRadius: 8,
+  borderRadius: 14,
   fontSize: 16,
   fontWeight: 600,
   cursor: 'pointer',
@@ -391,7 +367,7 @@ export const modalDestructiveButtonStyle: CSSProperties = {
   color: '#ffffff',
   padding: '12px 20px',
   border: 'none',
-  borderRadius: 8,
+  borderRadius: 14,
   fontSize: 16,
   fontWeight: 600,
   cursor: 'pointer',
@@ -406,7 +382,7 @@ export const modalWarningBoxStyle: CSSProperties = {
   background: 'rgba(220,38,38,0.08)',
   borderLeft: `4px solid ${vmTokens.statusError}`,
   padding: 16,
-  borderRadius: 8,
+  borderRadius: 14,
   marginBottom: 24,
 };
 

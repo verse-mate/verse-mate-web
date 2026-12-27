@@ -60,7 +60,7 @@ export default function ScreenHeader({ title, onBack, rightAction, backTestId, t
         aria-label="Back"
         data-testid={backTestId || 'screen-header-back-button'}
       >
-        <ArrowLeft size={22} color={vmTokens.headerFg} strokeWidth={2} />
+        <ArrowLeft size={24} color={vmTokens.headerFg} strokeWidth={1.75} />
       </button>
       <h1
         className="sub-screen-title"
@@ -69,7 +69,7 @@ export default function ScreenHeader({ title, onBack, rightAction, backTestId, t
       >
         {title}
       </h1>
-      <div style={{ display: 'flex', alignItems: 'center' }}>
+      <div className="sub-screen-right">
         {rightAction}
       </div>
     </header>

@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { DeleteAccountFinalModal } from '@/components/account/DeleteAccountFinalModal';
 import { DeleteAccountPasswordModal } from '@/components/account/DeleteAccountPasswordModal';
 import { DeleteAccountWarningModal } from '@/components/account/DeleteAccountWarningModal';
+import { Switch } from '@/components/PageParts';
 import ScreenHeader from '@/components/ScreenHeader';
 import { FontSizeSelector } from '@/components/settings/FontSizeSelector';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
@@ -53,7 +54,6 @@ import type { BibleVersion } from '@/services/types';
 import {
   destructiveOutlineButtonStyle,
   fieldGroupStyle,
-  goldFillButtonStyle,
   goldOutlineButtonStyle,
   inputLabelStyle,
   pageContainerStyle,
@@ -465,7 +465,7 @@ export default function SettingsScreen() {
     <div style={pageContainerStyle}>
       <ScreenHeader title="Settings" onBack={handleBackPress} backTestId="settings-back-button" />
 
-      <div className="sub-screen-body" style={scrollContainerStyle}>
+      <div style={scrollContainerStyle}>
         {/* Profile Information — authenticated only */}
         {isAuthenticated && (
           <section style={sectionStyle}>
@@ -616,7 +616,7 @@ export default function SettingsScreen() {
                               alignItems: 'center',
                               gap: 8,
                               fontSize: 16,
-                              color: isSelected ? vmTokens.gold : vmTokens.textPrimary,
+                              color: isSelected ? vmTokens.goldText : vmTokens.textPrimary,
                               fontWeight: isSelected ? 500 : 400,
                             }}
                           >
@@ -638,7 +638,7 @@ export default function SettingsScreen() {
                               </span>
                             )}
                           </span>
-                          {isSelected && <Check size={20} color={vmTokens.gold} />}
+                          {isSelected && <Check size={20} color={vmTokens.goldText} />}
                         </button>
                       );
                     })}
@@ -690,7 +690,7 @@ export default function SettingsScreen() {
                       <span style={pickerItemTextStyle(isSelected)}>
                         {formatLanguageDisplay(language)}
                       </span>
-                      {isSelected && <Check size={20} color={vmTokens.gold} />}
+                      {isSelected && <Check size={20} color={vmTokens.goldText} />}
                     </button>
                   );
                 })}
@@ -705,34 +705,19 @@ export default function SettingsScreen() {
         {/* Verse Insights toggle — available to everyone (no auth needed) */}
         <section style={sectionStyle}>
           <span style={sectionLabelStyle}>Verse Insights</span>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 12,
-              padding: '12px 16px',
-              background: vmTokens.surfaceRaisedBg,
-              border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-              borderRadius: 12,
-            }}
-          >
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ fontSize: 16, color: vmTokens.textPrimary, margin: 0 }}>
-                Verse Insight popup
-              </p>
-              <p style={{ fontSize: 12, color: vmTokens.textSecondary, marginTop: 2 }}>
-                Show AI insights when you tap a verse
-              </p>
+          <div className="info-card">
+            <div className="info-card-row">
+              <p className="info-card-title">Verse Insight popup</p>
+              <Switch
+                value={state.settings.verseInsightsPopup !== false}
+                onChange={(v) =>
+                  dispatch({ type: 'UPDATE_SETTINGS', settings: { verseInsightsPopup: v } })
+                }
+                testId="settings-verse-insights-toggle"
+                label="Toggle Verse Insight popup"
+              />
             </div>
-            <SettingsToggle
-              value={state.settings.verseInsightsPopup !== false}
-              onChange={(v) =>
-                dispatch({ type: 'UPDATE_SETTINGS', settings: { verseInsightsPopup: v } })
-              }
-              testId="settings-verse-insights-toggle"
-              label="Toggle Verse Insight popup"
-            />
+            <p className="info-card-text">Show AI insights when you tap a verse</p>
           </div>
         </section>
 
@@ -755,9 +740,6 @@ export default function SettingsScreen() {
           <section
             style={{
               ...sectionStyle,
-              marginTop: 24,
-              borderTop: `1px solid ${vmTokens.divider}`,
-              paddingTop: 24,
             }}
           >
             <button
@@ -776,38 +758,17 @@ export default function SettingsScreen() {
         {/* Not authenticated CTA */}
         {!isAuthenticated && (
           <section style={sectionStyle}>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '48px 24px',
-                background: vmTokens.surfaceRaisedBg,
-                border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-                borderRadius: 12,
-              }}
-            >
-              <User size={64} color={vmTokens.textMuted} />
-              <p
-                style={{
-                  fontSize: 16,
-                  color: vmTokens.textSecondary,
-                  textAlign: 'center',
-                  marginTop: 16,
-                  marginBottom: 24,
-                  lineHeight: '24px',
-                }}
-              >
-                Sign in to access auto-highlights and profile settings.
+            <div className="info-card flex flex-col items-center text-center">
+              <p className="text-[16px] leading-[24px]">
+                Log in to use auto-highlights and edit your profile.
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/login')}
                 data-testid="settings-sign-in-button"
-                style={goldFillButtonStyle}
+                className="btn-gold mt-4"
               >
-                Sign In
+                Log In
               </button>
             </div>
           </section>
@@ -855,46 +816,5 @@ export default function SettingsScreen() {
         error={deleteError || undefined}
       />
     </div>
-  );
-}
-
-// iOS-style switch matching the toggle used on the Highlights screen: OFF
-// track uses the theme divider so the white knob stays visible; ON track is
-// the gold brand accent.
-function SettingsToggle({
-  value,
-  onChange,
-  testId,
-  label,
-}: {
-  value: boolean;
-  onChange: (v: boolean) => void;
-  testId?: string;
-  label?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!value)}
-      role="switch"
-      aria-checked={value}
-      aria-label={label}
-      data-testid={testId}
-      className="relative w-11 h-6 rounded-full shrink-0 transition-colors"
-      style={{
-        backgroundColor: value ? vmTokens.gold : vmTokens.divider,
-        border: `1px solid ${value ? vmTokens.gold : vmTokens.surfaceRaisedBorder}`,
-      }}
-    >
-      <span
-        className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full transition-transform"
-        style={{
-          transform: value ? 'translateX(20px)' : 'translateX(0)',
-          backgroundColor: '#FFFFFF',
-          border: `1px solid ${vmTokens.surfaceRaisedBorder}`,
-          boxShadow: '0 1px 3px rgba(27,27,27,0.15)',
-        }}
-      />
-    </button>
   );
 }

@@ -10,7 +10,7 @@ interface Props {
 }
 
 /**
- * EditNoteSheet — dark bottom sheet. Figma: 5310:15970.
+ * EditNoteSheet — bottom sheet. Figma: 5310:15970.
  * Title = "{Book} {Chapter}", 3 action tiles (Copy / Share / Delete red),
  * editable textarea preloaded with the note text, gold "Save Note" button,
  * bordered "Cancel" button below.
@@ -72,7 +72,7 @@ export default function EditNoteSheet({ note, onClose }: Props) {
     <>
       <div className="absolute inset-0 z-40 bg-black/60" onClick={onClose} />
       <div
-        className="absolute inset-x-0 bottom-0 z-50 bg-background rounded-t-[24px] border-t border-border safe-bottom animate-slide-up"
+        className="absolute inset-x-0 bottom-0 z-50 bg-float rounded-t-[32px] safe-bottom animate-slide-up"
         role="dialog"
       >
         {/* Drag handle */}
@@ -81,7 +81,7 @@ export default function EditNoteSheet({ note, onClose }: Props) {
         </div>
 
         {/* Title */}
-        <h3 className="text-center text-[18px] text-foreground mt-4 mb-5">
+        <h3 className="text-center text-[20px] leading-[28px] font-semibold text-foreground mt-4 mb-5">
           {note.book} {note.chapter}
         </h3>
 
@@ -103,7 +103,7 @@ export default function EditNoteSheet({ note, onClose }: Props) {
             value={text}
             onChange={e => setText(e.target.value.slice(0, maxChars))}
             rows={5}
-            className="w-full rounded-2xl bg-secondary border border-border px-4 py-3 text-[14px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-[hsl(var(--accent))] resize-none"
+            className="field"
             placeholder="Write your note..."
           />
         </div>
@@ -113,7 +113,7 @@ export default function EditNoteSheet({ note, onClose }: Props) {
           <button
             onClick={handleSave}
             disabled={text.trim().length === 0 || saving}
-            className="w-full h-12 rounded-xl bg-gold text-[#1A1A1A] font-medium text-[15px] disabled:opacity-40"
+            className="btn-gold btn-wide"
           >
             {saving ? 'Saving…' : 'Save Note'}
           </button>
@@ -123,7 +123,7 @@ export default function EditNoteSheet({ note, onClose }: Props) {
         <div className="px-5 pb-6">
           <button
             onClick={onClose}
-            className="w-full h-12 rounded-xl bg-background border border-border text-foreground text-[14px] font-medium"
+            className="btn-quiet btn-wide"
           >
             Cancel
           </button>
@@ -147,14 +147,10 @@ function SheetTile({
   return (
     <button
       onClick={onClick}
-      className={`h-[88px] rounded-2xl border flex flex-col items-center justify-center gap-1.5 ${
-        destructive
-          ? 'bg-[#2a1617] border-[#4d1f22] text-red-400'
-          : 'bg-secondary border-border text-foreground'
-      }`}
+      className={`sheet-tile ${destructive ? 'danger' : ''}`}
     >
       {icon}
-      <span className="text-[13px] font-normal">{label}</span>
+      <span>{label}</span>
     </button>
   );
 }

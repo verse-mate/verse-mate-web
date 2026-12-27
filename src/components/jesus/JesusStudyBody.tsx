@@ -43,7 +43,7 @@ import type { JesusEventDetail, JesusReveal } from '@/services/types';
 import { vmTokens } from '@/styles/themeStyles';
 import type { InductiveStudy } from '@versemate/studies';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * The Study tab for a Jesus event — the full Precept inductive study, scoped
@@ -325,7 +325,7 @@ export default function JesusStudyBody({ detail }: { detail: JesusEventDetail })
           style={{
             fontFamily: FONT,
             fontSize: 14,
-            color: vmTokens.gold,
+            color: vmTokens.goldText,
             background: 'none',
             border: 'none',
             cursor: 'pointer',
@@ -437,7 +437,7 @@ export default function JesusStudyBody({ detail }: { detail: JesusEventDetail })
                     fontWeight: 700,
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase',
-                    color: vmTokens.gold,
+                    color: vmTokens.goldText,
                     margin: '0 0 5px',
                   }}
                 >
@@ -684,7 +684,7 @@ function EventSetting({ detail }: { detail: JesusEventDetail }) {
               fontWeight: 700,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: vmTokens.gold,
+              color: vmTokens.goldText,
             }}
           >
             {row.label}

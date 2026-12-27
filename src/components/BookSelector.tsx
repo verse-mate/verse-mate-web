@@ -102,12 +102,12 @@ const TOPIC_CATEGORIES: { key: TopicCategory; label: string }[] = [
 export default function BookSelector({ onClose, onSelect, initialTab, initialQuery, compact }: Props) {
   // Header top padding: full-screen honors the notch inset (min 48px); the
   // compact modal drops it to 4px since there's no status bar to clear.
-  const headerPadTop = compact ? 4 : 'max(env(safe-area-inset-top, 0px), 48px)';
+  const headerPadTop = compact ? 4 : 'max(env(safe-area-inset-top, 0px), 16px)';
   // Trimmed type scale + row heights for the compact modal.
-  const titleSize = compact ? 16 : 18;
+  const titleSize = compact ? 16 : 20;
   const rowText = compact ? 'text-[14px]' : 'text-[16px]';
-  const bookRowH = compact ? 'h-[48px]' : 'h-[56px]';
-  const recentRowH = compact ? 'h-[44px]' : 'h-[52px]';
+  const bookRowH = compact ? 'h-[44px]' : 'h-[48px]';
+  const recentRowH = compact ? 'h-[44px]' : 'h-[48px]';
   const navigate = useNavigate();
   const location = useLocation();
   const { state } = useApp();
@@ -477,7 +477,9 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
   // Chapter picker view
   if (selectedBookObj) {
     return (
-      <div data-testid="bible-navigation-modal-chapters" data-nosnippet className="absolute inset-0 z-50 bg-background flex flex-col items-center animate-fade-in text-foreground">
+      <>
+      {!compact && <div className="scrim" aria-hidden="true" onClick={onClose} />}
+      <div data-testid="bible-navigation-modal-chapters" data-nosnippet className={`${compact ? 'absolute inset-0 z-50' : 'nav-drawer'} bg-float flex flex-col items-center animate-fade-in text-foreground`}>
         <header
           className="shrink-0 safe-top w-full max-w-[680px]"
           style={{ paddingTop: headerPadTop }}
@@ -491,7 +493,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
             >
               <ArrowLeft size={22} className="text-foreground" strokeWidth={2} />
             </button>
-            <h2 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 500, fontSize: titleSize, lineHeight: '24px', letterSpacing: '-0.01em' }}>{selectedBook}</h2>
+            <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: titleSize, lineHeight: '24px', letterSpacing: 0 }}>{selectedBook}</h2>
           </div>
         </header>
 
@@ -503,25 +505,29 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                 key={ch}
                 onClick={() => onSelect(selectedBookObj.name, ch, selectedBookObj.bookId)}
                 data-testid={`chapter-${ch}`}
-                className="h-12 rounded-xl bg-secondary border border-border text-foreground text-[14px] font-medium"
+                className="h-12 rounded-[14px] bg-control text-foreground text-[16px]"
               >
                 {ch}
               </button>
             ))}
           </div>
         </div>
+        {!compact && <div className="nav-drawer-handle" aria-hidden="true" />}
       </div>
+      </>
     );
   }
 
   return (
+    <>
+    {!compact && <div className="scrim" aria-hidden="true" onClick={onClose} />}
     <div
       ref={rootRef}
       onTouchMove={compact ? dismissKeyboard : undefined}
       data-testid="bible-navigation-modal"
       data-nosnippet
-      className={`absolute inset-0 z-50 bg-background flex flex-col items-center animate-fade-in text-foreground ${
-        compact ? 'overflow-y-auto' : ''
+      className={`bg-float flex flex-col items-center animate-fade-in text-foreground ${
+        compact ? 'absolute inset-0 z-50 overflow-y-auto' : `nav-drawer ${searchMode ? 'is-full' : ''}`
       }`}
       style={compact && keyboardOverlap ? { paddingBottom: keyboardOverlap } : undefined}
     >
@@ -549,23 +555,23 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
               >
                 <ArrowLeft size={22} className="text-foreground" strokeWidth={2} />
               </button>
-              <h2 style={{ fontFamily: 'Roboto, sans-serif', fontWeight: 500, fontSize: titleSize, lineHeight: '24px', letterSpacing: '-0.01em' }}>Search</h2>
+              <h2 style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, fontSize: titleSize, lineHeight: '24px', letterSpacing: 0 }}>Search</h2>
             </div>
           </header>
 
           {/* Segmented tabs */}
           <div className="px-4 pt-2 w-full max-w-[680px]">
-            <div className="flex items-center gap-0.5 rounded-full bg-secondary p-1">
+            <div className="flex items-center gap-0.5 rounded-full bg-control p-1">
               {(['OT', 'NT', 'Jesus', 'Topics'] as Tab[]).map(t => {
                 const label =
                   t === 'OT'
                     ? roomForLongLabels
                       ? 'Old Testament'
-                      : 'OT'
+                      : 'Old'
                     : t === 'NT'
                       ? roomForLongLabels
                         ? 'New Testament'
-                        : 'NT'
+                        : 'New'
                       : t;
                 const testId =
                   t === 'OT'
@@ -587,15 +593,15 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                     // label width and only the leftover space is split evenly.
                     // Equal-width tabs crowded "Old Testament" and "New Testament"
                     // together while padding out "Jesus" / "Topics".
-                    className={`flex-auto ${compact ? 'h-9 px-2' : 'h-10 px-2.5'} rounded-full transition-colors ${
-                      tab === t ? 'bg-gold text-[#1A1A1A]' : 'text-foreground/80'
+                    className={`flex-auto h-9 px-2 rounded-full transition-colors ${
+                      tab === t ? 'bg-gold text-ongold' : 'text-foreground'
                     }`}
                     style={{
-                      fontFamily: 'Roboto, sans-serif',
+                      fontFamily: 'var(--font-ui)',
                       fontWeight: 400,
                       // Four tabs share the row, so the type scale drops a step
                       // from the previous three-tab layout.
-                      fontSize: compact ? 12 : 13,
+                      fontSize: 14,
                       lineHeight: '24px',
                       whiteSpace: 'nowrap',
                     }}
@@ -610,7 +616,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
           {/* Topic category pills (only on Topics tab) — Events / Prophecies / Parables / Themes */}
           {tab === 'Topics' && (
             <div className="px-4 pt-2 w-full max-w-[680px]">
-              <div className="flex items-center gap-1 rounded-full bg-secondary p-1">
+              <div className="flex items-center gap-1 rounded-full bg-control p-1">
                 {TOPIC_CATEGORIES.map(c => {
                   const active = topicCategory === c.key;
                   return (
@@ -623,10 +629,10 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                       data-testid={`topic-category-${c.key.toLowerCase()}`}
                       aria-pressed={active}
                       className={`flex-1 h-8 rounded-full transition-colors ${
-                        active ? 'bg-gold text-[#1A1A1A]' : 'text-foreground/80'
+                        active ? 'bg-gold text-ongold' : 'text-foreground'
                       }`}
                       style={{
-                        fontFamily: 'Roboto, sans-serif',
+                        fontFamily: 'var(--font-ui)',
                         fontWeight: active ? 500 : 400,
                         fontSize: 13,
                         lineHeight: '20px',
@@ -660,7 +666,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
         >
           <ArrowLeft size={22} className="text-foreground shrink-0" strokeWidth={2} />
         </button>
-        <div className={`flex flex-1 items-center gap-2 ${compact ? 'h-10' : 'h-12'} px-4 rounded-full bg-secondary border border-border`}>
+        <div className={`flex flex-1 items-center gap-2 ${compact ? 'h-10' : 'h-12'} px-4 rounded-full field-pill`}>
           <Search size={18} className="text-muted-foreground" strokeWidth={2} />
           <input
             ref={searchInputRef}
@@ -698,7 +704,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
             className="flex-1 bg-transparent text-foreground placeholder:text-muted-foreground focus:outline-none"
             // iOS Safari zooms the page in when an input under 16px gets
             // focus; keep touch screens at 16px so it doesn't.
-            style={{ fontFamily: 'Roboto, sans-serif', fontSize: hasCoarsePointer ? 16 : 14, lineHeight: '24px' }}
+            style={{ fontFamily: 'var(--font-ui)', fontSize: hasCoarsePointer ? 16 : 14, lineHeight: '24px' }}
           />
         </div>
       </div>
@@ -826,7 +832,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
             )}
             {filteredBooks.length > 0 && (
               <>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground/70 pt-4 pb-1">
+                <p className="eyebrow pt-4 pb-1">
                   Books
                 </p>
                 {filteredBooks.map(b => {
@@ -870,7 +876,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
             {/* Recents (only when no active query) */}
             {!query && recents.length > 0 && (
               <>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground/70 text-center py-3 border-t border-border">
+                <p className="eyebrow text-center py-3 border-t border-border">
                   Recents
                 </p>
                 {recents.map(b => {
@@ -884,7 +890,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                     >
                       <span
                         className={`${rowText} text-left ${
-                          isCurrent ? 'text-gold font-medium' : 'text-foreground'
+                          isCurrent ? 'text-gold' : 'text-foreground'
                         }`}
                       >
                         {b.name}
@@ -893,7 +899,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                     </button>
                   );
                 })}
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground/70 text-center py-3 border-t border-border">
+                <p className="eyebrow text-center py-3 border-t border-border">
                   All Books
                 </p>
               </>
@@ -909,7 +915,7 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
                 >
                   <span
                     className={`${rowText} text-left ${
-                      isCurrent ? 'text-gold font-medium' : 'text-foreground'
+                      isCurrent ? 'text-gold' : 'text-foreground'
                     }`}
                   >
                     {b.name}
@@ -923,7 +929,9 @@ export default function BookSelector({ onClose, onSelect, initialTab, initialQue
           <EmptyState query={query} loading={allBooks.length === 0 && !query} what="books" />
         )}
       </div>
+      {!compact && !searchMode && <div className="nav-drawer-handle" aria-hidden="true" />}
     </div>
+    </>
   );
 }
 

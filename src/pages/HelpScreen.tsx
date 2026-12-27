@@ -46,17 +46,17 @@ export default function HelpScreen() {
     <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
       <ScreenHeader title="Help & Feedback" onBack={() => navigate('/menu')} />
 
-      <div className="sub-screen-body flex-1 px-5 pb-8" style={{ backgroundColor: vmTokens.commentaryBg }}>
+      <div className="page-body">
         {(formState === 'form' || formState === 'error') && (
           <>
-            <h2 className="text-[22px] font-bold mt-2" style={{ color: vmTokens.textPrimary }}>How can we help?</h2>
-            <p className="text-[14px] mt-2 leading-relaxed" style={{ color: vmTokens.textTertiary }}>
+            <h2 className="text-[24px] leading-[32px] font-semibold">How can we help?</h2>
+            <p className="text-[16px] leading-[24px] mt-2" style={{ color: vmTokens.textSecondary }}>
               Select a topic and tell us what happened. We read every message.
             </p>
 
             {formState === 'error' && (
-              <div className="mt-4 px-4 py-3 rounded-xl" style={{ backgroundColor: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)' }}>
-                <p className="text-[14px]" style={{ color: '#ef4444' }}>
+              <div role="alert" className="info-card mt-4">
+                <p style={{ color: vmTokens.statusError }}>
                   Something went wrong. Please try again.
                 </p>
               </div>
@@ -64,21 +64,18 @@ export default function HelpScreen() {
 
             {/* Topic */}
             <div className="mt-6">
-              <label className="text-[13px]" style={{ color: vmTokens.textTertiary }}>
-                Topic<span className="text-red-400 ml-0.5">*</span>
-              </label>
+              <span className="field-label">Topic</span>
               <button
                 onClick={() => setShowTopicPicker(v => !v)}
-                className="mt-1.5 w-full h-[56px] px-4 rounded-xl flex items-center justify-between"
-                style={{ backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.divider}` }}
+                className="field flex items-center justify-between"
               >
-                <span className="text-[15px]" style={{ color: topic ? vmTokens.textPrimary : vmTokens.textMuted }}>
+                <span style={{ color: topic ? vmTokens.textPrimary : vmTokens.textMuted }}>
                   {topic || 'Select a topic'}
                 </span>
-                <ChevronDown size={18} style={{ color: vmTokens.textTertiary }} />
+                <ChevronDown size={20} color={vmTokens.textSecondary} />
               </button>
               {showTopicPicker && (
-                <div className="mt-2 rounded-xl overflow-hidden" style={{ backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.divider}` }}>
+                <div className="mt-2 rounded-[14px] overflow-hidden" style={{ backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.surfaceRaisedBorder}` }}>
                   {TOPICS.map(t => (
                     <button
                       key={t}
@@ -86,7 +83,7 @@ export default function HelpScreen() {
                         setTopic(t);
                         setShowTopicPicker(false);
                       }}
-                      className="w-full text-left px-4 py-3 text-[14px]"
+                      className="w-full text-left px-4 py-3 text-[16px]"
                       style={{ color: vmTokens.textPrimary }}
                     >
                       {t}
@@ -98,13 +95,13 @@ export default function HelpScreen() {
 
             {/* Message */}
             <div className="mt-5">
-              <label className="text-[13px]" style={{ color: vmTokens.textTertiary }}>Your message</label>
+              <label htmlFor="help-message" className="field-label">Your message</label>
               <textarea
+                id="help-message"
                 value={message}
                 onChange={e => setMessage(e.target.value)}
                 rows={5}
-                className="mt-1.5 w-full rounded-xl px-4 py-3 text-[14px] focus:outline-none focus:ring-2 focus:ring-[#B09A6D] resize-none"
-                style={{ backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.divider}`, color: vmTokens.textPrimary }}
+                className="field"
                 placeholder="Describe the issue..."
               />
             </div>
@@ -120,9 +117,9 @@ export default function HelpScreen() {
 
         {formState === 'success' && (
           <div className="flex-1 flex flex-col items-center justify-center pt-20 text-center">
-            <CheckCircle size={72} style={{ color: vmTokens.gold }} strokeWidth={1.5} />
-            <p className="text-[15px] mt-5" style={{ color: vmTokens.textPrimary }}>Message sent.</p>
-            <p className="text-[14px] mt-2" style={{ color: vmTokens.textTertiary }}>
+            <CheckCircle size={72} style={{ color: vmTokens.goldText }} strokeWidth={1.5} />
+            <p className="text-[20px] leading-[28px] font-semibold mt-5" style={{ color: vmTokens.textPrimary }}>Message sent.</p>
+            <p className="text-[16px] leading-[24px] mt-2" style={{ color: vmTokens.textSecondary }}>
               Thanks for reaching out — we read every message and will get back to you if needed.
             </p>
           </div>
@@ -130,12 +127,11 @@ export default function HelpScreen() {
       </div>
 
       {formState !== 'submitting' && (
-        <div className="shrink-0 px-5 pb-6 safe-bottom" style={{ backgroundColor: vmTokens.commentaryBg }}>
+        <div className="shrink-0 px-4 pb-6 safe-bottom" style={{ backgroundColor: vmTokens.commentaryBg }}>
           {formState === 'success' ? (
             <button
               onClick={() => navigate('/menu')}
-              className="w-full h-12 rounded-xl font-medium text-[15px]"
-              style={{ backgroundColor: vmTokens.gold, color: vmTokens.goldOnLight }}
+              className="btn-gold btn-wide"
             >
               Done
             </button>
@@ -143,8 +139,7 @@ export default function HelpScreen() {
             <button
               onClick={handleSubmit}
               disabled={!canSubmit}
-              className="w-full h-12 rounded-xl font-medium text-[15px] disabled:opacity-40"
-              style={{ backgroundColor: vmTokens.gold, color: vmTokens.goldOnLight }}
+              className="btn-gold btn-wide"
             >
               {formState === 'error' ? 'Try Again' : 'Send'}
             </button>

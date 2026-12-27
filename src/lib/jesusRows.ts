@@ -7,7 +7,7 @@ import { vmTokens } from '@/styles/themeStyles';
  * working.
  */
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * One row of a list of places to open — the shape the Topics list and the book
@@ -25,18 +25,18 @@ export const jesusRowStyle: CSSProperties = {
 };
 
 /**
- * A quoted saying inside a row — the By Line verse quote: serif italic behind a
- * gold rule. Fixed size, because rows are chrome, not reading text.
+ * A quoted saying inside a row — the By Line verse quote: italic behind a gold
+ * rule. Fixed size, because rows are chrome, not reading text.
  */
 export const jesusQuoteStyle: CSSProperties = {
   margin: '8px 0 0',
   padding: '2px 0 2px 14px',
   borderLeft: `3px solid ${vmTokens.gold}`,
-  fontFamily: "'Roboto Serif', Georgia, serif",
+  fontFamily: 'var(--font-ui)',
   fontSize: 15,
   lineHeight: '23px',
   fontStyle: 'italic',
-  fontWeight: 300,
+  fontWeight: 400,
   color: vmTokens.textPrimary,
 };
 
@@ -44,10 +44,10 @@ export const jesusQuoteStyle: CSSProperties = {
 export const jesusEyebrowStyle: CSSProperties = {
   fontFamily: FONT,
   fontSize: 12,
-  fontWeight: 700,
+  fontWeight: 600,
   letterSpacing: '0.08em',
   textTransform: 'uppercase',
-  color: vmTokens.gold,
+  color: vmTokens.goldText,
 };
 
 /**

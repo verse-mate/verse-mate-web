@@ -3,11 +3,10 @@
  *
  * Every Jesus screen is a list of the same row, so the row lives here once:
  * the hub, the kind/theme/study lists, the chronological walk and the "read
- * next" list on an entry all render it. The pieces follow the web design
- * system — lists of places to open are divider rows (the Topics list and the
- * book selector), chips are the app's small pills, section labels are the
- * sidebar's — and style inline off `vmTokens` so the Settings → Theme switch
- * applies without a per-screen dark-mode pass.
+ * next" list on an entry all render it. The pieces look like the mobile app's:
+ * places to open are cards, events are divider rows, chips are grey pills. They
+ * style inline off `vmTokens`, so the Settings → Theme switch applies without a
+ * per-screen dark-mode pass.
  */
 
 import type { CSSProperties, ReactNode } from 'react';
@@ -19,7 +18,7 @@ import { jesusHeadline, jesusQuoteStyle, jesusRowStyle } from '@/lib/jesusRows';
 import { buildJesusEntryUrl, jesusTestId } from '@/lib/jesusSlugs';
 import { vmTokens } from '@/styles/themeStyles';
 
-const FONT = 'Roboto, sans-serif';
+const FONT = 'var(--font-ui)';
 
 /**
  * The column a Jesus screen sits in on the split layout — the reading column's
@@ -48,7 +47,7 @@ export function JesusRowIndex({ n }: { n: number }) {
   );
 }
 
-/** Section label above a group of rows ("Explore by Topic") — the sidebar's "OLD TESTAMENT". */
+/** Heading above a group of cards ("Explore by Topic"). */
 export function JesusSectionLabel({
   children,
   action,
@@ -63,17 +62,16 @@ export function JesusSectionLabel({
         alignItems: 'baseline',
         justifyContent: 'space-between',
         gap: 12,
-        margin: '28px 0 8px',
+        margin: '32px 0 8px',
       }}
     >
       <h2
         style={{
           fontFamily: FONT,
-          fontSize: 13,
-          fontWeight: 700,
-          letterSpacing: '0.5px',
-          textTransform: 'uppercase',
-          color: vmTokens.textSecondary,
+          fontSize: 20,
+          lineHeight: '28px',
+          fontWeight: 600,
+          color: vmTokens.textPrimary,
         }}
       >
         {children}
@@ -90,9 +88,9 @@ export function JesusCount({ count }: { count: number }) {
     <span
       style={{
         fontFamily: FONT,
-        fontSize: 12,
+        fontSize: 14,
         lineHeight: '20px',
-        color: vmTokens.textSecondary,
+        color: vmTokens.textTertiary,
         whiteSpace: 'nowrap',
         fontVariantNumeric: 'tabular-nums',
       }}
@@ -148,11 +146,12 @@ export function JesusReferencePills({
           fontFamily: FONT,
           fontSize: 12,
           lineHeight: '18px',
-          padding: '4px 12px',
+          height: 24,
+          padding: '0 8px',
           borderRadius: 999,
-          border: `1px solid ${vmTokens.divider}`,
-          backgroundColor: vmTokens.surfaceRaisedBg,
-          color: vmTokens.textPrimary,
+          border: 'none',
+          backgroundColor: vmTokens.pillBg,
+          color: vmTokens.textSecondary,
         };
 
         return onOpenReference ? (
@@ -259,7 +258,7 @@ export function JesusEntryCard({
                 cursor: 'pointer',
                 fontFamily: FONT,
                 fontSize: 16,
-                fontWeight: 500,
+                fontWeight: 600,
                 lineHeight: '24px',
                 color: vmTokens.textPrimary,
               }}
@@ -308,10 +307,7 @@ export function JesusEntryCard({
   );
 }
 
-/**
- * A navigation row: title, blurb, count, chevron — the book selector's Jesus
- * row, with the blurb the overview ships for every kind as a second line.
- */
+/** A card that opens a list: title, blurb, count and chevron. */
 export function JesusNavCard({
   title,
   blurb,
@@ -326,10 +322,7 @@ export function JesusNavCard({
   count?: number;
   onClick: () => void;
   testId?: string;
-  /**
-   * The lead row ("Follow His Life"). It keeps the row shape and carries its
-   * gold icon; gold stays an accent, never a container.
-   */
+  /** The lead card ("Follow His Life"): a gold wash instead of grey. */
   emphasis?: boolean;
   icon?: ReactNode;
 }) {
@@ -340,16 +333,20 @@ export function JesusNavCard({
       data-testid={testId}
       data-emphasis={emphasis || undefined}
       style={{
-        ...jesusRowStyle,
-        minHeight: 56,
-        padding: '12px 0',
+        width: '100%',
+        padding: '12px 16px',
         display: 'flex',
         alignItems: 'center',
-        gap: 12,
+        gap: 8,
+        border: 'none',
+        borderRadius: 14,
+        textAlign: 'left',
+        cursor: 'pointer',
+        backgroundColor: emphasis ? 'var(--gold-tint)' : vmTokens.surfaceRaisedBg,
       }}
     >
       {icon && (
-        <span style={{ color: vmTokens.gold, display: 'flex', flexShrink: 0 }}>
+        <span style={{ color: vmTokens.goldText, display: 'flex', justifyContent: 'center', width: 24, flexShrink: 0 }}>
           {icon}
         </span>
       )}
@@ -372,9 +369,9 @@ export function JesusNavCard({
               display: 'block',
               marginTop: 2,
               fontFamily: FONT,
-              fontSize: 13,
+              fontSize: 14,
               lineHeight: '20px',
-              color: vmTokens.textSecondary,
+              color: vmTokens.textTertiary,
             }}
           >
             {blurb}
@@ -382,15 +379,12 @@ export function JesusNavCard({
         )}
       </span>
       <JesusCount count={count ?? 0} />
-      <ChevronRight size={18} style={{ color: vmTokens.textTertiary, flexShrink: 0 }} />
+      <ChevronRight size={20} style={{ color: vmTokens.textSecondary, flexShrink: 0 }} />
     </button>
   );
 }
 
-/**
- * A chip — the app's small pill (search filters, reference pills): radius full,
- * card surface with a hairline, gold fill when active.
- */
+/** A chip: a 32px grey pill, gold when active. */
 export function JesusPill({
   label,
   count,
@@ -414,15 +408,16 @@ export function JesusPill({
         display: 'inline-flex',
         alignItems: 'center',
         gap: 6,
-        padding: '5px 12px',
+        height: 32,
+        padding: '0 12px',
         borderRadius: 999,
         fontFamily: FONT,
-        fontSize: 13,
+        fontSize: 14,
         lineHeight: '20px',
-        fontWeight: active ? 500 : 400,
+        fontWeight: active ? 500 : 'var(--label-weight)',
         cursor: 'pointer',
-        backgroundColor: active ? vmTokens.gold : vmTokens.surfaceRaisedBg,
-        border: `1px solid ${active ? vmTokens.gold : vmTokens.divider}`,
+        backgroundColor: active ? vmTokens.gold : vmTokens.pillBg,
+        border: 'none',
         color: active ? vmTokens.goldOnLight : vmTokens.textPrimary,
       }}
     >
@@ -466,7 +461,6 @@ export function JesusEmpty({ label }: { label: string }) {
         fontFamily: FONT,
         fontSize: 14,
         lineHeight: '21px',
-        fontStyle: 'italic',
         textAlign: 'center',
         padding: '32px 0',
         color: vmTokens.textSecondary,
@@ -497,9 +491,9 @@ export function JesusPageTitle({
       data-testid={testId}
       style={{
         fontFamily: FONT,
-        fontSize: 28,
-        fontWeight: 500,
-        lineHeight: '36px',
+        fontSize: 32,
+        fontWeight: 600,
+        lineHeight: '40px',
         color: vmTokens.textPrimary,
         margin: '0 0 8px',
       }}
@@ -544,7 +538,7 @@ export function JesusPageBody({
           margin: '0 auto',
           // Split: the reading column's own padding (.reading-inner, 32 / 96).
           // Phone: the app's 16px gutter.
-          padding: wide ? '32px 0 96px' : '8px 16px 40px',
+          padding: wide ? '32px 0 96px' : '16px 16px 40px',
         }}
       >
         {children}

@@ -26,14 +26,14 @@ export default function TopicsScreen() {
       <ScreenHeader title="Topics" onBack={() => navigate('/read')} />
 
       {/* Search */}
-      <div className="px-4 pt-1" style={{ backgroundColor: vmTokens.commentaryBg }}>
-        <div className="flex items-center gap-2 h-12 px-4 rounded-full" style={{ backgroundColor: vmTokens.surfaceRaisedBg, border: `1px solid ${vmTokens.divider}` }}>
-          <Search size={18} style={{ color: vmTokens.textTertiary }} strokeWidth={2} />
+      <div className="px-4 pt-4" style={{ backgroundColor: vmTokens.commentaryBg }}>
+        <div className="flex items-center gap-2 h-12 px-4 rounded-full" style={{ backgroundColor: vmTokens.inputBg, border: `1px solid ${vmTokens.inputBorder}` }}>
+          <Search size={20} style={{ color: vmTokens.textTertiary }} strokeWidth={2} />
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Search..."
-            className="flex-1 bg-transparent text-[15px] focus:outline-none"
+            className="flex-1 bg-transparent text-[16px] focus:outline-none"
             style={{ color: vmTokens.textPrimary }}
           />
         </div>

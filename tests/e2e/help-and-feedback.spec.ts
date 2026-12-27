@@ -56,7 +56,7 @@ async function ensureSignedIn(page: Parameters<typeof LoginPage>[0]['page'], ema
   await openMenu(page);
 
   const loginItem = page.getByTestId('menu-item-login')
-    .or(page.getByRole('button', { name: /^sign in$/i }));
+    .or(page.getByRole('button', { name: /^(sign|log) in$/i }));
   const logoutItem = page.getByTestId('menu-item-logout')
     .or(page.getByRole('button', { name: /^sign out$/i }));
 
@@ -78,11 +78,6 @@ async function ensureSignedIn(page: Parameters<typeof LoginPage>[0]['page'], ema
   await loginItem.click();
   await page.waitForLoadState('networkidle', { timeout: 12_000 }).catch(() => {});
 
-  // Providers screen → Continue with Email (testid absent on older staging builds)
-  await page.getByTestId('login-email-button')
-    .or(page.getByRole('button', { name: /continue with email/i }))
-    .click();
-
   // Email/password form
   await page.getByTestId('login-email')
     .or(page.locator('input[type="email"]'))
@@ -92,7 +87,7 @@ async function ensureSignedIn(page: Parameters<typeof LoginPage>[0]['page'], ema
     .or(page.locator('input[type="password"]'))
     .fill(password);
   await page.getByTestId('login-submit')
-    .or(page.getByRole('button', { name: /^sign in$/i }))
+    .or(page.getByRole('button', { name: /^(sign|log) in$/i }))
     .click();
 
   await expect

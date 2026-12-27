@@ -64,18 +64,13 @@ setup('authenticate', async ({ page, context }) => {
 
   // Click Sign In from within the menu. On staging the SPA may trigger a full page reload
   // which the CDN 307s back to /; React then re-mounts and client-side routes to /login.
-  // Wait up to 15 s for the login providers screen to appear.
+  // Wait up to 15 s for the login page to appear.
   const loginItem = page.getByTestId('menu-item-login')
-    .or(page.getByRole('button', { name: /^sign in$/i }));
+    .or(page.getByRole('button', { name: /^(sign|log) in$/i }));
   await loginItem.click();
   await page.waitForLoadState('networkidle', { timeout: 12_000 }).catch(() => {});
 
-  // Providers screen → Continue with Email
-  await page.getByTestId('login-email-button')
-    .or(page.getByRole('button', { name: /continue with email/i }))
-    .click();
-
-  // Email/password screen
+  // Email/password form
   await page.getByTestId('login-email')
     .or(page.locator('input[type="email"]'))
     .or(page.getByPlaceholder(/example\.com/i))
@@ -84,7 +79,7 @@ setup('authenticate', async ({ page, context }) => {
     .or(page.locator('input[type="password"]'))
     .fill(TEST_PASSWORD);
   await page.getByTestId('login-submit')
-    .or(page.getByRole('button', { name: /^sign in$/i }))
+    .or(page.getByRole('button', { name: /^(sign|log) in$/i }))
     .click();
 
   await expect

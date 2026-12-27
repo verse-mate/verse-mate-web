@@ -10,7 +10,7 @@ interface Props {
 }
 
 /**
- * NoteOptionsSheet — dark bottom sheet. Figma: 5310:16518.
+ * NoteOptionsSheet — bottom sheet. Figma: 5310:16518.
  * Title "Notes Options", 4 square tiles (Copy / Share / Edit / Delete red),
  * bordered Cancel row below. Title centered, no icons except the tiles.
  */
@@ -46,7 +46,7 @@ export default function NoteOptionsSheet({ note, onClose, onEdit }: Props) {
     <>
       <div className="absolute inset-0 z-40 bg-black/60" onClick={onClose} />
       <div
-        className="absolute inset-x-0 bottom-0 z-50 bg-background rounded-t-[24px] border-t border-border safe-bottom animate-slide-up"
+        className="absolute inset-x-0 bottom-0 z-50 bg-float rounded-t-[32px] safe-bottom animate-slide-up"
         role="dialog"
       >
         {/* Drag handle */}
@@ -55,7 +55,7 @@ export default function NoteOptionsSheet({ note, onClose, onEdit }: Props) {
         </div>
 
         {/* Title */}
-        <h3 className="text-center text-[18px] text-foreground mt-4 mb-5">
+        <h3 className="text-center text-[20px] leading-[28px] font-semibold text-foreground mt-4 mb-5">
           Notes Options
         </h3>
 
@@ -83,7 +83,7 @@ export default function NoteOptionsSheet({ note, onClose, onEdit }: Props) {
         <div className="px-5 pt-5 pb-6">
           <button
             onClick={onClose}
-            className="w-full h-12 rounded-xl bg-background border border-border text-foreground text-[14px] font-medium"
+            className="btn-quiet btn-wide"
           >
             Cancel
           </button>
@@ -107,14 +107,10 @@ function SheetTile({
   return (
     <button
       onClick={onClick}
-      className={`h-[88px] rounded-2xl border flex flex-col items-center justify-center gap-1.5 ${
-        destructive
-          ? 'bg-[#2a1617] border-[#4d1f22] text-red-400'
-          : 'bg-secondary border-border text-foreground'
-      }`}
+      className={`sheet-tile ${destructive ? 'danger' : ''}`}
     >
       {icon}
-      <span className="text-[13px] font-normal">{label}</span>
+      <span>{label}</span>
     </button>
   );
 }

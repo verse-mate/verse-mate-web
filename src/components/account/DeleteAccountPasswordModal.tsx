@@ -39,14 +39,14 @@ const modalStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 20,
   fontWeight: 700,
-  color: '#111827',
+  color: vmTokens.textPrimary,
   textAlign: 'center',
   marginBottom: 8,
 };
 
 const subtitleStyle: React.CSSProperties = {
   fontSize: 14,
-  color: '#6b7280',
+  color: vmTokens.textSecondary,
   textAlign: 'center',
   marginBottom: 20,
 };
@@ -58,11 +58,11 @@ const inputContainerStyle: React.CSSProperties = {
 
 const baseInputStyle: React.CSSProperties = {
   width: '100%',
-  border: '1px solid #d1d5db',
+  border: '1px solid var(--float-field-border)',
   borderRadius: 8,
   padding: '12px 48px 12px 16px',
   fontSize: 16,
-  color: '#111827',
+  color: vmTokens.textPrimary,
   background: vmTokens.surfaceRaisedBg,
   boxSizing: 'border-box',
   outline: 'none',
@@ -85,7 +85,7 @@ const eyeButtonStyle: React.CSSProperties = {
 const errorContainerStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  background: '#fef2f2',
+  background: 'rgba(239,83,80,0.12)',
   padding: '8px 12px',
   borderRadius: 6,
   marginBottom: 12,
@@ -106,8 +106,8 @@ const buttonContainerStyle: React.CSSProperties = {
 
 const cancelButtonStyle: React.CSSProperties = {
   flex: 1,
-  background: '#f3f4f6',
-  color: '#374151',
+  background: 'var(--control-bg)',
+  color: vmTokens.textPrimary,
   padding: '12px 20px',
   border: 'none',
   borderRadius: 8,
@@ -208,7 +208,7 @@ export function DeleteAccountPasswordModal({
               data-testid="delete-account-password-input"
               style={{
                 ...baseInputStyle,
-                borderColor: error ? vmTokens.statusError : '#d1d5db',
+                borderColor: error ? vmTokens.statusError : 'var(--float-field-border)',
               }}
             />
             <button
@@ -219,9 +219,9 @@ export function DeleteAccountPasswordModal({
               style={eyeButtonStyle}
             >
               {showPassword ? (
-                <EyeOff size={20} color="#6b7280" />
+                <EyeOff size={20} color={vmTokens.textSecondary} />
               ) : (
-                <Eye size={20} color="#6b7280" />
+                <Eye size={20} color={vmTokens.textSecondary} />
               )}
             </button>
           </div>
