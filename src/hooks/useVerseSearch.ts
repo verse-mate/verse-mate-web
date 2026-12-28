@@ -185,6 +185,8 @@ export function useVerseSearch(
   // "agape" finds no English verse: its Greek word is chosen, once for each text
   const choseFor = useRef('');
   useEffect(() => {
+    // Another text since: coming back to this one may choose its word again
+    if (choseFor.current && choseFor.current !== trimmed) choseFor.current = '';
     if (state.status !== 'done' || word || originalWords.length === 0) return;
     if (choseFor.current === trimmed) return;
     if ((state.totals?.exact ?? 0) + (state.totals?.words ?? 0) > 0) return;

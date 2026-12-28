@@ -147,6 +147,21 @@ describe('BookSelector search', () => {
     expect(screen.queryByText('Other forms of the word')).toBeNull();
   });
 
+  it('chooses the Greek word again after the text changed and came back', async () => {
+    // Found on the Galaxy (the app has the same rule): "agape", "agapeh", "agape" chose nothing
+    searchVerses.mockResolvedValue({ ...EAST_AND_WEST, results: [], totals: { exact: 0, words: 0 }, books: [] });
+    findOriginalWords.mockImplementation(async q => (q === 'agape' ? [AGAPE] : []));
+    searchOriginalWordVerses.mockResolvedValue(AGAPE_VERSES);
+    const { input } = renderSelector();
+    type(input, 'agape');
+    await screen.findByTestId('verse-result-40-24-12');
+    type(input, 'agapeh');
+    await waitFor(() => expect(screen.queryByTestId('verse-result-40-24-12')).toBeNull());
+    type(input, 'agape');
+    expect(await screen.findByTestId('verse-result-40-24-12')).toBeInTheDocument();
+    expect(searchOriginalWordVerses).toHaveBeenCalledTimes(2);
+  });
+
   it('offers the Greek word beside the English matches, and keeps their counts', async () => {
     searchVerses.mockResolvedValue(EAST_AND_WEST);
     findOriginalWords.mockResolvedValue([AGAPE]);
