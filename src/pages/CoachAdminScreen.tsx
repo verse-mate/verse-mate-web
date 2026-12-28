@@ -829,7 +829,7 @@ function CommentThread({ report, leaderId, phone }: { report: CoachReport; leade
           className={FIELD}
           style={{ flex: 1, resize: 'vertical', fontSize: 13.5, padding: '10px 12px', border: `1px solid ${dt.inputBorder}`, borderRadius: 9, background: dt.cardBg, color: dt.textPrimary, lineHeight: 1.5, fontFamily: dt.sans }}
         />
-        <button type="button" onClick={submit} disabled={addNote.isPending || !draft.trim()} data-testid={`oversight-comment-send-${report.id}`} className={TAP} style={{ flex: 'none', background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: draft.trim() ? 'pointer' : 'default', opacity: addNote.isPending || !draft.trim() ? 0.6 : 1 }}>
+        <button type="button" onClick={submit} disabled={addNote.isPending || !draft.trim()} data-testid={`oversight-comment-send-${report.id}`} className={TAP} style={{ flex: 'none', background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: draft.trim() ? 'pointer' : 'default', opacity: addNote.isPending || !draft.trim() ? 0.6 : 1 }}>
           {addNote.isPending ? 'Sending…' : 'Comment'}
         </button>
       </div>
@@ -1214,7 +1214,7 @@ function ClassLinksView({ roster, onBack, onInvite }: { roster: CoachSummary[]; 
         </div>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => navigate('/coach/admin/classes')} data-testid="oversight-links-schedule" style={{ background: dt.goldChip, color: dt.gold2, fontWeight: 700, fontSize: 13.5, padding: '11px 16px', borderRadius: 9, border: `1px solid ${dt.goldChipBorder}`, cursor: 'pointer' }}>Schedule classes / connected Zoom accounts →</button>
-          <button type="button" onClick={onInvite} style={{ background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13.5, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}>+ Add leader</button>
+          <button type="button" onClick={onInvite} style={{ background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13.5, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}>+ Add leader</button>
         </div>
       </div>
 
@@ -1530,7 +1530,7 @@ const leaderNameButton: React.CSSProperties = {
 };
 
 const goldPill: React.CSSProperties = {
-  background: dt.brightGold, color: dt.textPrimary, fontWeight: 700, fontSize: 14,
+  background: dt.brightGold, color: dt.onGold, fontWeight: 700, fontSize: 14,
   padding: '11px 18px', borderRadius: 10, border: 'none', cursor: 'pointer',
 };
 

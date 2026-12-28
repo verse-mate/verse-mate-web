@@ -265,7 +265,7 @@ export default function CoachSessionsScreen() {
               }}
               data-testid="coach-sessions-add"
               className={TAP}
-              style={{ background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
+              style={{ background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
             >
               {admin ? '+ Schedule a class' : '+ Add a class'}
             </button>

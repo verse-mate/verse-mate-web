@@ -457,7 +457,7 @@ function EmptyHome({ leaderName, admin, onAddClass }: { leaderName: string; admi
         type="button"
         onClick={onAddClass}
         className={TAP}
-        style={{ background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
+        style={{ background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
       >
         {admin ? 'View sessions →' : '+ Add a class'}
       </button>

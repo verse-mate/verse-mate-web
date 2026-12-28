@@ -178,7 +178,7 @@ export function NotetakerConnectPanel() {
         <a
           href={status.portalConnectUrl || status.connectUrl}
           data-testid="coach-notetaker-connect-button"
-          style={{ background: dt.brightGold, color: dt.textPrimary, fontWeight: 700, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, textDecoration: 'none' }}
+          style={{ background: dt.brightGold, color: dt.onGold, fontWeight: 700, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, textDecoration: 'none' }}
         >
           Connect Zoom
         </a>

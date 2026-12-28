@@ -105,7 +105,7 @@ export default function ClassRecordingsScreen() {
                       aria-current={on ? 'true' : undefined}
                       style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', textAlign: 'left', cursor: opening ? 'progress' : 'pointer', padding: '14px 18px', borderRadius: 12, border: `1px solid ${on ? dt.goldChipBorder : dt.border2}`, background: on ? dt.goldChip : dt.innerBg, fontFamily: dt.sans, color: dt.textPrimary }}
                     >
-                      <span aria-hidden style={{ flex: 'none', width: 34, height: 34, borderRadius: '50%', background: dt.darkBg, color: dt.goldChip, display: 'grid', placeItems: 'center' }}>
+                      <span aria-hidden style={{ flex: 'none', width: 34, height: 34, borderRadius: '50%', background: dt.darkBg, color: dt.darkGold, display: 'grid', placeItems: 'center' }}>
                         <Play size={15} fill="currentColor" />
                       </span>
                       <span style={{ minWidth: 0 }}>

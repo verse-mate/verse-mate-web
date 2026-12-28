@@ -34,6 +34,9 @@ const LIGHT = {
   darkMuted: '#B7AD98',
   darkMuted2: '#8F856F',
   darkBorder: '#33302A',
+  // Gold text on a dark panel, and dark text on a gold button: the same in both themes
+  darkGold: '#F4EAD4',
+  onGold: '#211E18',
 
   // Text
   textPrimary: '#211E18',
@@ -106,6 +109,8 @@ const DARK: typeof LIGHT = {
   darkMuted: '#B7AD98',
   darkMuted2: '#958B75',
   darkBorder: '#3A362F',
+  darkGold: '#F4EAD4',
+  onGold: '#1A1610',
 
   textPrimary: '#ECE6DA',
   textMuted: '#B3AA98',
