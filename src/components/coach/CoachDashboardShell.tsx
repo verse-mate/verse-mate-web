@@ -170,7 +170,7 @@ function TopBar({ active, coachId }: { active: Page; coachId?: string }) {
         width: 34,
         height: 34,
         borderRadius: '50%',
-        background: '#E8E8E6',
+        background: dt.fill1,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -269,7 +269,7 @@ export function CoachBrand() {
             fontWeight: 600,
             letterSpacing: '.14em',
             color: dt.gold,
-            borderLeft: '1px solid #DEDEDC',
+            borderLeft: '1px solid ${dt.border2}',
             paddingLeft: 11,
           }}
         >

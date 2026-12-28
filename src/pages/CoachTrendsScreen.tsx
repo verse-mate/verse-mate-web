@@ -361,7 +361,7 @@ function MonthDetail({
                 <div style={{ fontWeight: 600, fontSize: 15, minWidth: 0, ...(phone ? { gridArea: 'name' } : null) }}>{sess.session}</div>
                 <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', ...(phone ? { gridArea: 'score' } : null) }}>{sess.composite.toFixed(1)}</div>
                 <div style={{ justifySelf: phone ? 'start' : 'end', fontSize: 9.5, fontWeight: 700, padding: '4px 8px', borderRadius: 5, color: sb.c, background: sb.bg, ...(phone ? { gridArea: 'status' } : null) }}>{sess.status}</div>
-                <div style={{ textAlign: 'right', color: '#BCAD8E', fontSize: 11, ...(phone ? { gridArea: 'chev' } : null) }}>{isOpen ? '▾' : '▸'}</div>
+                <div style={{ textAlign: 'right', color: dt.chevron, fontSize: 11, ...(phone ? { gridArea: 'chev' } : null) }}>{isOpen ? '▾' : '▸'}</div>
               </button>
               {isOpen && (
                 <div style={{ padding: phone ? '4px 14px 14px' : '4px 18px 16px', background: dt.innerBg, borderTop: `1px solid ${dt.rowDivider}` }}>
@@ -383,7 +383,7 @@ function MonthDetail({
                           borderTop: `1px solid ${dt.rowDivider}`,
                         }}
                       >
-                        <div style={{ fontSize: 12, color: '#B7A98A', fontWeight: 600, ...area('n') }}>{d.n}</div>
+                        <div style={{ fontSize: 12, color: dt.textFaint, fontWeight: 600, ...area('n') }}>{d.n}</div>
                         <div style={{ fontWeight: 600, fontSize: 13.5, minWidth: 0, ...area('name') }}>{d.name}</div>
                         <div style={area('cluster')}>
                           <span style={{ fontSize: 9, fontWeight: 700, padding: '3px 7px', borderRadius: 5, color: cm.c, background: cm.bg }}>{cm.name}</span>

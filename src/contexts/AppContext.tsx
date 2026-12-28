@@ -7,6 +7,7 @@ import { BIBLE_BOOKS } from '@/services/bibleData';
 import { getBookIdFromSlug } from '@/lib/bookSlugs';
 import { useBadgeActivity } from '@/lib/badgeActivity';
 import { useMemorizeSync } from '@/lib/memorize/sync';
+import { coachInAppTheme } from '@/components/coach/coachInApp';
 import {
   loadSettings,
   saveSettings,
@@ -348,6 +349,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       else root.classList.remove('dark');
     };
 
+    // Inside the mobile app the portal shows the app's own theme, whatever this web view saved
+    const inApp = coachInAppTheme();
+    if (inApp) {
+      apply(inApp === 'dark');
+      return;
+    }
     if (state.settings.theme === 'dark') {
       apply(true);
       return;

@@ -6,6 +6,7 @@ import CoachAdminScreen from './CoachAdminScreen';
 import * as coachService from '@/services/coachService';
 import { primeRubricCache } from '@/hooks/useRubric';
 import type { CoachMonthly, CoachReport, CoachSummary, CoachTrends } from '@/services/coachService';
+import { dt } from '@/components/coach/dashboardTheme';
 
 vi.mock('@/services/coachService', async (io) => {
   const actual = await io<typeof import('@/services/coachService')>();
@@ -172,8 +173,9 @@ describe('the admin screen renders the served rubric, never a copy of it', () =>
     await screen.findByText('DIMENSIONS OVER TIME');
     const top = screen.getByTestId('oversight-dim-cell-Served D1-0');
     const bottom = screen.getByTestId('oversight-dim-cell-Served D12-0');
-    expect(top.style.color).toBe('rgb(62, 122, 84)');
-    expect(bottom.style.color).toBe('rgb(169, 78, 43)');
+    // The palette is CSS variables, which jsdom drops from inline styles: the cell names its colour
+    expect(top.dataset.color).toBe(dt.green);
+    expect(bottom.dataset.color).toBe(dt.rust);
   });
 
   it('colours a heat map cell by the served band, top band green and bottom band rust', async () => {
@@ -182,8 +184,9 @@ describe('the admin screen renders the served rubric, never a copy of it', () =>
     await screen.findByText('Dimension heat map');
     const top = screen.getByTestId('oversight-heat-cal-1');
     const bottom = screen.getByTestId('oversight-heat-cal-12');
-    expect(top.style.color).toBe('rgb(62, 122, 84)');
-    expect(bottom.style.color).toBe('rgb(169, 78, 43)');
+    // The palette is CSS variables, which jsdom drops from inline styles: the cell names its colour
+    expect(top.dataset.color).toBe(dt.green);
+    expect(bottom.dataset.color).toBe(dt.rust);
   });
 
   it('keeps a program composite of 30 on the roster composite chart', async () => {

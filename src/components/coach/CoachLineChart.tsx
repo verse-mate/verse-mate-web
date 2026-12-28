@@ -49,7 +49,7 @@ export default function CoachLineChart({
       {gridLevels.map((f, i) => {
         const y = H - B - f * (H - B - T);
         return (
-          <line key={`g${i}`} x1={L} x2={W - R} y1={y} y2={y} stroke="#E7DFCE" strokeWidth={1} />
+          <line key={`g${i}`} x1={L} x2={W - R} y1={y} y2={y} stroke={dt.gridLine} strokeWidth={1} />
         );
       })}
       <polygon points={areaPts} fill={color} fillOpacity={0.09} />
@@ -69,7 +69,7 @@ export default function CoachLineChart({
           cx={p[0]}
           cy={p[1]}
           r={i === n - 1 ? 6 : 4}
-          fill={i === n - 1 ? color : '#FFFDF8'}
+          fill={i === n - 1 ? color : dt.inputBg}
           stroke={color}
           strokeWidth={2}
         />

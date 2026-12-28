@@ -421,7 +421,7 @@ function Trajectory({
           )}
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <MiniCard label="STRONGEST" labelC={dt.green} bg={dt.greenBg} name={cards.strongest.name} sub={`${cards.strongest.score}/5`} subC="#5C7A5F" />
+          <MiniCard label="STRONGEST" labelC={dt.green} bg={dt.greenBg} name={cards.strongest.name} sub={`${cards.strongest.score}/5`} subC={dt.greenText} />
           <MiniCard label="MOST IMPROVED" labelC={dt.gold} bg={dt.goldChip} name={cards.improved.name} sub={cards.improved.diff > 0 ? `▲ ${cards.improved.diff} since last` : 'holding steady'} subC={dt.gold} />
           <MiniCard label="NEEDS WORK" labelC={dt.rust} bg={dt.rustBg} name={cards.weakest.name} sub={`${cards.weakest.score}/5`} subC={dt.rust} />
         </div>
@@ -684,7 +684,7 @@ function SessionNotFound({ onBack }: { onBack: () => void }) {
       <h2 style={{ fontSize: 20, fontWeight: 600, margin: '0 0 8px' }}>
         We couldn&apos;t find that session
       </h2>
-      <p style={{ margin: '0 0 16px', fontSize: 15, color: '#666' }}>
+      <p style={{ margin: '0 0 16px', fontSize: 15, color: dt.textMuted }}>
         The link may be out of date, or the session may belong to another
         leader. Your other sessions are unaffected.
       </p>

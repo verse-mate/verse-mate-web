@@ -411,7 +411,7 @@ function RosterRow({ leader, last3, onOpen, phone }: { leader: CoachSummary; las
             ))}
           </div>
         ) : (
-          <div style={{ fontSize: 12.5, color: '#B0A992' }}>Awaiting first session</div>
+          <div style={{ fontSize: 12.5, color: dt.textFaint }}>Awaiting first session</div>
         )}
       </div>
       <div style={{ textAlign: 'right', ...(phone ? { gridRow: 1, gridColumn: 3 } : {}) }}>
@@ -420,7 +420,7 @@ function RosterRow({ leader, last3, onOpen, phone }: { leader: CoachSummary; las
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 11.5, fontWeight: 700, color: st.c, background: st.bg, padding: '4px 10px', borderRadius: 99 }}>{leader.latest.status}</div>
         )}
       </div>
-      {!phone && <div style={{ color: '#C4BDAE', fontSize: 16 }}>›</div>}
+      {!phone && <div style={{ color: dt.chevron, fontSize: 16 }}>›</div>}
     </button>
   );
 }
@@ -541,9 +541,9 @@ function LeaderDetailView({
 
             {totalPages > 1 && (
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginTop: 14 }}>
-                <button type="button" onClick={() => turnTo(page - 1)} className={TAP} style={{ background: 'none', border: 'none', cursor: page > 0 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page > 0 ? dt.textPrimary : '#C4BDAE' }}>← Newer</button>
+                <button type="button" onClick={() => turnTo(page - 1)} className={TAP} style={{ background: 'none', border: 'none', cursor: page > 0 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page > 0 ? dt.textPrimary : dt.chevron }}>← Newer</button>
                 <span style={{ fontSize: 12.5, color: dt.textLight, textAlign: 'center' }}>Page {page + 1} of {totalPages} · {sessionCount} classes</span>
-                <button type="button" onClick={() => turnTo(page + 1)} className={TAP} style={{ background: 'none', border: 'none', cursor: page < totalPages - 1 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page < totalPages - 1 ? dt.textPrimary : '#C4BDAE' }}>Older →</button>
+                <button type="button" onClick={() => turnTo(page + 1)} className={TAP} style={{ background: 'none', border: 'none', cursor: page < totalPages - 1 ? 'pointer' : 'default', fontSize: 13, fontWeight: 700, color: page < totalPages - 1 ? dt.textPrimary : dt.chevron }}>Older →</button>
               </div>
             )}
           </>
@@ -639,7 +639,7 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
           <RadarChart vals={vals} avg={avg} />
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', fontSize: 12, color: dt.textMuted, marginTop: 4 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 3, background: dt.gold, display: 'inline-block' }} />This session</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 0, borderTop: '2px dashed #8A8272', display: 'inline-block' }} />3-session avg</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 0, borderTop: '2px dashed ${dt.textLight}', display: 'inline-block' }} />3-session avg</span>
           </div>
         </div>
         <div style={innerCard}>
@@ -660,8 +660,8 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
           <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 12, overflow: 'hidden' }}>
             <div style={{ overflowX: 'auto' }} data-testid="oversight-dim-matrix">
               <div style={{ minWidth: matrixMinWidth }}>
-                <div style={{ display: 'grid', gridTemplateColumns: matrixColumns, gap: 8, padding: '10px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
-                  <div style={stickyLabel(phone, '#F6EFD8')}>DIMENSION</div>
+                <div style={{ display: 'grid', gridTemplateColumns: matrixColumns, gap: 8, padding: '10px 16px', background: dt.goldTint, fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
+                  <div style={stickyLabel(phone, dt.goldTint)}>DIMENSION</div>
                   {matrixDates.map((d, i) => <div key={i} style={{ textAlign: 'center' }}>{d}</div>)}
                 </div>
                 {latest.dimensions.map((dim) => (
@@ -671,7 +671,7 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
                       const raw = Number(r[dim.name]);
                       const v = Number.isFinite(raw) ? Math.round(raw) : null;
                       const cc = cellColor(v, rubric);
-                      return <div key={i} data-testid={`oversight-dim-cell-${dim.name}-${i}`} style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: cc.c, background: cc.bg, padding: '5px 0', borderRadius: 5 }}>{v ?? 'N/A'}</div>;
+                      return <div key={i} data-testid={`oversight-dim-cell-${dim.name}-${i}`} data-color={cc.c} style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: cc.c, background: cc.bg, padding: '5px 0', borderRadius: 5 }}>{v ?? 'N/A'}</div>;
                     })}
                   </div>
                 ))}
@@ -1021,7 +1021,7 @@ function TrendsDetail({
               const on = idx >= 0;
               return (
                 <button key={l.id} type="button" onClick={() => onToggleCompare(l.id)} className={TAP} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: '6px 11px', borderRadius: 99, background: on ? dt.darkBg : dt.innerBg, color: on ? dt.goldChip : dt.textMuted, border: `1px solid ${on ? dt.darkBg : dt.cardBorder}` }}>
-                  <span style={{ width: 9, height: 9, borderRadius: '50%', background: on ? CLUSTER_PALETTE[idx % CLUSTER_PALETTE.length] : '#C4BDAE' }} />{l.name}
+                  <span style={{ width: 9, height: 9, borderRadius: '50%', background: on ? CLUSTER_PALETTE[idx % CLUSTER_PALETTE.length] : dt.chevron }} />{l.name}
                 </button>
               );
             })}
@@ -1046,14 +1046,14 @@ function TrendsDetail({
       <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 12, overflow: 'hidden', marginBottom: 30 }}>
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 640 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: leaderboardGrid, gap: 8, alignItems: 'center', padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
-              {phone ? <div style={stickyLabel(phone, '#F6EFD8')}>LEADER</div> : <><div>#</div><div>LEADER</div></>}
+            <div style={{ display: 'grid', gridTemplateColumns: leaderboardGrid, gap: 8, alignItems: 'center', padding: '11px 16px', background: dt.goldTint, fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
+              {phone ? <div style={stickyLabel(phone, dt.goldTint)}>LEADER</div> : <><div>#</div><div>LEADER</div></>}
               {['SESS', ...clusterCodes, 'COMP'].map((h) => (
                 <button key={h} type="button" onClick={onToggleKey} className={TAP} style={{ textAlign: 'right', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{h}</button>
               ))}
               <div style={{ textAlign: 'right' }}>STATUS</div>
             </div>
-            {showKey && <div style={{ padding: '10px 16px', background: '#FBF7EE', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 12, color: dt.gold2, lineHeight: 1.6 }}>{clusterKeyLine(rubric)}</div>}
+            {showKey && <div style={{ padding: '10px 16px', background: dt.goldTint2, borderTop: `1px solid ${dt.rowDivider}`, fontSize: 12, color: dt.gold2, lineHeight: 1.6 }}>{clusterKeyLine(rubric)}</div>}
             {leaders.map((l, i) => {
               const b = statusBand(l.status, bandLabels);
               const cl = clusterAvgs(l, rubric);
@@ -1105,13 +1105,13 @@ function TrendsDetail({
       <p style={{ margin: '0 0 12px', fontSize: 12.5, color: dt.textLight }}>Tap any <strong style={{ color: dt.gold }}>D#</strong> column header to see what it measures.</p>
       <div style={{ overflowX: 'auto', border: `1px solid ${dt.cardBorder}`, borderRadius: 12, marginBottom: 30 }}>
         <div style={{ minWidth: 760 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, alignItems: 'center', padding: '10px 12px', background: '#F6EFD8', fontSize: 10, fontWeight: 700, color: dt.gold }}>
-            <div style={stickyLabel(phone, '#F6EFD8')}>LEADER</div>
+          <div style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, alignItems: 'center', padding: '10px 12px', background: dt.goldTint, fontSize: 10, fontWeight: 700, color: dt.gold }}>
+            <div style={stickyLabel(phone, dt.goldTint)}>LEADER</div>
             {heatDims.map((d) => (
               <button key={d.n} type="button" onClick={onToggleKey} className={TAP} style={{ textAlign: 'center', cursor: 'pointer', background: 'none', border: 'none', font: 'inherit', color: 'inherit', textDecoration: 'underline dotted', textUnderlineOffset: 3 }}>{`D${d.n}`}</button>
             ))}
           </div>
-          {showKey && <div style={{ padding: '10px 12px', background: '#FBF7EE', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 12, color: dt.gold2, lineHeight: 1.7 }}>{dimKeyLine(rubric)}</div>}
+          {showKey && <div style={{ padding: '10px 12px', background: dt.goldTint2, borderTop: `1px solid ${dt.rowDivider}`, fontSize: 12, color: dt.gold2, lineHeight: 1.7 }}>{dimKeyLine(rubric)}</div>}
           {leaders.map((l) => (
             <div key={l.id} style={{ display: 'grid', gridTemplateColumns: heatColumns, gap: 3, padding: '5px 12px', borderTop: `1px solid ${dt.rowDivider}`, alignItems: 'center' }}>
               <button
@@ -1127,7 +1127,7 @@ function TrendsDetail({
               {l.dimensions.map((d) => {
                 const v = d.avg;
                 const cc = cellColor(v, rubric);
-                return <div key={d.n} data-testid={`oversight-heat-${l.id}-${d.n}`} style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: cc.c, background: cc.bg, padding: '5px 0', borderRadius: 4 }}>{v == null ? 'N/A' : v.toFixed(1)}</div>;
+                return <div key={d.n} data-testid={`oversight-heat-${l.id}-${d.n}`} data-color={cc.c} style={{ textAlign: 'center', fontSize: 11, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: cc.c, background: cc.bg, padding: '5px 0', borderRadius: 4 }}>{v == null ? 'N/A' : v.toFixed(1)}</div>;
               })}
             </div>
           ))}
@@ -1151,7 +1151,7 @@ function TrendsDetail({
       <div style={{ border: `1px solid ${dt.cardBorder}`, borderRadius: 12, overflow: 'hidden', marginBottom: 30 }}>
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: phone ? 0 : 620 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: priorityColumns, gap: 12, padding: '11px 16px', background: '#F6EFD8', fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
+            <div style={{ display: 'grid', gridTemplateColumns: priorityColumns, gap: 12, padding: '11px 16px', background: dt.goldTint, fontSize: 10.5, fontWeight: 700, letterSpacing: '.03em', color: dt.gold }}>
               <div>LEADER</div><div style={{ textAlign: 'right' }}>COMP</div><div>PRIORITY</div>{!phone && <div>KEY AREA TO WORK ON</div>}
             </div>
             {leaders.map((l) => {
@@ -1405,9 +1405,9 @@ function defaultCompareIds(threeMonths: { data: CoachMonthly | undefined }[]): s
 
 function priorityFor(l: CoachMonthly['leaders'][number]): { label: string; c: string; bg: string } {
   const s = l.avgScore ?? 0;
-  if (s < 70) return { label: 'HIGH', c: '#A94E2B', bg: '#F4E1D7' };
-  if (s < 80) return { label: 'MEDIUM', c: '#9A6E1F', bg: '#F6EFD8' };
-  return { label: 'SUSTAIN', c: '#3E7A54', bg: '#E8EFE6' };
+  if (s < 70) return { label: 'HIGH', c: dt.rust, bg: dt.rustBg };
+  if (s < 80) return { label: 'MEDIUM', c: dt.gold, bg: dt.goldTint };
+  return { label: 'SUSTAIN', c: dt.green, bg: dt.greenBg };
 }
 
 function currentMonth(): string {
@@ -1423,7 +1423,7 @@ function monthMinus(back: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-const CLUSTER_PALETTE = ['#9A6E1F', '#3E7A54', '#3E6E9A', '#A94E2B', '#8A5A9A', '#2F8F86', '#C9A24B', '#B07A3D'];
+const CLUSTER_PALETTE = [dt.gold, dt.green, dt.blue, dt.rust, dt.purple, dt.teal, dt.brightGold, dt.bronze];
 
 function monthLabel(m: string): string {
   const [y, mo] = m.split('-').map(Number);
@@ -1478,7 +1478,7 @@ const menuButton: React.CSSProperties = {
 };
 
 const avatarChip: React.CSSProperties = {
-  width: 34, height: 34, borderRadius: '50%', background: '#E8E8E6',
+  width: 34, height: 34, borderRadius: '50%', background: dt.fill1,
   display: 'flex', alignItems: 'center', justifyContent: 'center',
   fontWeight: 700, color: dt.textMuted, fontSize: 13, overflow: 'hidden',
 };

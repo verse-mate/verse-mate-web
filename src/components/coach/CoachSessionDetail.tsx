@@ -425,7 +425,7 @@ function Scorecard({ report }: { report: CoachReport }) {
               >
                 {r.label}
               </div>
-              <div style={{ textAlign: 'right', color: '#BCAD8E', fontSize: 11, ...area('chev') }}>{isOpen ? '▾' : '▸'}</div>
+              <div style={{ textAlign: 'right', color: dt.chevron, fontSize: 11, ...area('chev') }}>{isOpen ? '▾' : '▸'}</div>
             </button>
             {isOpen && (
               <div style={{ padding: '0 4px 18px' }}>
@@ -631,7 +631,7 @@ function NumberedCard({
         <p style={{ margin: fix ? '0 0 12px' : 0, fontSize: 14.5, lineHeight: 1.65, color: dt.body }}>{body}</p>
         {fix && (
           <div style={{ display: 'flex', gap: 11, alignItems: 'flex-start', background: dt.fill2, borderRadius: 10, padding: '12px 15px' }}>
-            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.08em', color: dt.gold, background: '#F0E2C4', padding: '4px 8px', borderRadius: 5, flex: 'none', marginTop: 1 }}>
+            <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: '.08em', color: dt.gold, background: dt.goldChip, padding: '4px 8px', borderRadius: 5, flex: 'none', marginTop: 1 }}>
               FIX
             </span>
             <span style={{ fontSize: 13.5, lineHeight: 1.6, color: dt.body2 }}>{fix}</span>
@@ -682,7 +682,7 @@ function MomentCard({ moment }: { moment: ParsedMoment }) {
               <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.08em', color: isBigger ? dt.green : dt.textLight, marginBottom: 4, textTransform: 'uppercase' }}>
                 {b.label}
               </div>
-              <div style={{ fontSize: 14.5, lineHeight: 1.6, color: isBigger ? '#3A5A42' : dt.body }}>{b.text}</div>
+              <div style={{ fontSize: 14.5, lineHeight: 1.6, color: isBigger ? dt.greenText : dt.body }}>{b.text}</div>
             </div>
           );
         })}

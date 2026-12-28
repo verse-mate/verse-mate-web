@@ -20,7 +20,7 @@ import { vmTokens } from '@/styles/themeStyles';
 import { useMyMonthlySummary, useLeaderMonthlySummary, coachState } from '@/hooks/useCoach';
 import { CoachCard, CoachStateBoundary, SectionLabel, StatusPill } from '@/components/coach/CoachUi';
 import type { LeaderMonthlySummary } from '@/services/coachService';
-import { bandHeat } from '@/components/coach/dashboardTheme';
+import { bandHeat, dt } from '@/components/coach/dashboardTheme';
 import { clusterKey, shortCode, useRubric } from '@/hooks/useRubric';
 import type { StatusBand } from '@/services/rubric';
 
@@ -293,7 +293,7 @@ function Summary({ summary: s, isDesktop }: { summary: LeaderMonthlySummary; isD
       ) : null}
       {s.growth.length > 0 ? (
         <Section label="Key growth areas">
-          <BulletCard items={s.growth} accent="#C2620F" isDesktop={isDesktop} />
+          <BulletCard items={s.growth} accent={dt.amber} isDesktop={isDesktop} />
         </Section>
       ) : null}
 
@@ -461,7 +461,7 @@ function PctCell({ v, color, bold }: { v: number | null; color: string; bold?: b
   );
 }
 
-const HEAT_BY_BAND = ['#15803D', '#4D7C0F', '#B08900', '#C2620F', '#B91C1C'];
+const HEAT_BY_BAND = ['#15803D', '#4D7C0F', '#B08900', dt.amber, '#B91C1C'];
 
 function heatFor(pct: number | null, bands: StatusBand[]): string {
   if (pct == null) return vmTokens.textTertiary;
