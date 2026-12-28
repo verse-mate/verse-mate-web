@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { canMoveOn, covers, isDue, isUnlocked, localDay, moveOn, newItem, nextMethod, recordTry, reference, upNext, type MemorizeItem } from './progress';
+import { canMoveOn, covers, isDue, isUnlocked, localDay, mainVerses, moveOn, newItem, nextMethod, recordTry, reference, resize, upNext, type MemorizeItem } from './progress';
 import { changeItems, readItems } from './store';
 import { popularVerses, TOP_100 } from './suggestions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
@@ -124,6 +124,27 @@ describe('the top 100', () => {
     const passage = { ...ref, verseStart: 10, verseEnd: 12 };
     expect(covers(passage, ref)).toBe(true);
     expect(covers(ref, passage)).toBe(false);
-    expect(covers({ ...passage, version: 'NASB1995' }, ref)).toBe(false);
+    expect(covers({ ...passage, chapter: ref.chapter + 1 }, ref)).toBe(false);
+  });
+
+  it('counts a verse saved in another English Bible, but not in a Bible that may number it differently', () => {
+    expect(covers({ ...ref, version: 'NASB1995' }, { ...ref, version: 'KJV' })).toBe(true);
+    expect(covers({ ...ref, version: 'SYN' }, { ...ref, version: 'KJV' })).toBe(false);
+  });
+});
+
+describe('changing which verses a card holds', () => {
+  const at = (id: string, verseStart: number, verseEnd = verseStart, changes = {}) =>
+    ({ ...newItem({ ...ref, verseStart, verseEnd }, 'text'), id, ...changes });
+
+  it('leaves one card per verse, the one further along', () => {
+    const passage = at('a', 16, 17, { main: [16, 16] });
+    expect(resize([passage, at('b', 16, 16, { step: 2 })], 'a', 16, 16, 'text')).toMatchObject({ id: 'b', items: [{ id: 'b' }] });
+    const ahead = { ...passage, step: 3 };
+    expect(resize([ahead, at('b', 16, 16, { step: 2 })], 'a', 16, 16, 'text')).toMatchObject({ id: 'a', items: [{ id: 'a', step: 3 }] });
+  });
+
+  it('takes the first verse as the original on cards saved before that was kept', () => {
+    expect(mainVerses(at('a', 16, 17, { main: undefined }))).toEqual([16, 16]);
   });
 });

@@ -7,10 +7,12 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 interface Props {
   onPick: (verse: PickedVerse) => void;
   onClose: () => void;
+  /** A short note beside a verse, such as "Memorized". */
+  noteFor: (verse: PickedVerse) => string | undefined;
 }
 
 /** The Bible search menu, opened over Memorize to choose a verse. */
-export default function VersePicker({ onPick, onClose }: Props) {
+export default function VersePicker({ onPick, onClose, noteFor }: Props) {
   const isWide = useMediaQuery('(min-width: 768px)');
   const hasFinePointer = useMediaQuery('(pointer: fine)');
 
@@ -25,7 +27,9 @@ export default function VersePicker({ onPick, onClose }: Props) {
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onClose]);
 
-  const search = (compact: boolean) => <BookSelector onClose={onClose} onPickVerse={onPick} compact={compact} />;
+  const search = (compact: boolean) => (
+    <BookSelector onClose={onClose} onPickVerse={onPick} pickNote={noteFor} compact={compact} />
+  );
 
   return createPortal(
     isWide || hasFinePointer ? (

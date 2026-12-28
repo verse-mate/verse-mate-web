@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
 import type { useMemorize } from '@/hooks/useMemorize';
 import {
-  isDue, isMemorized, METHOD_LABELS, METHODS, nextMethod, reference, upNext, type MemorizeItem,
+  isDue, isMemorized, isPracticed, METHOD_LABELS, METHODS, nextMethod, reference, upNext, type MemorizeItem,
 } from '@/lib/memorize/progress';
 import AddVerses from './AddVerses';
 import { dayLabel, TABS, times, type Tab } from './labels';
@@ -19,9 +19,8 @@ const rightCount = (item: MemorizeItem) => METHODS.reduce((sum, m) => sum + item
 
 function status(item: MemorizeItem): string {
   const right = rightCount(item);
-  if (isMemorized(item)) return `Right ${times(right)} · Refresh ${dayLabel(item.nextRefresh ?? '')}`;
-  const untouched = item.step === 0 && right === 0 && !item.misses.blanks && !item.drafts.blanks;
-  return `Step ${item.step + 1} of ${METHODS.length} · ${untouched ? 'Not started' : `Right ${times(right)}`}`;
+  if (isMemorized(item)) return `Memorized · Refresh ${dayLabel(item.nextRefresh ?? '')}`;
+  return `Step ${item.step + 1} of ${METHODS.length} · ${isPracticed(item) ? `Right ${times(right)}` : 'Not started'}`;
 }
 
 export default function ListView({ tab, onTab, memorize, onOpenItem }: Props) {
@@ -47,8 +46,10 @@ export default function ListView({ tab, onTab, memorize, onOpenItem }: Props) {
 
 function MyVerses({ items, onOpenItem }: { items: MemorizeItem[]; onOpenItem: (itemId: string) => void }) {
   const next = upNext(items);
-  const learning = items.filter(i => !isMemorized(i)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const memorized = items
+  // The verse up next has its own card, so it is not listed again below.
+  const rest = items.filter(i => i.id !== next?.id);
+  const learning = rest.filter(i => !isMemorized(i)).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const memorized = rest
     .filter(isMemorized)
     .sort((a, b) => (a.nextRefresh ?? '').localeCompare(b.nextRefresh ?? ''));
 
@@ -68,7 +69,7 @@ function MyVerses({ items, onOpenItem }: { items: MemorizeItem[]; onOpenItem: (i
             <h2>{reference(next)}</h2>
             <p className="mz-muted">
               {isDue(next)
-                ? 'Due for a refresh'
+                ? 'Memorized · Due for a refresh'
                 : `Step ${next.step + 1} of ${METHODS.length}: ${METHOD_LABELS[nextMethod(next)]}`}
             </p>
           </div>
@@ -79,9 +80,6 @@ function MyVerses({ items, onOpenItem }: { items: MemorizeItem[]; onOpenItem: (i
       )}
       <Section title="Learning" items={learning} short={4} onOpenItem={onOpenItem} />
       <Section title="Memorized" items={memorized} short={3} onOpenItem={onOpenItem} />
-      <p className="mz-muted" style={{ marginTop: 28 }}>
-        Your verses are saved in this browser only. Clearing its data or changing devices loses them.
-      </p>
     </>
   );
 }
@@ -105,6 +103,9 @@ function Section({ title, items, short, onOpenItem }: {
       <div className="mz-group">
         {(cut ? items.slice(0, short) : items).map(item => (
           <button key={item.id} className="mz-item mz-row" onClick={() => onOpenItem(item.id)} data-testid="memorize-item">
+            {isMemorized(item) && (
+              <span className="mz-badge mz-badge--done"><Check size={17} aria-hidden="true" /></span>
+            )}
             <span className="mz-grow">
               <span className="mz-ref">
                 {reference(item)}

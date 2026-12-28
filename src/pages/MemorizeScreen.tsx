@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import ScreenHeader from '@/components/ScreenHeader';
+import VerseInsightSheet from '@/components/VerseInsightSheet';
 import { TABS, type Tab } from '@/components/memorize/labels';
 import ListView from '@/components/memorize/ListView';
 import PracticeView from '@/components/memorize/PracticeView';
@@ -9,7 +10,7 @@ import VerseView from '@/components/memorize/VerseView';
 import { useMemorizeNav } from '@/contexts/MemorizeNavContext';
 import { useRightPanel } from '@/contexts/RightPanelContext';
 import { useMemorize } from '@/hooks/useMemorize';
-import { isUnlocked, reference } from '@/lib/memorize/progress';
+import { isUnlocked, mainVerses, reference } from '@/lib/memorize/progress';
 import { vmTokens } from '@/styles/themeStyles';
 import '@/components/memorize/memorize.css';
 
@@ -26,6 +27,9 @@ export default function MemorizeScreen() {
   // Kept here so that coming back from a verse returns to the tab it was opened from.
   const [tab, setTab] = useState<Tab>('add');
 
+  // Verse Insight opens over the verse's page, so closing it leaves the reader there.
+  const [explaining, setExplaining] = useState(false);
+
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -36,10 +40,9 @@ export default function MemorizeScreen() {
     else if (item) go({});
     else navigate('/menu');
   };
-  const leave = () => rightPanel?.goBack();
 
   return (
-    <div className="flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
+    <div className="memorize-root relative flex flex-col h-full" style={{ backgroundColor: vmTokens.commentaryBg }}>
       <ScreenHeader title="Memorize" onBack={back} backTestId="memorize-back-button" />
       <div ref={scrollRef} style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
         <div className="mz-page" data-testid="memorize-screen">
@@ -66,13 +69,23 @@ export default function MemorizeScreen() {
               onMethod={next => go({ itemId: item.id, method: next })}
               onOpenItem={itemId => go({ itemId })}
               onRemoved={() => go({})}
-              onLeave={leave}
+              onExplain={() => setExplaining(true)}
             />
           ) : (
             <ListView tab={tab} onTab={setTab} memorize={memorize} onOpenItem={itemId => go({ itemId })} />
           )}
         </div>
       </div>
+      {explaining && item && (
+        <VerseInsightSheet
+          bookId={item.bookId}
+          book={item.book}
+          chapter={item.chapter}
+          verse={mainVerses(item)[0]}
+          version={item.version}
+          onClose={() => setExplaining(false)}
+        />
+      )}
     </div>
   );
 }

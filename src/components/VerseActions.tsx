@@ -158,7 +158,7 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
             <span className="text-[11px] text-muted-foreground">Highlight</span>
           </button>
           <button onClick={memorize.onClick} data-testid="memorize-button" className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-secondary transition-colors">
-            {memorize.listed ? <Check size={20} className="text-foreground" /> : <BookHeart size={20} className="text-foreground" />}
+            {memorize.memorized ? <Check size={20} className="text-foreground" /> : <BookHeart size={20} className="text-foreground" />}
             <span className="text-[11px] text-muted-foreground" aria-live="polite">{memorize.label}</span>
           </button>
         </div>

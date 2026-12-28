@@ -8,6 +8,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { OVERLAY_MODAL_WIDTH, OVERLAY_MODAL_MAX_HEIGHT } from '@/constants/overlayModal';
 import ShareIcon from '@/components/ShareIcon';
 import { DrawerActionButton, DrawerHeader } from '@/components/ui/drawer-parts';
+import { buildVerseUrl } from '@/lib/bibleSearch/verseLinks';
 import { useMemorizeVerse } from '@/hooks/useMemorizeVerse';
 
 interface Props {
@@ -178,12 +179,14 @@ export default function VerseInsightSheet({
 
   const handleShare = async () => {
     setActionError(null);
+    const verseUrl = bookId && buildVerseUrl(bookId, chapter, { start: currentVerse, insight: true });
     try {
       if (navigator.share) {
         await navigator.share({
           title: `${book} ${chapter}:${currentVerse}`,
           text: insightCopyText,
-          url: window.location.href,
+          // Opened outside the reader, the page's own address is not this verse's.
+          url: verseUrl ? window.location.origin + verseUrl : window.location.href,
         });
       } else {
         await handleCopy();
@@ -305,7 +308,7 @@ export default function VerseInsightSheet({
               onClick={handleSaveHighlight}
             />
             <DrawerActionButton
-              icon={memorize.listed ? <Check {...ICON} /> : <BookHeart {...ICON} />}
+              icon={memorize.memorized ? <Check {...ICON} /> : <BookHeart {...ICON} />}
               label={memorize.label}
               onClick={memorize.onClick}
               data-testid="memorize-button"

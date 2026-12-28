@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
 import { BookOpen, Check, ChevronDown, ChevronRight, Plus, Sun } from 'lucide-react';
 import { toast } from 'sonner';
 import type { PickedVerse } from '@/components/BookSelector';
 import { useApp } from '@/contexts/AppContext';
 import type { AddedFrom, useMemorize } from '@/hooks/useMemorize';
-import { covers, localDay, MAX_VERSES, reference, type VerseRef } from '@/lib/memorize/progress';
+import { covers, findSaved, isMemorized, localDay, MAX_VERSES, reference, type MemorizeItem, type VerseRef } from '@/lib/memorize/progress';
 import { popularVerses, TOP_100 } from '@/lib/memorize/suggestions';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 import { fetchPassageText, fetchVerseOfTheDay } from '@/services/bibleService';
@@ -46,7 +46,7 @@ export default function AddVerses({ memorize, onOpenItem }: Props) {
   const pick = async (verse: PickedVerse) => {
     const verseEnd = Math.min(verse.verseEnd, verse.verseStart + MAX_VERSES - 1);
     const ref: VerseRef = { ...verse, verseEnd, version: state.version };
-    let item = items.find(i => covers(i, ref));
+    let item = findSaved(items, ref);
     if (!item) {
       const text = await loadText(ref);
       if (!text) {
@@ -60,19 +60,20 @@ export default function AddVerses({ memorize, onOpenItem }: Props) {
   };
 
   const popular = popularVerses(state.version);
-  const added = popular.filter(ref => items.some(item => covers(item, ref))).length;
-  const addButton = (ref: VerseRef, text: string | null, from: AddedFrom) => (
-    <AddButton
-      verse={ref}
-      itemId={items.find(item => covers(item, ref))?.id}
-      onOpenItem={onOpenItem}
-      onAdd={async () => {
-        const words = text ?? (await loadText(ref));
-        if (words) memorize.add(ref, words, from);
-        else toast.error(LOAD_ERROR);
-      }}
-    />
-  );
+  const saved = popular.map(ref => findSaved(items, ref)).filter(item => !!item);
+  const memorized = saved.filter(isMemorized).length;
+  // The verse of the day comes from this list; it is not shown twice.
+  const listed = popular.filter(ref => !today || !covers(today.ref, ref));
+  const card = (ref: VerseRef, from: AddedFrom) => ({
+    verse: ref,
+    item: findSaved(items, ref),
+    onOpenItem,
+    onAdd: async (text: string | null) => {
+      const words = text ?? (await loadText(ref));
+      if (words) memorize.add(ref, words, from);
+      else toast.error(LOAD_ERROR);
+    },
+  });
 
   return (
     <>
@@ -86,16 +87,11 @@ export default function AddVerses({ memorize, onOpenItem }: Props) {
       )}
       {today && (
         <div className="mz-group" style={{ marginBottom: 10 }} data-testid="memorize-verse-of-the-day">
-          <div className="mz-item mz-row mz-row--top">
-            <div className="mz-grow">
-              <p className="mz-muted" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <Sun size={15} /> Verse of the Day
-              </p>
-              <span className="mz-ref" style={{ marginTop: 4 }}>{reference(today.ref)}</span>
-              <p className="mz-verse mz-verse--small">{today.text}</p>
-            </div>
-            {addButton(today.ref, today.text, 'verse_of_the_day')}
-          </div>
+          <VerseCard {...card(today.ref, 'verse_of_the_day')} text={today.text} whole>
+            <span className="mz-muted" style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+              <Sun size={15} /> Verse of the Day
+            </span>
+          </VerseCard>
         </div>
       )}
       <div className="mz-group">
@@ -109,19 +105,25 @@ export default function AddVerses({ memorize, onOpenItem }: Props) {
         </button>
       </div>
 
-      {picking && <VersePicker onPick={pick} onClose={closePicker} />}
+      {picking && <VersePicker
+          onPick={pick}
+          onClose={closePicker}
+          noteFor={verse => savedNote(findSaved(items, { ...verse, version: state.version }))}
+        />}
 
       <h3>
         {popular.length === TOP_100.length ? 'Top 100 verses' : 'Popular verses'}{' '}
-        {added > 0 && <span className="mz-muted">{added} on your list</span>}
+        {saved.length > 0 && (
+          <span className="mz-muted">
+            {saved.length} on your list{memorized > 0 && ` · ${memorized} memorized`}
+          </span>
+        )}
       </h3>
       <div className="mz-group" data-testid="memorize-top-100">
-        {popular.slice(0, count).map(ref => (
-          <PopularVerse key={`${ref.version}:${reference(ref)}`} verse={ref}>
-            {text => addButton(ref, text, 'top_100')}
-          </PopularVerse>
+        {listed.slice(0, count).map(ref => (
+          <PopularVerse key={`${ref.version}:${reference(ref)}`} {...card(ref, 'top_100')} />
         ))}
-        {count < popular.length && (
+        {count < listed.length && (
           <button className="mz-item mz-more" onClick={() => setCount(c => c + PAGE * 2)} data-testid="memorize-show-more">
             Show more <ChevronDown size={16} />
           </button>
@@ -131,58 +133,75 @@ export default function AddVerses({ memorize, onOpenItem }: Props) {
   );
 }
 
-/** A row showing the start of the verse; tapping it shows the whole verse. */
-function PopularVerse({ verse, children }: { verse: VerseRef; children: (text: string | null) => React.ReactNode }) {
+interface CardProps {
+  verse: VerseRef;
+  item?: MemorizeItem;
+  /** Given the verse's text when the card already has it. */
+  onAdd: (text: string | null) => Promise<void>;
+  onOpenItem: (itemId: string) => void;
+}
+
+/** A top 100 verse, which loads its own text. */
+function PopularVerse(props: CardProps) {
   const [text, setText] = useState<string | null>();
-  const [open, setOpen] = useState(false);
 
   // Keyed by its reference, so the verse never changes under a mounted row.
   useEffect(() => {
     let cancelled = false;
-    loadText(verse).then(t => { if (!cancelled) setText(t); });
+    loadText(props.verse).then(t => { if (!cancelled) setText(t); });
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <div className={`mz-item mz-row${open ? ' mz-row--top' : ''}`} data-testid="memorize-popular">
-      <button className="mz-grow" aria-expanded={open} onClick={() => setOpen(o => !o)}>
-        <span className="mz-ref">{reference(verse)}</span>
-        {open && text ? (
-          <span className="mz-verse mz-verse--small">{text}</span>
-        ) : (
-          <span className="mz-muted mz-line mz-snippet">
-            {text === undefined ? '\u00a0' : text ?? "This verse couldn't be loaded."}
-          </span>
-        )}
-      </button>
-      {children(text ?? null)}
-    </div>
-  );
+  return <VerseCard {...props} text={text} />;
 }
 
-/** Plus adds the verse. Once it is on the list, the check opens it for practice. */
-function AddButton({ verse, itemId, onAdd, onOpenItem }: {
-  verse: VerseRef;
-  itemId?: string;
-  onAdd: () => Promise<void>;
-  onOpenItem: (itemId: string) => void;
+const savedNote = (item?: MemorizeItem) => item && (isMemorized(item) ? 'Memorized' : 'On your list');
+
+function SavedNote({ item }: { item?: MemorizeItem }) {
+  return item ? <span className="mz-muted" data-testid="memorize-saved-note">{savedNote(item)}</span> : null;
+}
+
+/**
+ * A verse on offer. The whole card is the button: it adds the verse, or opens
+ * one already on the list. The plus turns into an arrow, then a check once memorized.
+ */
+function VerseCard({ verse, item, onAdd, onOpenItem, text, whole = false, children }: CardProps & {
+  /** Undefined while loading, null when it couldn't be loaded. */
+  text: string | null | undefined;
+  /** Show all of the text rather than its first two lines. */
+  whole?: boolean;
+  children?: ReactNode;
 }) {
   const [adding, setAdding] = useState(false);
+  const textId = useId();
   const name = reference(verse);
+  const memorized = !!item && isMemorized(item);
   return (
     <button
-      className={`mz-plus${itemId ? ' mz-plus--added' : ''}`}
-      aria-label={itemId ? `${name} is on your list. Practice it` : `Memorize ${name}`}
+      className={`mz-item mz-row${whole ? ' mz-row--top' : ''}`}
+      aria-label={
+        memorized ? `${name} is memorized. Open it` : item ? `${name} is on your list. Practice it` : `Memorize ${name}`
+      }
+      aria-describedby={textId}
       disabled={adding}
       onClick={() => {
-        if (itemId) return onOpenItem(itemId);
+        if (item) return onOpenItem(item.id);
         setAdding(true);
-        onAdd().finally(() => setAdding(false));
+        onAdd(text ?? null).finally(() => setAdding(false));
       }}
-      data-testid="memorize-plus"
+      data-testid={whole ? 'memorize-today' : 'memorize-popular'}
     >
-      {itemId ? <Check size={20} /> : <Plus size={20} />}
+      <span className="mz-grow">
+        {children}
+        <span className="mz-ref">{name} <SavedNote item={item} /></span>
+        <span id={textId} className={whole ? 'mz-verse mz-verse--small' : 'mz-muted mz-line mz-snippet'}>
+          {text === undefined ? '\u00a0' : text ?? "This verse couldn't be loaded."}
+        </span>
+      </span>
+      <span className={`mz-plus${memorized ? ' mz-plus--done' : ''}`} aria-hidden="true">
+        {memorized ? <Check size={20} /> : item ? <ChevronRight size={20} /> : <Plus size={20} />}
+      </span>
     </button>
   );
 }
