@@ -11,6 +11,7 @@ import { useMemorizeNav } from '@/contexts/MemorizeNavContext';
 import { useRightPanel } from '@/contexts/RightPanelContext';
 import { useMemorize } from '@/hooks/useMemorize';
 import { useMemorizeEnabled } from '@/lib/featureFlags';
+import { syncMemorize } from '@/lib/memorize/sync';
 import { isUnlocked, mainVerses, reference } from '@/lib/memorize/progress';
 import { vmTokens } from '@/styles/themeStyles';
 import '@/components/memorize/memorize.css';
@@ -31,6 +32,11 @@ export default function MemorizeScreen() {
 
   // Verse Insight opens over the verse's page, so closing it leaves the reader there.
   const [explaining, setExplaining] = useState(false);
+
+  // Opening Memorize fetches the account's list, so a verse added in the app is here at once.
+  useEffect(() => {
+    void syncMemorize();
+  }, []);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
