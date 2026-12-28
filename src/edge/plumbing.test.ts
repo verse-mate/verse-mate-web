@@ -41,6 +41,8 @@ describe('app-link verification files', () => {
       '/names-of-god*',
       '/jesus*',
       '/join*',
+      '/plans',
+      '/plans/*',
     ]);
   });
 
