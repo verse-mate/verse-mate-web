@@ -21,3 +21,15 @@ if (typeof window !== "undefined") Object.defineProperty(window, "matchMedia", {
 if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
   Element.prototype.scrollIntoView = () => {};
 }
+
+// Server feature flags need the network and a React Query provider; components
+// under test see the answer a flag gives before the server has answered.
+// src/lib/featureFlags.test.ts tests the real hook (vi.unmock).
+vi.mock("@/lib/featureFlags", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/featureFlags")>();
+  return {
+    ...actual,
+    useFeature: (_key: string, options?: { whenUnknown?: boolean }) => options?.whenUnknown ?? false,
+    useMemorizeEnabled: () => true,
+  };
+});

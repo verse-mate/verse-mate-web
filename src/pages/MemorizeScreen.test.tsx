@@ -398,3 +398,11 @@ describe('picking from the Bible', () => {
     expect(readItems('guest')).toHaveLength(0);
   });
 });
+
+describe('a verse added on another device', () => {
+  it('says it is loading until its text arrives', async () => {
+    put({ text: '' });
+    open('/memorize/v');
+    expect(await screen.findByTestId('memorize-verse-loading')).toHaveTextContent('Loading Psalms 119:11');
+  });
+});

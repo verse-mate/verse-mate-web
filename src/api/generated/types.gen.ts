@@ -30291,6 +30291,77 @@ export type GetFeaturesResponses = {
 
 export type GetFeaturesResponse = GetFeaturesResponses[keyof GetFeaturesResponses];
 
+export type GetFeaturesPublicData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/features/public';
+};
+
+export type GetFeaturesPublicErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetFeaturesPublicError = GetFeaturesPublicErrors[keyof GetFeaturesPublicErrors];
+
+export type GetFeaturesPublicResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        [key: string]: boolean;
+    };
+};
+
+export type GetFeaturesPublicResponse = GetFeaturesPublicResponses[keyof GetFeaturesPublicResponses];
+
 export type GetHealthData = {
     body?: never;
     path?: never;
@@ -32962,6 +33033,387 @@ export type GetLemmaByStrongsResponses = {
 };
 
 export type GetLemmaByStrongsResponse = GetLemmaByStrongsResponses[keyof GetLemmaByStrongsResponses];
+
+export type GetMemorizeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/memorize';
+};
+
+export type GetMemorizeErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetMemorizeError = GetMemorizeErrors[keyof GetMemorizeErrors];
+
+export type GetMemorizeResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * Every verse on the account's list, with removed ones (deleted_at set) from the last 180 days
+         */
+        verses: Array<{
+            /**
+             * 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+            /**
+             * When it was added, by the device's clock
+             */
+            created_at: string;
+            deleted_at: string | null;
+            /**
+             * Made on the device that added the verse
+             */
+            id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
+            memorized_at: string | null;
+            /**
+             * Tries in a row that did not pass, per step
+             */
+            misses: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            next_refresh: string | null;
+            refresh_stage: string | number;
+            /**
+             * Times each step was got right
+             */
+            right: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            /**
+             * Steps done: 0 is new, 4 is memorized
+             */
+            step: string | number;
+            /**
+             * When it last changed, by the device's clock; the newer change wins
+             */
+            updated_at: string;
+            /**
+             * The last verse; a passage is at most 3 verses
+             */
+            verse_end: string | number;
+            verse_start: string | number;
+            /**
+             * The Bible version the verse is learned in, e.g. NASB1995
+             */
+            version_key: string;
+        }>;
+    };
+};
+
+export type GetMemorizeResponse = GetMemorizeResponses[keyof GetMemorizeResponses];
+
+export type PostMemorizeSyncData = {
+    body: {
+        /**
+         * The device's clock when it sent this; the server moves the request's times by the difference to its own clock
+         */
+        device_time: string;
+        verses: Array<{
+            /**
+             * 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+            /**
+             * When it was added, by the device's clock
+             */
+            created_at: string;
+            deleted_at: string | null;
+            /**
+             * Made on the device that added the verse
+             */
+            id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
+            memorized_at: string | null;
+            /**
+             * Tries in a row that did not pass, per step
+             */
+            misses: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            next_refresh: string | null;
+            refresh_stage: string | number;
+            /**
+             * Times each step was got right
+             */
+            right: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            /**
+             * Steps done: 0 is new, 4 is memorized
+             */
+            step: string | number;
+            /**
+             * When it last changed, by the device's clock; the newer change wins
+             */
+            updated_at: string;
+            /**
+             * The last verse; a passage is at most 3 verses
+             */
+            verse_end: string | number;
+            verse_start: string | number;
+            /**
+             * The Bible version the verse is learned in, e.g. NASB1995
+             */
+            version_key: string;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/memorize/sync';
+};
+
+export type PostMemorizeSyncErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostMemorizeSyncError = PostMemorizeSyncErrors[keyof PostMemorizeSyncErrors];
+
+export type PostMemorizeSyncResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * Verses not saved: no such verse or Bible version, a date that does not exist, or the list is full. The rest of the request is saved
+         */
+        rejected: Array<{
+            id: string;
+            reason: string;
+        }>;
+        /**
+         * Verses the account already had under another id (added on two devices): the device should use the `to` id from now on
+         */
+        renamed: Array<{
+            from: string;
+            to: string;
+        }>;
+        /**
+         * Every verse on the account's list, with removed ones (deleted_at set) from the last 180 days
+         */
+        verses: Array<{
+            /**
+             * 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+            /**
+             * When it was added, by the device's clock
+             */
+            created_at: string;
+            deleted_at: string | null;
+            /**
+             * Made on the device that added the verse
+             */
+            id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
+            memorized_at: string | null;
+            /**
+             * Tries in a row that did not pass, per step
+             */
+            misses: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            next_refresh: string | null;
+            refresh_stage: string | number;
+            /**
+             * Times each step was got right
+             */
+            right: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            /**
+             * Steps done: 0 is new, 4 is memorized
+             */
+            step: string | number;
+            /**
+             * When it last changed, by the device's clock; the newer change wins
+             */
+            updated_at: string;
+            /**
+             * The last verse; a passage is at most 3 verses
+             */
+            verse_end: string | number;
+            verse_start: string | number;
+            /**
+             * The Bible version the verse is learned in, e.g. NASB1995
+             */
+            version_key: string;
+        }>;
+    };
+};
+
+export type PostMemorizeSyncResponse = PostMemorizeSyncResponses[keyof PostMemorizeSyncResponses];
 
 export type DeleteNotificationsDeviceData = {
     body: {

@@ -10,6 +10,8 @@ import VerseView from '@/components/memorize/VerseView';
 import { useMemorizeNav } from '@/contexts/MemorizeNavContext';
 import { useRightPanel } from '@/contexts/RightPanelContext';
 import { useMemorize } from '@/hooks/useMemorize';
+import { useMemorizeEnabled } from '@/lib/featureFlags';
+import { syncMemorize } from '@/lib/memorize/sync';
 import { isUnlocked, mainVerses, reference } from '@/lib/memorize/progress';
 import { vmTokens } from '@/styles/themeStyles';
 import '@/components/memorize/memorize.css';
@@ -21,6 +23,7 @@ export default function MemorizeScreen() {
   const inPanel = !!rightPanel?.isRightPanel;
   const { view, go } = useMemorizeNav(inPanel);
   const memorize = useMemorize();
+  const enabled = useMemorizeEnabled();
   const item = memorize.items.find(i => i.id === view.itemId);
   const method = item && view.method && isUnlocked(item, view.method) ? view.method : undefined;
 
@@ -29,6 +32,11 @@ export default function MemorizeScreen() {
 
   // Verse Insight opens over the verse's page, so closing it leaves the reader there.
   const [explaining, setExplaining] = useState(false);
+
+  // Opening Memorize fetches the account's list, so a verse added in the app is here at once.
+  useEffect(() => {
+    void syncMemorize();
+  }, []);
 
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -53,7 +61,16 @@ export default function MemorizeScreen() {
               <ArrowLeft size={16} /> {method ? reference(item) : TABS[tab]}
             </button>
           )}
-          {item && method ? (
+          {!enabled ? (
+            <p className="mz-muted" role="status" data-testid="memorize-off">
+              Memorize isn't available right now.
+            </p>
+          ) : item && !item.text ? (
+            // Added on another device: its text is fetched in its Bible version.
+            <p className="mz-muted" role="status" data-testid="memorize-verse-loading">
+              Loading {reference(item)}…
+            </p>
+          ) : item && method ? (
             <PracticeView
               key={`${item.id}:${method}`}
               item={item}
