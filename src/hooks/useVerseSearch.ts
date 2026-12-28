@@ -1,14 +1,25 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { searchVerses, type VerseSearchResponse, type VerseSearchResult } from '@/services/bibleService';
+import {
+  findOriginalWords,
+  searchOriginalWordVerses,
+  searchVerses,
+  type OriginalWord,
+  type VerseSearchResponse,
+  type VerseSearchResult,
+} from '@/services/bibleService';
 import { analytics } from '@/lib/analytics';
 
 const DEBOUNCE_MS = 250;
 /** Fewer letters than this is not worth a request ("a", "I"). */
 const MIN_LETTERS = 2;
+/** One word in letters (a transliteration) or a Strong's number: what may name a Greek or Hebrew word */
+const ORIGINAL_WORD = /^(?:\p{L}[\p{L}\p{M}.'’-]{1,39}|[GHgh]\d{1,4})$/u;
 
 export interface VerseSearchFilters {
   testament?: 'OT' | 'NT';
   book?: number;
+  /** A Greek or Hebrew word (Strong's number, G0026): its verses instead of the text matches */
+  word?: string;
 }
 
 export interface VerseSearchState {
@@ -38,6 +49,11 @@ export function isVerseSearchable(query: string): boolean {
  * cancels the previous request when a new one starts, so a slow answer for
  * "east and" can never overwrite the one for "east and west". The filters
  * reset whenever the text changes.
+ *
+ * One word may also be Greek or Hebrew ("agape", "chesed", "G26"): the words it names come with
+ * the search (`originalWords`), and choosing one (`filters.word`) lists its verses in place of the
+ * text matches while the text search's counts stay for the chips. A word no English verse has
+ * brings up its verses by itself, once for each text.
  */
 export function useVerseSearch(
   query: string,
@@ -56,6 +72,60 @@ export function useVerseSearch(
   const trimmed = query.trim();
   const scope = scopeBookId ? { book: scopeBookId } : {};
   const active = enabled && isVerseSearchable(trimmed);
+  const { testament, book, word } = filters;
+  const textFilters = { testament, book };
+
+  // The Greek and Hebrew words the text names
+  const [originalWords, setOriginalWords] = useState<OriginalWord[]>([]);
+  const wordsAsked = active && !scopeBookId && ORIGINAL_WORD.test(trimmed);
+  useEffect(() => {
+    setOriginalWords([]);
+    if (!wordsAsked) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      findOriginalWords(trimmed, controller.signal)
+        .then(words => {
+          if (!controller.signal.aborted) setOriginalWords(words);
+        })
+        .catch(() => {});
+    }, DEBOUNCE_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [wordsAsked, trimmed]);
+
+  // The chosen word's verses
+  const [wordState, setWordState] = useState<VerseSearchState>(IDLE);
+  const wordKeyRef = useRef('');
+  useEffect(() => {
+    if (!active || !word) {
+      wordKeyRef.current = '';
+      setWordState(IDLE);
+      return;
+    }
+    const key = JSON.stringify([version, word]);
+    wordKeyRef.current = key;
+    setWordState({ ...IDLE, status: 'loading' });
+    const controller = new AbortController();
+    searchOriginalWordVerses({ strongs: word, version, signal: controller.signal })
+      .then(data => {
+        if (wordKeyRef.current !== key) return;
+        setWordState({
+          status: 'done',
+          results: data.results,
+          totals: data.totals,
+          books: null,
+          nextCursor: data.nextCursor,
+          loadingMore: false,
+        });
+      })
+      .catch(() => {
+        if (wordKeyRef.current !== key || controller.signal.aborted) return;
+        setWordState(s => ({ ...s, status: 'error' }));
+      });
+    return () => controller.abort();
+  }, [active, word, version]);
 
   useEffect(() => {
     setFilters({});
@@ -68,7 +138,7 @@ export function useVerseSearch(
       setState(IDLE);
       return;
     }
-    const key = JSON.stringify([version, query, filters, scopeBookId]);
+    const key = JSON.stringify([version, query, textFilters, scopeBookId]);
     keyRef.current = key;
     setState(s => ({ ...s, status: 'loading' }));
     const controller = new AbortController();
@@ -76,7 +146,7 @@ export function useVerseSearch(
     const timer = setTimeout(() => {
       // Send the raw text, not the trimmed one: a trailing space tells the
       // server the last word is finished (no prefix match).
-      searchVerses({ q: query, version, ...filters, ...scope, signal: controller.signal })
+      searchVerses({ q: query, version, ...textFilters, ...scope, signal: controller.signal })
         .then(data => {
           if (keyRef.current !== key) return;
           setState({
@@ -87,7 +157,7 @@ export function useVerseSearch(
             nextCursor: data.nextCursor,
             loadingMore: false,
           });
-          if (!filters.testament && !filters.book && !scopeBookId) {
+          if (!testament && !book && !scopeBookId) {
             const total = (data.totals?.exact ?? 0) + (data.totals?.words ?? 0);
             // Counts only, never the search text (open question 4 of the
             // search plan: raw queries stay out of analytics until decided).
@@ -110,14 +180,45 @@ export function useVerseSearch(
     };
     // `trimmed` is derived from `query`; listing it would re-run for nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, query, version, filters, scopeBookId]);
+  }, [active, query, version, testament, book, scopeBookId]);
+
+  // "agape" finds no English verse: its Greek word is chosen, once for each text
+  const choseFor = useRef('');
+  useEffect(() => {
+    if (state.status !== 'done' || word || originalWords.length === 0) return;
+    if (choseFor.current === trimmed) return;
+    if ((state.totals?.exact ?? 0) + (state.totals?.words ?? 0) > 0) return;
+    choseFor.current = trimmed;
+    setFilters({ word: originalWords[0].strongs });
+  }, [state.status, state.totals, word, originalWords, trimmed]);
+
+  const loadMoreWord = useCallback(() => {
+    const cursor = wordState.nextCursor;
+    if (!cursor || wordState.loadingMore || !word) return;
+    const key = wordKeyRef.current;
+    setWordState(s => ({ ...s, loadingMore: true }));
+    searchOriginalWordVerses({ strongs: word, version, cursor })
+      .then(data => {
+        if (wordKeyRef.current !== key) return;
+        setWordState(s => ({
+          ...s,
+          results: [...s.results, ...data.results],
+          nextCursor: data.nextCursor,
+          loadingMore: false,
+        }));
+      })
+      .catch(() => {
+        if (wordKeyRef.current !== key) return;
+        setWordState(s => ({ ...s, loadingMore: false }));
+      });
+  }, [wordState.nextCursor, wordState.loadingMore, word, version]);
 
   const loadMore = useCallback(() => {
     const cursor = state.nextCursor;
     if (!cursor || state.loadingMore) return;
     const key = keyRef.current;
     setState(s => ({ ...s, loadingMore: true }));
-    searchVerses({ q: query, version, ...filters, ...scope, cursor })
+    searchVerses({ q: query, version, ...textFilters, ...scope, cursor })
       .then(data => {
         if (keyRef.current !== key) return;
         setState(s => ({
@@ -133,7 +234,22 @@ export function useVerseSearch(
       });
     // `scope` is derived from scopeBookId.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.nextCursor, state.loadingMore, query, version, filters, scopeBookId]);
+  }, [state.nextCursor, state.loadingMore, query, version, testament, book, scopeBookId]);
 
-  return { ...state, active, filters, setFilters, loadMore };
+  const shown = word ? wordState : state;
+  return {
+    ...state,
+    status: shown.status,
+    results: shown.results,
+    nextCursor: shown.nextCursor,
+    loadingMore: shown.loadingMore,
+    active,
+    filters,
+    setFilters,
+    loadMore: word ? loadMoreWord : loadMore,
+    /** Greek and Hebrew words the text names, best first */
+    originalWords: wordsAsked ? originalWords : [],
+    /** How many verses use the chosen word, once its first page is in */
+    wordTotal: word ? (wordState.totals?.words ?? null) : null,
+  };
 }

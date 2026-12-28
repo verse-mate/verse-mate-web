@@ -21,6 +21,7 @@ import { clearTokens, setAccessToken, getAccessToken, ApiError, API_BASE_URL, de
 import { apiClient, publicClient, quietClient, unwrap } from '@/api/client';
 import { textOrUndefined } from '@/api/values';
 import type {
+  GetBibleSearchOriginalWordsByStrongsResponse,
   GetBibleSearchResponse,
   PostBibleBookBookmarkAddData,
   PostBibleHighlightAddResponse,
@@ -40,6 +41,8 @@ import {
   getBibleHighlightThemes,
   getBibleLanguages,
   getBibleSearch,
+  getBibleSearchOriginalWords,
+  getBibleSearchOriginalWordsByStrongs,
   getBibleStudyByBookIdByChapterNumber,
   getBibleStudyLabels,
   getBibleTestaments,
@@ -1560,6 +1563,64 @@ function verseSearchOf(data: GetBibleSearchResponse): VerseSearchResponse {
     nextCursor: data.nextCursor,
     totals: data.totals,
     books: data.books,
+  };
+}
+
+/** A Greek or Hebrew word a search names (GET /bible/search/original-words). */
+export interface OriginalWord {
+  strongs: string;
+  lemma: string;
+  translit: string | null;
+  gloss: string | null;
+  /** The English the KJV translates it with, most frequent first (agapē: love, charity) */
+  kjvWords: string[];
+  language: 'greek' | 'hebrew';
+  verseCount: number;
+}
+
+/** The Greek and Hebrew words a search names ("agape", "chesed", "G26"), best first. */
+export async function findOriginalWords(q: string, signal?: AbortSignal): Promise<OriginalWord[]> {
+  const data = await unwrap(getBibleSearchOriginalWords({ client: publicClient, query: { q }, signal }));
+  return data.words.map(w => ({ ...w, verseCount: Number(w.verseCount) }));
+}
+
+/**
+ * The verses that use a Greek or Hebrew word, in Bible order and in `version`, as a search page:
+ * every verse a plain match (no words to bold), the word's total in `totals.words`.
+ */
+export async function searchOriginalWordVerses(params: {
+  strongs: string;
+  version: string;
+  cursor?: string | null;
+  signal?: AbortSignal;
+}): Promise<VerseSearchResponse> {
+  const data: GetBibleSearchOriginalWordsByStrongsResponse = await unwrap(
+    getBibleSearchOriginalWordsByStrongs({
+      client: publicClient,
+      path: { strongs: params.strongs },
+      query: { bible_version: params.version, ...(params.cursor ? { cursor: params.cursor } : {}) },
+      signal: params.signal,
+    }),
+  );
+  return {
+    results: data.results.flatMap(r =>
+      r.text === null
+        ? []
+        : [
+            {
+              match: 'words' as const,
+              bookId: Number(r.bookId),
+              bookName: r.bookName,
+              chapter: Number(r.chapter),
+              verse: Number(r.verse),
+              text: r.text,
+              highlights: [],
+            },
+          ],
+    ),
+    nextCursor: data.nextCursor,
+    totals: { exact: 0, words: Number(data.total) },
+    books: null,
   };
 }
 
