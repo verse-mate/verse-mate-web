@@ -87,7 +87,7 @@ function LeaderTrends({ coachId }: { coachId?: string }) {
                     cursor: 'pointer',
                     textAlign: 'left',
                     background: active ? dt.darkBg : dt.innerBg,
-                    color: active ? dt.goldChip : dt.textPrimary,
+                    color: active ? dt.darkGold : dt.textPrimary,
                     border: `1px solid ${active ? dt.darkBg : dt.cardBorder}`,
                     borderRadius: 12,
                     padding: '12px 18px',

@@ -873,7 +873,7 @@ function TrendsView({ onOpenLeader, onBack }: { onOpenLeader: (id: string) => vo
           const active = m === month;
           const loaded = data && data.month === m;
           return (
-            <button key={m} type="button" onClick={() => setMonth(m)} data-testid={`oversight-month-${m}`} style={{ cursor: 'pointer', textAlign: 'left', background: active ? dt.darkBg : dt.innerBg, color: active ? dt.goldChip : dt.textPrimary, border: `1px solid ${active ? dt.darkBg : dt.cardBorder}`, borderRadius: 12, padding: '12px 18px', minWidth: 140 }}>
+            <button key={m} type="button" onClick={() => setMonth(m)} data-testid={`oversight-month-${m}`} style={{ cursor: 'pointer', textAlign: 'left', background: active ? dt.darkBg : dt.innerBg, color: active ? dt.darkGold : dt.textPrimary, border: `1px solid ${active ? dt.darkBg : dt.cardBorder}`, borderRadius: 12, padding: '12px 18px', minWidth: 140 }}>
               <div style={{ fontWeight: 700, fontSize: 14 }}>{monthLabel(m)}</div>
               <div style={{ fontSize: 12.5, opacity: 0.72, marginTop: 2 }}>{loaded && data.program.avgScore != null ? `${data.program.avgScore.toFixed(1)} · ${data.program.sessions} sessions` : 'View summary'}</div>
             </button>
@@ -1020,7 +1020,7 @@ function TrendsDetail({
               const idx = activeCompare.indexOf(l.id);
               const on = idx >= 0;
               return (
-                <button key={l.id} type="button" onClick={() => onToggleCompare(l.id)} className={TAP} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: '6px 11px', borderRadius: 99, background: on ? dt.darkBg : dt.innerBg, color: on ? dt.goldChip : dt.textMuted, border: `1px solid ${on ? dt.darkBg : dt.cardBorder}` }}>
+                <button key={l.id} type="button" onClick={() => onToggleCompare(l.id)} className={TAP} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, cursor: 'pointer', fontSize: 12.5, fontWeight: 600, padding: '6px 11px', borderRadius: 99, background: on ? dt.darkBg : dt.innerBg, color: on ? dt.darkGold : dt.textMuted, border: `1px solid ${on ? dt.darkBg : dt.cardBorder}` }}>
                   <span style={{ width: 9, height: 9, borderRadius: '50%', background: on ? CLUSTER_PALETTE[idx % CLUSTER_PALETTE.length] : dt.chevron }} />{l.name}
                 </button>
               );
