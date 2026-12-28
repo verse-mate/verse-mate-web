@@ -101455,6 +101455,54 @@
                             "pattern": "^[A-Za-z0-9_-]+$",
                             "type": "string"
                           },
+                          "main_end": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 200,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 200,
+                                "minimum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The last verse the card began with"
+                          },
+                          "main_start": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 200,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 200,
+                                "minimum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept"
+                          },
                           "memorized_at": {
                             "anyOf": [
                               {
@@ -101996,6 +102044,54 @@
                           "pattern": "^[A-Za-z0-9_-]+$",
                           "type": "string"
                         },
+                        "main_end": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 200,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 200,
+                              "minimum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The last verse the card began with"
+                        },
+                        "main_start": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 200,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 200,
+                              "minimum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept"
+                        },
                         "memorized_at": {
                           "anyOf": [
                             {
@@ -102344,6 +102440,54 @@
                           "pattern": "^[A-Za-z0-9_-]+$",
                           "type": "string"
                         },
+                        "main_end": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 200,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 200,
+                              "minimum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The last verse the card began with"
+                        },
+                        "main_start": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 200,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 200,
+                              "minimum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept"
+                        },
                         "memorized_at": {
                           "anyOf": [
                             {
@@ -102691,6 +102835,54 @@
                           "minLength": 1,
                           "pattern": "^[A-Za-z0-9_-]+$",
                           "type": "string"
+                        },
+                        "main_end": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 200,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 200,
+                              "minimum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The last verse the card began with"
+                        },
+                        "main_start": {
+                          "anyOf": [
+                            {
+                              "anyOf": [
+                                {
+                                  "default": 0,
+                                  "format": "integer",
+                                  "type": "string"
+                                },
+                                {
+                                  "maximum": 200,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                }
+                              ],
+                              "maximum": 200,
+                              "minimum": 1
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept"
                         },
                         "memorized_at": {
                           "anyOf": [
@@ -103079,6 +103271,54 @@
                             "minLength": 1,
                             "pattern": "^[A-Za-z0-9_-]+$",
                             "type": "string"
+                          },
+                          "main_end": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 200,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 200,
+                                "minimum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The last verse the card began with"
+                          },
+                          "main_start": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "default": 0,
+                                    "format": "integer",
+                                    "type": "string"
+                                  },
+                                  {
+                                    "maximum": 200,
+                                    "minimum": 1,
+                                    "type": "integer"
+                                  }
+                                ],
+                                "maximum": 200,
+                                "minimum": 1
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept"
                           },
                           "memorized_at": {
                             "anyOf": [

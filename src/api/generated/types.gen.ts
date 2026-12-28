@@ -33132,6 +33132,14 @@ export type GetMemorizeResponses = {
              * Made on the device that added the verse
              */
             id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
             memorized_at: string | null;
             /**
              * Tries in a row that did not pass, per step
@@ -33197,6 +33205,14 @@ export type PostMemorizeSyncData = {
              * Made on the device that added the verse
              */
             id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
             memorized_at: string | null;
             /**
              * Tries in a row that did not pass, per step
@@ -33347,6 +33363,14 @@ export type PostMemorizeSyncResponses = {
              * Made on the device that added the verse
              */
             id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
             memorized_at: string | null;
             /**
              * Tries in a row that did not pass, per step

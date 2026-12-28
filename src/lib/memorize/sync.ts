@@ -18,12 +18,7 @@ import { fetchPassageText } from '@/services/bibleService';
 import { covers, type MemorizeItem, type VerseRef } from './progress';
 import { changeItems, GUEST, readItems, readPending, subscribe, synced, writeItems, writePending } from './store';
 
-/** The verses a card began with travel as main_start/main_end (verse-mate #432); a server from
- * before them ignores them. */
-export type WireVerse = PostMemorizeSyncData['body']['verses'][number] & {
-  main_start?: number | null;
-  main_end?: number | null;
-};
+export type WireVerse = PostMemorizeSyncData['body']['verses'][number];
 
 /** The same verses, in this translation or another English one (they number verses alike). */
 const sameVerses = (a: VerseRef, b: VerseRef) => covers(a, b) && covers(b, a);
