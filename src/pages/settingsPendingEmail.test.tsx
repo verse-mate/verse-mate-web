@@ -3,16 +3,9 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import type { ComponentType } from 'react';
-import CoachSettingsScreen from './CoachSettingsScreen';
 import SettingsScreen from './SettingsScreen';
 import * as bibleService from '@/services/bibleService';
-import * as coachService from '@/services/coachService';
 import { ApiError } from '@/api/client';
-
-vi.mock('@/services/coachService', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/services/coachService')>();
-  return { ...actual, fetchCoachMe: vi.fn(), saveCoachBibleCoach: vi.fn(), saveCoachAffiliatedChurch: vi.fn() };
-});
 
 vi.mock('@/services/bibleService', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/services/bibleService')>();
@@ -57,14 +50,9 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
+// The coaching portal had its own copy of this form (Coach Settings); it went,
+// so the account's details are edited only here.
 const screens: Array<{ name: string; Screen: ComponentType; path: string; field: string; notice: string }> = [
-  {
-    name: 'CoachSettingsScreen',
-    Screen: CoachSettingsScreen,
-    path: '/coach/settings',
-    field: 'coach-settings-email-input',
-    notice: 'coach-settings-pending-email',
-  },
   {
     name: 'SettingsScreen',
     Screen: SettingsScreen,
@@ -101,13 +89,6 @@ describe.each(screens)('$name pending email notice', ({ Screen, path, field, not
   }
 
   beforeEach(() => {
-    vi.mocked(coachService.fetchCoachMe).mockResolvedValue({
-      isCoach: true,
-      isAdmin: false,
-      profile: null,
-      affiliatedChurch: '',
-      bibleCoach: '',
-    } as never);
     vi.mocked(bibleService.fetchPendingEmail).mockReset().mockResolvedValue(null);
     vi.mocked(bibleService.updateAuthProfile).mockReset();
   });

@@ -355,7 +355,7 @@ function Summary({ summary: s, isDesktop }: { summary: LeaderMonthlySummary; isD
                   {sess.composite.toFixed(1)} · {sess.status}
                 </span>
               </div>
-              <ScrollTable>
+              <ScrollTable minWidth={560}>
                 <thead>
                   <tr style={theadRow}>
                     <th style={th}>#</th>
@@ -396,11 +396,13 @@ function Section({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-function ScrollTable({ children }: { children: React.ReactNode }) {
+/** `minWidth`: below it the table scrolls sideways rather than squeezing its
+ *  columns to a word per line (a phone). */
+function ScrollTable({ children, minWidth }: { children: React.ReactNode; minWidth?: number }) {
   return (
     <CoachCard style={{ padding: 0, overflow: 'hidden' }}>
       <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>{children}</table>
+        <table style={{ width: '100%', minWidth, borderCollapse: 'collapse', fontSize: 13 }}>{children}</table>
       </div>
     </CoachCard>
   );

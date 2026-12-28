@@ -139,8 +139,8 @@ export function coachState<T>(q: {
   };
 }
 
-export function useCoachMe(): UseQueryResult<CoachMe> {
-  return useQuery({ queryKey: coachKeys.me, queryFn: fetchCoachMe, retry: false });
+export function useCoachMe(opts: { enabled?: boolean } = {}): UseQueryResult<CoachMe> {
+  return useQuery({ queryKey: coachKeys.me, queryFn: fetchCoachMe, retry: false, enabled: opts.enabled ?? true });
 }
 
 function reportsKey(coachId?: string) {

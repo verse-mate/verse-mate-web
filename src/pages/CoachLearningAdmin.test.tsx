@@ -120,10 +120,23 @@ describe('join requests on the admin home', () => {
     expect(A.approve).toHaveBeenLastCalledWith(9, { email: 'rui@example.test', name: 'Rui Mendes Jr', group: undefined });
   });
 
-  it('an admin at /coach reaches the program from the roster and sees the open requests there, even with nothing published', async () => {
+  it('an admin at /coach sees the open requests on the roster, and reaches the program from them, even with nothing published', async () => {
     at('/coach', { '/coach': <CoachHome /> });
-    expect(await screen.findByTestId('oversight-nav-program', {}, { timeout: 4000 })).toBeTruthy();
-    expect(await screen.findByTestId('learning-requests')).toBeTruthy();
+    const requests = await screen.findByTestId('learning-requests', {}, { timeout: 4000 });
+    // Program is out of the nav for now; the requests still lead to it.
+    expect(screen.queryByTestId('oversight-nav-program')).toBeNull();
+    expect(within(requests).getByRole('link', { name: 'All learners →' })).toHaveAttribute('href', '/coach/admin/learning/learners');
+  });
+
+  it("offers the oversight page's nav on the program pages, without the removed entries or a settings link", async () => {
+    A.requests.mockResolvedValue({ requests: [] });
+    at('/coach/admin/learning', admin);
+    const nav = await screen.findByRole('navigation', { name: 'Coaching' });
+    await waitFor(() =>
+      expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Dashboard', 'Trends', 'Class schedule', 'My classes']),
+    );
+    expect(within(nav).getByRole('link', { name: 'Trends' })).toHaveAttribute('href', '/coach');
+    expect(within(nav).queryByRole('link', { name: /settings/i })).toBeNull();
   });
 
   it('keeps the dialog, with the learner name and address, out of session replay', async () => {

@@ -69,9 +69,8 @@ button.mz-item:hover { background: var(--hover-bg); }
   border-radius: 50%;
   flex-shrink: 0;
 }
-.mz-plus:hover { background: var(--gold-tint); }
-.mz-plus:disabled { opacity: 0.45; }
-.mz-plus--added, .mz-plus--added:hover { background: var(--vm-dust); color: var(--fg-on-gold); }
+.mz-item:disabled .mz-plus { opacity: 0.45; }
+.mz-plus--done { background: var(--vm-dust); color: var(--fg-on-gold); }
 
 /* One verse's page: the verse, how far along it is, and what to do next. */
 .mz-hero {
@@ -109,6 +108,8 @@ button.mz-item:hover { background: var(--hover-bg); }
 .mz-progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--divider-strong); }
 .dark .mz-progress span { background: #505050; }
 .mz-progress .mz-progress--done, .dark .mz-progress .mz-progress--done { background: var(--vm-dust); }
+.mz-status { display: flex; align-items: center; gap: 6px; }
+.mz-status svg { color: var(--gold-text); }
 .mz-step:disabled { cursor: default; }
 .mz-step:disabled .mz-badge, .mz-step:disabled .mz-ref { opacity: 0.6; }
 .mz-page button.mz-step:disabled:hover { background: none; }
@@ -233,7 +234,7 @@ button.mz-item:hover { background: var(--hover-bg); }
 .mz-row { display: flex; align-items: center; gap: 12px; }
 .mz-row > .mz-grow { flex: 1; min-width: 0; text-align: left; }
 .mz-row--top { align-items: flex-start; }
-.mz-snippet { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mz-snippet { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .mz-icon-btn {
   display: inline-flex;
   align-items: center;

@@ -3,6 +3,45 @@ import { describe, expect, it } from 'vitest';
 import { scrubEvent, scrubNetworkRequest, stripQuery } from './analyticsPrivacy';
 
 describe('what reaches analytics', () => {
+  const CODE = 'k7qm2xtr9a4bcdef';
+
+  it('counts every invitation as /join, wherever its address turns up', () => {
+    const out = scrubEvent({
+      uuid: 'u',
+      event: '$autocapture',
+      properties: {
+        $current_url: `https://app.versemate.org/join/${CODE}?utm_source=x`,
+        $pathname: `/join/${CODE}`,
+        landing_path: `/join/${CODE}`,
+        $external_click_url: `versemate://join/${CODE}?via=page`,
+        $elements_chain: `a:attr__href="https://mobile.versemate.org/join/${CODE}?via=page"text="Continue to Join"`,
+        returned_to: `https://app.test/login#to=%2Fjoin%2F${CODE}`,
+        query_key: ['plan-invitation', `/join/${CODE}`],
+        $exception_list: [{ value: `API GET /plan-groups/invitations/${CODE} failed: 503` }],
+      },
+      $set_once: { $initial_pathname: `/join/${CODE}` },
+    });
+    expect(JSON.stringify(out)).not.toContain(CODE);
+    expect(out?.properties).toMatchObject({
+      $current_url: 'https://app.versemate.org/join',
+      $pathname: '/join',
+      landing_path: '/join',
+      query_key: ['plan-invitation', '/join'],
+      $exception_list: [{ value: 'API GET /plan-groups/invitations/:code failed: 503' }],
+    });
+    expect(scrubNetworkRequest({ name: `https://api.test/plan-groups/invitations/${CODE}`, entryType: 'resource', startTime: 0, duration: 1 }).name).toBe(
+      'https://api.test/plan-groups/invitations/:code',
+    );
+  });
+
+  it('leaves out the title of an invitation, which names the host, and of no other page', () => {
+    const titled = (pathname: string, title: string) =>
+      scrubEvent({ uuid: 'u', event: '$pageview', properties: { $pathname: pathname, title } })?.properties.title;
+    expect(titled(`/join/${CODE}`, 'Ana invited you to read Hope · VerseMate')).toBeUndefined();
+    expect(titled(`/Join/${CODE}`, 'Ana invited you to read Hope · VerseMate')).toBeUndefined();
+    expect(titled('/bible/john/3', 'John 3 explained')).toBe('John 3 explained');
+  });
+
   it('drops the query and fragment from a URL', () => {
     expect(stripQuery('https://app.test/coach?s=report-1&leader=l1#top')).toBe('https://app.test/coach');
     expect(stripQuery('/coach/leader/l1?s=r')).toBe('/coach/leader/l1');

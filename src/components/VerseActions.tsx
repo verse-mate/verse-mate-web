@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '@/contexts/AppContext';
-import { Bookmark, Brain, Check, Highlighter, StickyNote, Copy, X, BookOpen, Lightbulb } from 'lucide-react';
+import { Bookmark, BookHeart, Check, Highlighter, StickyNote, Copy, X, BookOpen, Lightbulb } from 'lucide-react';
 import { HighlightColor } from '@/services/types';
 import { getBookSlug } from '@/lib/bookSlugs';
 import AddNoteSheet from '@/components/AddNoteSheet';
@@ -128,7 +128,7 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
           </button>
         </div>
 
-        <div className="grid grid-cols-4 gap-1 p-3">
+        <div className={`grid ${memorize.enabled ? 'grid-cols-4' : 'grid-cols-3'} gap-1 p-3`}>
           <button onClick={toggleBookmark} data-testid="verse-action-bookmark" className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-secondary transition-colors">
             <Bookmark size={20} className={isBookmarked ? 'fill-accent text-accent' : 'text-foreground'} />
             <span className="text-[11px] text-muted-foreground">{isBookmarked ? 'Unbookmark' : 'Bookmark'}</span>
@@ -157,10 +157,12 @@ export default function VerseActions({ verse, onClose, searchMarked, onClearSear
             <Highlighter size={20} className="text-foreground" />
             <span className="text-[11px] text-muted-foreground">Highlight</span>
           </button>
-          <button onClick={memorize.onClick} data-testid="memorize-button" className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-secondary transition-colors">
-            {memorize.listed ? <Check size={20} className="text-foreground" /> : <Brain size={20} className="text-foreground" />}
-            <span className="text-[11px] text-muted-foreground" aria-live="polite">{memorize.label}</span>
-          </button>
+          {memorize.enabled && (
+            <button onClick={memorize.onClick} data-testid="memorize-button" className="flex flex-col items-center gap-1 py-2.5 rounded-lg hover:bg-secondary transition-colors">
+              {memorize.memorized ? <Check size={20} className="text-foreground" /> : <BookHeart size={20} className="text-foreground" />}
+              <span className="text-[11px] text-muted-foreground" aria-live="polite">{memorize.label}</span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center flex-wrap gap-2 px-4 pb-4 pt-1">

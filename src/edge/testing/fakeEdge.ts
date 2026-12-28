@@ -1,4 +1,6 @@
 import { vi } from 'vitest';
+import type { GetReadingPlansPlansBySlugResponse } from '../../api/generated/types.gen';
+import type { InvitationAnswer } from '../../invitation/invitation';
 
 import { TestHTMLRewriter } from './htmlRewriter';
 
@@ -26,6 +28,8 @@ export interface FakeData {
   down: boolean;
   eventPageCap: number;
   lastModified?: Record<string, LastModifiedData> | 'down';
+  invitations?: Record<string, InvitationAnswer>;
+  plans?: Record<string, GetReadingPlansPlansBySlugResponse>;
 }
 
 export interface LastModifiedData {
@@ -172,6 +176,15 @@ export function fakeApi(data: FakeData) {
         event: { slug: event.slug, title: event.title, passages: event.passages.map((display) => ({ display })) },
         explanation: { overview: event.overview[lang] ?? event.overview['en-US'] ?? '' },
       });
+    }
+    if ((m = path.match(/^\/plan-groups\/invitations\/([^/]+)$/))) {
+      if (!data.invitations) return json({ error: 'NOT_FOUND' }, 404);
+      const invitation = data.invitations[m[1]];
+      return invitation ? json(invitation) : json({ error: 'INVITE_UNAVAILABLE' }, 404);
+    }
+    if ((m = path.match(/^\/reading-plans\/plans\/([^/]+)$/))) {
+      const plan = data.plans?.[m[1]];
+      return plan ? json(plan) : json({ error: 'NOT_FOUND' }, 404);
     }
     if (path === '/topics/categories') return json({ categories: ['EVENT', 'PARABLE', 'PROPHECY', 'THEME'] });
     if (path === '/topics/search') {

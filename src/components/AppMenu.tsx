@@ -1,6 +1,6 @@
 import {
   Bookmark,
-  Brain,
+  BookHeart,
   FileText,
   GraduationCap,
   Heart,
@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import ShareIcon from '@/components/ShareIcon';
 import { useApp } from '@/contexts/AppContext';
+import { useMemorizeEnabled } from '@/lib/featureFlags';
 
 export type MenuPage =
   | 'bookmarks'
@@ -30,7 +31,7 @@ const ITEMS: { label: string; icon: typeof Bookmark; page: MenuPage }[] = [
   { label: 'Bookmarks', icon: Bookmark, page: 'bookmarks' },
   { label: 'Notes', icon: FileText, page: 'notes' },
   { label: 'Highlights', icon: Highlighter, page: 'highlights' },
-  { label: 'Memorize', icon: Brain, page: 'memorize' },
+  { label: 'Memorize', icon: BookHeart, page: 'memorize' },
   { label: 'Settings', icon: Settings, page: 'settings' },
 ];
 const MORE_ITEMS: typeof ITEMS = [
@@ -67,6 +68,8 @@ export default function AppMenu({
 }) {
   const { state, signOut } = useApp();
   const signedIn = state.isSignedIn;
+  // The memorize flag can turn Memorize off
+  const memorizeOn = useMemorizeEnabled();
 
   const row = ({ label, icon: Icon, page }: (typeof ITEMS)[number]) => (
     <button key={page} onClick={() => onOpen(page)} data-testid={`menu-item-${page}`} className="menu-item">
@@ -121,7 +124,7 @@ export default function AppMenu({
             <span>Coaching</span>
           </button>
         )}
-        {ITEMS.map(row)}
+        {ITEMS.filter(item => item.page !== 'memorize' || memorizeOn).map(row)}
         <button onClick={shareApp} data-testid="menu-item-share" className="menu-item">
           <span className="w-6 flex justify-center shrink-0"><ShareIcon size={22} color="currentColor" /></span>
           <span>Share VerseMate</span>

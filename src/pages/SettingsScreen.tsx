@@ -185,6 +185,16 @@ export default function SettingsScreen() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [globalError, setGlobalError] = useState<string | null>(null);
   const errorClearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedClearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A status reset still pending when the screen closes must not fire on it:
+  // in tests it landed after the page was torn down and failed the run.
+  useEffect(
+    () => () => {
+      if (errorClearTimeoutRef.current) clearTimeout(errorClearTimeoutRef.current);
+      if (savedClearTimeoutRef.current) clearTimeout(savedClearTimeoutRef.current);
+    },
+    [],
+  );
 
   // Logout confirm
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
@@ -329,7 +339,8 @@ export default function SettingsScreen() {
       keepCurrentEmail();
 
       setSaveStatus('saved');
-      setTimeout(() => setSaveStatus('idle'), 2000);
+      if (savedClearTimeoutRef.current) clearTimeout(savedClearTimeoutRef.current);
+      savedClearTimeoutRef.current = setTimeout(() => setSaveStatus('idle'), 2000);
     } catch (err: unknown) {
       let errorMessage = 'An error occurred while saving your changes.';
 

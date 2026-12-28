@@ -826,6 +826,8 @@ export type DeleteAdminBatchByBatchJobIdResponses = {
      */
     200: {
         message: string;
+        refused?: string | number;
+        stopped?: string | number;
         success: boolean;
     };
 };
@@ -2242,6 +2244,7 @@ export type GetAdminExplanationsAudioResponses = {
     200: {
         rows: Array<{
             audio_id: string | null;
+            audio_language: string | null;
             book_id: number;
             chapter_id: number;
             chapter_number: number;
@@ -2269,6 +2272,7 @@ export type PostAdminExplanationsAudioRegenerateData = {
         filters?: {
             bookId?: number;
             chapterNumber?: number;
+            isStale?: boolean;
             languageCode?: string;
             type?: string;
             versionKey?: string;
@@ -2326,6 +2330,7 @@ export type GetAdminExplanationsAudioByAudioIdResponses = {
      */
     200: {
         audio_id: string | null;
+        audio_language: string | null;
         book_id: number;
         chapter_id: number;
         chapter_number: number;
@@ -3535,6 +3540,1013 @@ export type PatchAdminHighlightThemesByThemeIdData = {
     url: '/admin/highlight-themes/{theme_id}';
 };
 
+export type GetAdminModerationCountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/moderation/count';
+};
+
+export type GetAdminModerationCountErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetAdminModerationCountError = GetAdminModerationCountErrors[keyof GetAdminModerationCountErrors];
+
+export type GetAdminModerationCountResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        urgent: string | number;
+        waiting: string | number;
+    };
+};
+
+export type GetAdminModerationCountResponse = GetAdminModerationCountResponses[keyof GetAdminModerationCountResponses];
+
+export type PostAdminModerationDecidedData = {
+    body: {
+        before?: string;
+        search?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/admin/moderation/decided';
+};
+
+export type PostAdminModerationDecidedErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostAdminModerationDecidedError = PostAdminModerationDecidedErrors[keyof PostAdminModerationDecidedErrors];
+
+export type PostAdminModerationDecidedResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        items: Array<{
+            covered: boolean;
+            decided_at: string | null;
+            erased_at: string | null;
+            id: string;
+            kind: 'refused' | 'help' | 'reported_comment' | 'reported_person';
+            last: {
+                at: string;
+                by: string | null;
+                decision: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action';
+                stopped: boolean;
+                wrote: boolean | null;
+            } | null;
+            name: string | null;
+            opened_at: string;
+            reasons: Array<string>;
+            rule: string | null;
+            urgent: boolean;
+        }>;
+        next: string | null;
+    };
+};
+
+export type PostAdminModerationDecidedResponse = PostAdminModerationDecidedResponses[keyof PostAdminModerationDecidedResponses];
+
+export type GetAdminModerationItemsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/moderation/items';
+};
+
+export type GetAdminModerationItemsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetAdminModerationItemsError = GetAdminModerationItemsErrors[keyof GetAdminModerationItemsErrors];
+
+export type GetAdminModerationItemsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        items: Array<{
+            covered: boolean;
+            decided_at: string | null;
+            erased_at: string | null;
+            id: string;
+            kind: 'refused' | 'help' | 'reported_comment' | 'reported_person';
+            last: {
+                at: string;
+                by: string | null;
+                decision: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action';
+                stopped: boolean;
+                wrote: boolean | null;
+            } | null;
+            name: string | null;
+            opened_at: string;
+            reasons: Array<string>;
+            rule: string | null;
+            urgent: boolean;
+        }>;
+    };
+};
+
+export type GetAdminModerationItemsResponse = GetAdminModerationItemsResponses[keyof GetAdminModerationItemsResponses];
+
+export type GetAdminModerationItemsByItemIdData = {
+    body?: never;
+    path: {
+        itemId: string;
+    };
+    query?: never;
+    url: '/admin/moderation/items/{itemId}';
+};
+
+export type GetAdminModerationItemsByItemIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetAdminModerationItemsByItemIdError = GetAdminModerationItemsByItemIdErrors[keyof GetAdminModerationItemsByItemIdErrors];
+
+export type GetAdminModerationItemsByItemIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        about_you: boolean;
+        asks_wrote: boolean;
+        before: Array<{
+            body: string;
+            name: string;
+        }>;
+        body: string | null;
+        can_stop: boolean;
+        choices: Array<'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action'>;
+        comment_gone_at: string | null;
+        covered: boolean;
+        decisions: Array<{
+            at: string;
+            by: string | null;
+            decision: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action';
+            stopped: boolean;
+            wrote: boolean | null;
+        }>;
+        earlier: Array<{
+            at: string;
+            by: string | null;
+            item_id?: string;
+            stopped?: boolean;
+            this_comment?: boolean;
+            what: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action' | 'allowed' | 'shown';
+            wrote?: boolean | null;
+        }>;
+        erased_at: string | null;
+        hidden_by_check: boolean;
+        id: string;
+        kind: 'refused' | 'help' | 'reported_comment' | 'reported_person';
+        language: string | null;
+        opened_at: string;
+        person: {
+            email: string;
+            hidden: {
+                at: string;
+                by: string | null;
+                from_this_item: boolean;
+            } | null;
+            id: string | null;
+            name: string;
+            picture: string | null;
+            since: string | null;
+            stopped: {
+                at: string;
+                by: string | null;
+            } | null;
+        } | null;
+        published_since: string | null;
+        reporters: string | number;
+        reports: Array<{
+            at: string;
+            note: string | null;
+            reason: string;
+        }>;
+        rule: string | null;
+        seen_by_others: boolean;
+        sent_at: string | null;
+        state: string;
+        urgent: boolean;
+        writer_left: boolean;
+    };
+};
+
+export type GetAdminModerationItemsByItemIdResponse = GetAdminModerationItemsByItemIdResponses[keyof GetAdminModerationItemsByItemIdResponses];
+
+export type PostAdminModerationItemsByItemIdDecisionsData = {
+    body: {
+        decision: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action';
+        state: string;
+        stop_reason?: string;
+        wrote?: boolean;
+    };
+    path: {
+        itemId: string;
+    };
+    query?: never;
+    url: '/admin/moderation/items/{itemId}/decisions';
+};
+
+export type PostAdminModerationItemsByItemIdDecisionsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostAdminModerationItemsByItemIdDecisionsError = PostAdminModerationItemsByItemIdDecisionsErrors[keyof PostAdminModerationItemsByItemIdDecisionsErrors];
+
+export type PostAdminModerationItemsByItemIdDecisionsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        applied: boolean;
+        item: {
+            about_you: boolean;
+            asks_wrote: boolean;
+            before: Array<{
+                body: string;
+                name: string;
+            }>;
+            body: string | null;
+            can_stop: boolean;
+            choices: Array<'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action'>;
+            comment_gone_at: string | null;
+            covered: boolean;
+            decisions: Array<{
+                at: string;
+                by: string | null;
+                decision: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action';
+                stopped: boolean;
+                wrote: boolean | null;
+            }>;
+            earlier: Array<{
+                at: string;
+                by: string | null;
+                item_id?: string;
+                stopped?: boolean;
+                this_comment?: boolean;
+                what: 'publish' | 'keep_refused' | 'answered' | 'remove' | 'keep' | 'hide' | 'no_action' | 'allowed' | 'shown';
+                wrote?: boolean | null;
+            }>;
+            erased_at: string | null;
+            hidden_by_check: boolean;
+            id: string;
+            kind: 'refused' | 'help' | 'reported_comment' | 'reported_person';
+            language: string | null;
+            opened_at: string;
+            person: {
+                email: string;
+                hidden: {
+                    at: string;
+                    by: string | null;
+                    from_this_item: boolean;
+                } | null;
+                id: string | null;
+                name: string;
+                picture: string | null;
+                since: string | null;
+                stopped: {
+                    at: string;
+                    by: string | null;
+                } | null;
+            } | null;
+            published_since: string | null;
+            reporters: string | number;
+            reports: Array<{
+                at: string;
+                note: string | null;
+                reason: string;
+            }>;
+            rule: string | null;
+            seen_by_others: boolean;
+            sent_at: string | null;
+            state: string;
+            urgent: boolean;
+            writer_left: boolean;
+        };
+    };
+};
+
+export type PostAdminModerationItemsByItemIdDecisionsResponse = PostAdminModerationItemsByItemIdDecisionsResponses[keyof PostAdminModerationItemsByItemIdDecisionsResponses];
+
+export type GetAdminModerationPeopleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/moderation/people';
+};
+
+export type GetAdminModerationPeopleErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetAdminModerationPeopleError = GetAdminModerationPeopleErrors[keyof GetAdminModerationPeopleErrors];
+
+export type GetAdminModerationPeopleResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        hidden: Array<{
+            about_you: boolean;
+            at: string;
+            by: string | null;
+            person: {
+                email: string;
+                id: string;
+                name: string;
+            };
+        }>;
+        stopped: Array<{
+            about_you: boolean;
+            at: string;
+            by: string | null;
+            person: {
+                email: string;
+                id: string;
+                name: string;
+            };
+            reason: string;
+        }>;
+    };
+};
+
+export type GetAdminModerationPeopleResponse = GetAdminModerationPeopleResponses[keyof GetAdminModerationPeopleResponses];
+
+export type PostAdminModerationPeopleByPersonIdAllowData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/admin/moderation/people/{personId}/allow';
+};
+
+export type PostAdminModerationPeopleByPersonIdAllowErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostAdminModerationPeopleByPersonIdAllowError = PostAdminModerationPeopleByPersonIdAllowErrors[keyof PostAdminModerationPeopleByPersonIdAllowErrors];
+
+export type PostAdminModerationPeopleByPersonIdAllowResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostAdminModerationPeopleByPersonIdAllowResponse = PostAdminModerationPeopleByPersonIdAllowResponses[keyof PostAdminModerationPeopleByPersonIdAllowResponses];
+
+export type PostAdminModerationPeopleByPersonIdShowData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/admin/moderation/people/{personId}/show';
+};
+
+export type PostAdminModerationPeopleByPersonIdShowErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostAdminModerationPeopleByPersonIdShowError = PostAdminModerationPeopleByPersonIdShowErrors[keyof PostAdminModerationPeopleByPersonIdShowErrors];
+
+export type PostAdminModerationPeopleByPersonIdShowResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostAdminModerationPeopleByPersonIdShowResponse = PostAdminModerationPeopleByPersonIdShowResponses[keyof PostAdminModerationPeopleByPersonIdShowResponses];
+
 export type PostAdminMonitorBibleBatchByParentIdData = {
     body?: never;
     path: {
@@ -3896,11 +4908,13 @@ export type PostAdminPromptsPlaygroundData = {
         book_name: string;
         chapter_number: number;
         effort: 'low' | 'medium' | 'high';
+        explanation_type?: string;
         max_output_tokens?: number;
         model: string;
         prompt_type: string;
         send_chapter_context: boolean;
         system_prompt: string;
+        target_language_code?: string;
         user_prompt: string;
     };
     path?: never;
@@ -4243,6 +5257,7 @@ export type DeleteAdminPromptsSystemByIdResponses = {
 export type PutAdminPromptsSystemByIdData = {
     body: {
         prompt: string;
+        started_from?: string;
     };
     path: {
         id: string;
@@ -4451,7 +5466,7 @@ export type GetAdminPromptsUserResponses = {
 
 export type PostAdminPromptsUserData = {
     body: {
-        explanation_type: 'summary' | 'byline' | 'detailed';
+        explanation_type: 'summary' | 'byline' | 'detailed' | 'topic-discovery' | 'topic-references' | 'topic-summary' | 'topic-byline' | 'topic-detailed';
         prompt_template: string;
         template_name: string;
     };
@@ -4592,6 +5607,7 @@ export type DeleteAdminPromptsUserByIdResponses = {
 export type PutAdminPromptsUserByIdData = {
     body: {
         prompt_template: string;
+        started_from?: string;
     };
     path: {
         id: string;
@@ -4808,11 +5824,11 @@ export type GetAdminTopicsData = {
 export type PostAdminTopicsData = {
     body: {
         category: string;
-        description?: string;
+        description?: string | null;
         is_active?: boolean;
         name: string;
         slug?: string;
-        sort_order?: number;
+        sort_order?: number | null;
     };
     path?: never;
     query?: never;
@@ -4887,11 +5903,11 @@ export type DeleteAdminTopicsByIdData = {
 export type PutAdminTopicsByIdData = {
     body: {
         category?: string;
-        description?: string;
+        description?: string | null;
         is_active?: boolean;
         name?: string;
         slug?: string;
-        sort_order?: number;
+        sort_order?: number | null;
     };
     path: {
         id: string;
@@ -28712,6 +29728,483 @@ export type PutCoachZoomLinkResponses = {
 
 export type PutCoachZoomLinkResponse = PutCoachZoomLinkResponses[keyof PutCoachZoomLinkResponses];
 
+export type GetCommentsLateHelpData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/comments/late-help';
+};
+
+export type GetCommentsLateHelpErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetCommentsLateHelpError = GetCommentsLateHelpErrors[keyof GetCommentsLateHelpErrors];
+
+export type GetCommentsLateHelpResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        comments: Array<string>;
+    };
+};
+
+export type GetCommentsLateHelpResponse = GetCommentsLateHelpResponses[keyof GetCommentsLateHelpResponses];
+
+export type PostCommentsLateHelpByCommentIdShownData = {
+    body?: never;
+    path: {
+        commentId: string;
+    };
+    query?: never;
+    url: '/comments/late-help/{commentId}/shown';
+};
+
+export type PostCommentsLateHelpByCommentIdShownErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCommentsLateHelpByCommentIdShownError = PostCommentsLateHelpByCommentIdShownErrors[keyof PostCommentsLateHelpByCommentIdShownErrors];
+
+export type PostCommentsLateHelpByCommentIdShownResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostCommentsLateHelpByCommentIdShownResponse = PostCommentsLateHelpByCommentIdShownResponses[keyof PostCommentsLateHelpByCommentIdShownResponses];
+
+export type PostCommentsTermsData = {
+    body: {
+        version: string | number;
+    };
+    path?: never;
+    query?: never;
+    url: '/comments/terms';
+};
+
+export type PostCommentsTermsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCommentsTermsError = PostCommentsTermsErrors[keyof PostCommentsTermsErrors];
+
+export type PostCommentsTermsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostCommentsTermsResponse = PostCommentsTermsResponses[keyof PostCommentsTermsResponses];
+
+export type DeleteCommentsByCommentIdData = {
+    body?: never;
+    path: {
+        commentId: string;
+    };
+    query?: never;
+    url: '/comments/{commentId}';
+};
+
+export type DeleteCommentsByCommentIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type DeleteCommentsByCommentIdError = DeleteCommentsByCommentIdErrors[keyof DeleteCommentsByCommentIdErrors];
+
+export type DeleteCommentsByCommentIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type DeleteCommentsByCommentIdResponse = DeleteCommentsByCommentIdResponses[keyof DeleteCommentsByCommentIdResponses];
+
+export type PostCommentsByCommentIdReportsData = {
+    body: {
+        note?: string;
+        reason: 'insult' | 'hatred' | 'sexual' | 'violence' | 'spam' | 'worried' | 'other';
+    };
+    path: {
+        commentId: string;
+    };
+    query?: never;
+    url: '/comments/{commentId}/reports';
+};
+
+export type PostCommentsByCommentIdReportsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostCommentsByCommentIdReportsError = PostCommentsByCommentIdReportsErrors[keyof PostCommentsByCommentIdReportsErrors];
+
+export type PostCommentsByCommentIdReportsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostCommentsByCommentIdReportsResponse = PostCommentsByCommentIdReportsResponses[keyof PostCommentsByCommentIdReportsResponses];
+
 export type GetFeaturesData = {
     body?: never;
     path?: never;
@@ -28797,6 +30290,77 @@ export type GetFeaturesResponses = {
 };
 
 export type GetFeaturesResponse = GetFeaturesResponses[keyof GetFeaturesResponses];
+
+export type GetFeaturesPublicData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/features/public';
+};
+
+export type GetFeaturesPublicErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetFeaturesPublicError = GetFeaturesPublicErrors[keyof GetFeaturesPublicErrors];
+
+export type GetFeaturesPublicResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        [key: string]: boolean;
+    };
+};
+
+export type GetFeaturesPublicResponse = GetFeaturesPublicResponses[keyof GetFeaturesPublicResponses];
 
 export type GetHealthData = {
     body?: never;
@@ -31470,6 +33034,387 @@ export type GetLemmaByStrongsResponses = {
 
 export type GetLemmaByStrongsResponse = GetLemmaByStrongsResponses[keyof GetLemmaByStrongsResponses];
 
+export type GetMemorizeData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/memorize';
+};
+
+export type GetMemorizeErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetMemorizeError = GetMemorizeErrors[keyof GetMemorizeErrors];
+
+export type GetMemorizeResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * Every verse on the account's list, with removed ones (deleted_at set) from the last 180 days
+         */
+        verses: Array<{
+            /**
+             * 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+            /**
+             * When it was added, by the device's clock
+             */
+            created_at: string;
+            deleted_at: string | null;
+            /**
+             * Made on the device that added the verse
+             */
+            id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
+            memorized_at: string | null;
+            /**
+             * Tries in a row that did not pass, per step
+             */
+            misses: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            next_refresh: string | null;
+            refresh_stage: string | number;
+            /**
+             * Times each step was got right
+             */
+            right: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            /**
+             * Steps done: 0 is new, 4 is memorized
+             */
+            step: string | number;
+            /**
+             * When it last changed, by the device's clock; the newer change wins
+             */
+            updated_at: string;
+            /**
+             * The last verse; a passage is at most 3 verses
+             */
+            verse_end: string | number;
+            verse_start: string | number;
+            /**
+             * The Bible version the verse is learned in, e.g. NASB1995
+             */
+            version_key: string;
+        }>;
+    };
+};
+
+export type GetMemorizeResponse = GetMemorizeResponses[keyof GetMemorizeResponses];
+
+export type PostMemorizeSyncData = {
+    body: {
+        /**
+         * The device's clock when it sent this; the server moves the request's times by the difference to its own clock
+         */
+        device_time: string;
+        verses: Array<{
+            /**
+             * 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+            /**
+             * When it was added, by the device's clock
+             */
+            created_at: string;
+            deleted_at: string | null;
+            /**
+             * Made on the device that added the verse
+             */
+            id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
+            memorized_at: string | null;
+            /**
+             * Tries in a row that did not pass, per step
+             */
+            misses: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            next_refresh: string | null;
+            refresh_stage: string | number;
+            /**
+             * Times each step was got right
+             */
+            right: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            /**
+             * Steps done: 0 is new, 4 is memorized
+             */
+            step: string | number;
+            /**
+             * When it last changed, by the device's clock; the newer change wins
+             */
+            updated_at: string;
+            /**
+             * The last verse; a passage is at most 3 verses
+             */
+            verse_end: string | number;
+            verse_start: string | number;
+            /**
+             * The Bible version the verse is learned in, e.g. NASB1995
+             */
+            version_key: string;
+        }>;
+    };
+    path?: never;
+    query?: never;
+    url: '/memorize/sync';
+};
+
+export type PostMemorizeSyncErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostMemorizeSyncError = PostMemorizeSyncErrors[keyof PostMemorizeSyncErrors];
+
+export type PostMemorizeSyncResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * Verses not saved: no such verse or Bible version, a date that does not exist, or the list is full. The rest of the request is saved
+         */
+        rejected: Array<{
+            id: string;
+            reason: string;
+        }>;
+        /**
+         * Verses the account already had under another id (added on two devices): the device should use the `to` id from now on
+         */
+        renamed: Array<{
+            from: string;
+            to: string;
+        }>;
+        /**
+         * Every verse on the account's list, with removed ones (deleted_at set) from the last 180 days
+         */
+        verses: Array<{
+            /**
+             * 1 (Genesis) to 66 (Revelation)
+             */
+            book_id: string | number;
+            chapter_number: string | number;
+            /**
+             * When it was added, by the device's clock
+             */
+            created_at: string;
+            deleted_at: string | null;
+            /**
+             * Made on the device that added the verse
+             */
+            id: string;
+            /**
+             * The last verse the card began with
+             */
+            main_end?: string | number | null;
+            /**
+             * The first verse the card began with; verses outside main_start..main_end were added to it later. Null on cards saved before this was kept
+             */
+            main_start?: string | number | null;
+            memorized_at: string | null;
+            /**
+             * Tries in a row that did not pass, per step
+             */
+            misses: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            next_refresh: string | null;
+            refresh_stage: string | number;
+            /**
+             * Times each step was got right
+             */
+            right: {
+                blanks: string | number;
+                letters: string | number;
+                rebuild: string | number;
+                write: string | number;
+            };
+            /**
+             * Steps done: 0 is new, 4 is memorized
+             */
+            step: string | number;
+            /**
+             * When it last changed, by the device's clock; the newer change wins
+             */
+            updated_at: string;
+            /**
+             * The last verse; a passage is at most 3 verses
+             */
+            verse_end: string | number;
+            verse_start: string | number;
+            /**
+             * The Bible version the verse is learned in, e.g. NASB1995
+             */
+            version_key: string;
+        }>;
+    };
+};
+
+export type PostMemorizeSyncResponse = PostMemorizeSyncResponses[keyof PostMemorizeSyncResponses];
+
 export type DeleteNotificationsDeviceData = {
     body: {
         token: string;
@@ -31543,6 +33488,8 @@ export type DeleteNotificationsDeviceResponse = DeleteNotificationsDeviceRespons
 
 export type PutNotificationsDeviceData = {
     body: {
+        dailyVerse?: boolean;
+        friendsActivity?: boolean;
         platform: 'ios' | 'android';
         token: string;
     };
@@ -31682,6 +33629,1876 @@ export type GetOfflineUserDataData = {
     query?: never;
     url: '/offline/user-data';
 };
+
+export type GetPeopleBlockedData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/people/blocked';
+};
+
+export type GetPeopleBlockedErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetPeopleBlockedError = GetPeopleBlockedErrors[keyof GetPeopleBlockedErrors];
+
+export type GetPeopleBlockedResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        people: Array<{
+            first_name: string | null;
+            full_name: string | null;
+            hidden: boolean;
+            id: string;
+            picture: string | null;
+        }>;
+    };
+};
+
+export type GetPeopleBlockedResponse = GetPeopleBlockedResponses[keyof GetPeopleBlockedResponses];
+
+export type DeletePeopleByPersonIdBlockData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/people/{personId}/block';
+};
+
+export type DeletePeopleByPersonIdBlockErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type DeletePeopleByPersonIdBlockError = DeletePeopleByPersonIdBlockErrors[keyof DeletePeopleByPersonIdBlockErrors];
+
+export type DeletePeopleByPersonIdBlockResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type DeletePeopleByPersonIdBlockResponse = DeletePeopleByPersonIdBlockResponses[keyof DeletePeopleByPersonIdBlockResponses];
+
+export type PutPeopleByPersonIdBlockData = {
+    body?: never;
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/people/{personId}/block';
+};
+
+export type PutPeopleByPersonIdBlockErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PutPeopleByPersonIdBlockError = PutPeopleByPersonIdBlockErrors[keyof PutPeopleByPersonIdBlockErrors];
+
+export type PutPeopleByPersonIdBlockResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PutPeopleByPersonIdBlockResponse = PutPeopleByPersonIdBlockResponses[keyof PutPeopleByPersonIdBlockResponses];
+
+export type PostPeopleByPersonIdReportsData = {
+    body: {
+        note?: string;
+        reason: 'name' | 'picture' | 'behavior';
+    };
+    path: {
+        personId: string;
+    };
+    query?: never;
+    url: '/people/{personId}/reports';
+};
+
+export type PostPeopleByPersonIdReportsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPeopleByPersonIdReportsError = PostPeopleByPersonIdReportsErrors[keyof PostPeopleByPersonIdReportsErrors];
+
+export type PostPeopleByPersonIdReportsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostPeopleByPersonIdReportsResponse = PostPeopleByPersonIdReportsResponses[keyof PostPeopleByPersonIdReportsResponses];
+
+export type PostPlanGroupsData = {
+    body: {
+        slug: string;
+        start_date: string;
+        today: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/plan-groups';
+};
+
+export type PostPlanGroupsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsError = PostPlanGroupsErrors[keyof PostPlanGroupsErrors];
+
+export type PostPlanGroupsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        badges_earned: Array<{
+            kind: 'plan_started' | 'plan_completed';
+            level: string | number;
+        }>;
+        group: {
+            /**
+             * How many comments the caller can read on each day that has one, or null when this shared plan has no comments.
+             */
+            comments: Array<{
+                count: string | number;
+                day_number: string | number;
+            }> | null;
+            host_id: string;
+            id: string;
+            invite_code: string | null;
+            people: Array<{
+                finished_days: Array<string | number>;
+                first_name: string | null;
+                full_name: string | null;
+                hidden: boolean;
+                host: boolean;
+                id: string;
+                picture: string | null;
+                you: boolean;
+            }>;
+            slug: string;
+            start_date: string;
+        };
+        run: {
+            completed_at: string | null;
+            completed_days: string | number;
+            cover_style: string;
+            day_due: string | number;
+            days: Array<{
+                complete: boolean;
+                date: string;
+                day_number: string | number;
+                ticked: Array<string | number>;
+                title: string;
+            }>;
+            duration_days: string | number;
+            end_date: string;
+            /**
+             * The shared plan this run is in, or null when read alone.
+             */
+            group_id: string | null;
+            missed_days: Array<{
+                date: string;
+                day_number: string | number;
+                title: string;
+            }>;
+            progress_percent: string | number;
+            /**
+             * The shared plan whose host removed the reader, until the app says it was shown. Null while the reader is in another one.
+             */
+            removed_from: string | null;
+            schedule: {
+                kind: 'on_track';
+            } | {
+                count: string | number;
+                kind: 'behind';
+            } | {
+                count: string | number;
+                kind: 'ahead';
+            } | null;
+            slug: string;
+            start_date: string;
+            /**
+             * The plan's first day while it has not come, otherwise null.
+             */
+            starts_on: string | null;
+            status: 'active' | 'completed';
+            subscription_id: string;
+            title: string;
+            today: string;
+        };
+    };
+};
+
+export type PostPlanGroupsResponse = PostPlanGroupsResponses[keyof PostPlanGroupsResponses];
+
+export type GetPlanGroupsInvitationsByCodeData = {
+    body?: never;
+    path: {
+        code: string;
+    };
+    query?: never;
+    url: '/plan-groups/invitations/{code}';
+};
+
+export type GetPlanGroupsInvitationsByCodeErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetPlanGroupsInvitationsByCodeError = GetPlanGroupsInvitationsByCodeErrors[keyof GetPlanGroupsInvitationsByCodeErrors];
+
+export type GetPlanGroupsInvitationsByCodeResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        host_first_name: string | null;
+        people: string | number;
+        plan: {
+            cover_style: string;
+            duration_days: string | number;
+            slug: string;
+            title: string;
+        };
+        start_date: string;
+        state: 'open' | 'full';
+    };
+};
+
+export type GetPlanGroupsInvitationsByCodeResponse = GetPlanGroupsInvitationsByCodeResponses[keyof GetPlanGroupsInvitationsByCodeResponses];
+
+export type PostPlanGroupsInvitationsByCodeJoinData = {
+    body: {
+        /**
+         * Asks whether the caller is already in the shared plan, and never puts them in it.
+         */
+        only_if_member?: boolean;
+        today: string;
+    };
+    path: {
+        code: string;
+    };
+    query?: never;
+    url: '/plan-groups/invitations/{code}/join';
+};
+
+export type PostPlanGroupsInvitationsByCodeJoinErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsInvitationsByCodeJoinError = PostPlanGroupsInvitationsByCodeJoinErrors[keyof PostPlanGroupsInvitationsByCodeJoinErrors];
+
+export type PostPlanGroupsInvitationsByCodeJoinResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        badges_earned: Array<{
+            kind: 'plan_started' | 'plan_completed';
+            level: string | number;
+        }>;
+        group: {
+            /**
+             * How many comments the caller can read on each day that has one, or null when this shared plan has no comments.
+             */
+            comments: Array<{
+                count: string | number;
+                day_number: string | number;
+            }> | null;
+            host_id: string;
+            id: string;
+            invite_code: string | null;
+            people: Array<{
+                finished_days: Array<string | number>;
+                first_name: string | null;
+                full_name: string | null;
+                hidden: boolean;
+                host: boolean;
+                id: string;
+                picture: string | null;
+                you: boolean;
+            }>;
+            slug: string;
+            start_date: string;
+        };
+        joined: boolean;
+        new_account: boolean;
+        run: {
+            completed_at: string | null;
+            completed_days: string | number;
+            cover_style: string;
+            day_due: string | number;
+            days: Array<{
+                complete: boolean;
+                date: string;
+                day_number: string | number;
+                ticked: Array<string | number>;
+                title: string;
+            }>;
+            duration_days: string | number;
+            end_date: string;
+            /**
+             * The shared plan this run is in, or null when read alone.
+             */
+            group_id: string | null;
+            missed_days: Array<{
+                date: string;
+                day_number: string | number;
+                title: string;
+            }>;
+            progress_percent: string | number;
+            /**
+             * The shared plan whose host removed the reader, until the app says it was shown. Null while the reader is in another one.
+             */
+            removed_from: string | null;
+            schedule: {
+                kind: 'on_track';
+            } | {
+                count: string | number;
+                kind: 'behind';
+            } | {
+                count: string | number;
+                kind: 'ahead';
+            } | null;
+            slug: string;
+            start_date: string;
+            /**
+             * The plan's first day while it has not come, otherwise null.
+             */
+            starts_on: string | null;
+            status: 'active' | 'completed';
+            subscription_id: string;
+            title: string;
+            today: string;
+        };
+    };
+};
+
+export type PostPlanGroupsInvitationsByCodeJoinResponse = PostPlanGroupsInvitationsByCodeJoinResponses[keyof PostPlanGroupsInvitationsByCodeJoinResponses];
+
+export type PostPlanGroupsRemovalsByGroupIdData = {
+    body: {
+        delete_comments: boolean;
+    };
+    path: {
+        groupId: string;
+    };
+    query?: never;
+    url: '/plan-groups/removals/{groupId}';
+};
+
+export type PostPlanGroupsRemovalsByGroupIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsRemovalsByGroupIdError = PostPlanGroupsRemovalsByGroupIdErrors[keyof PostPlanGroupsRemovalsByGroupIdErrors];
+
+export type PostPlanGroupsRemovalsByGroupIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostPlanGroupsRemovalsByGroupIdResponse = PostPlanGroupsRemovalsByGroupIdResponses[keyof PostPlanGroupsRemovalsByGroupIdResponses];
+
+export type PostPlanGroupsRunsBySubscriptionIdData = {
+    body: {
+        today: string;
+    };
+    path: {
+        subscriptionId: string;
+    };
+    query?: never;
+    url: '/plan-groups/runs/{subscriptionId}';
+};
+
+export type PostPlanGroupsRunsBySubscriptionIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsRunsBySubscriptionIdError = PostPlanGroupsRunsBySubscriptionIdErrors[keyof PostPlanGroupsRunsBySubscriptionIdErrors];
+
+export type PostPlanGroupsRunsBySubscriptionIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * How many comments the caller can read on each day that has one, or null when this shared plan has no comments.
+         */
+        comments: Array<{
+            count: string | number;
+            day_number: string | number;
+        }> | null;
+        host_id: string;
+        id: string;
+        invite_code: string | null;
+        people: Array<{
+            finished_days: Array<string | number>;
+            first_name: string | null;
+            full_name: string | null;
+            hidden: boolean;
+            host: boolean;
+            id: string;
+            picture: string | null;
+            you: boolean;
+        }>;
+        slug: string;
+        start_date: string;
+    };
+};
+
+export type PostPlanGroupsRunsBySubscriptionIdResponse = PostPlanGroupsRunsBySubscriptionIdResponses[keyof PostPlanGroupsRunsBySubscriptionIdResponses];
+
+export type GetPlanGroupsByGroupIdData = {
+    body?: never;
+    path: {
+        groupId: string;
+    };
+    query: {
+        today: string;
+    };
+    url: '/plan-groups/{groupId}';
+};
+
+export type GetPlanGroupsByGroupIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetPlanGroupsByGroupIdError = GetPlanGroupsByGroupIdErrors[keyof GetPlanGroupsByGroupIdErrors];
+
+export type GetPlanGroupsByGroupIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * How many comments the caller can read on each day that has one, or null when this shared plan has no comments.
+         */
+        comments: Array<{
+            count: string | number;
+            day_number: string | number;
+        }> | null;
+        host_id: string;
+        id: string;
+        invite_code: string | null;
+        people: Array<{
+            finished_days: Array<string | number>;
+            first_name: string | null;
+            full_name: string | null;
+            hidden: boolean;
+            host: boolean;
+            id: string;
+            picture: string | null;
+            you: boolean;
+        }>;
+        slug: string;
+        start_date: string;
+    };
+};
+
+export type GetPlanGroupsByGroupIdResponse = GetPlanGroupsByGroupIdResponses[keyof GetPlanGroupsByGroupIdResponses];
+
+export type GetPlanGroupsByGroupIdDaysByDayCommentsData = {
+    body?: never;
+    path: {
+        groupId: string;
+        day: string | number;
+    };
+    query?: never;
+    url: '/plan-groups/{groupId}/days/{day}/comments';
+};
+
+export type GetPlanGroupsByGroupIdDaysByDayCommentsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetPlanGroupsByGroupIdDaysByDayCommentsError = GetPlanGroupsByGroupIdDaysByDayCommentsErrors[keyof GetPlanGroupsByGroupIdDaysByDayCommentsErrors];
+
+export type GetPlanGroupsByGroupIdDaysByDayCommentsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        comments: Array<{
+            id: string;
+            person: {
+                first_name: string | null;
+                full_name: string | null;
+                hidden: boolean;
+                id: string;
+                picture: string | null;
+                you: boolean;
+            };
+            sent_at: string;
+            status: 'published' | 'waiting' | 'unsent' | 'refused' | 'removed';
+            text: string;
+        }>;
+    };
+};
+
+export type GetPlanGroupsByGroupIdDaysByDayCommentsResponse = GetPlanGroupsByGroupIdDaysByDayCommentsResponses[keyof GetPlanGroupsByGroupIdDaysByDayCommentsResponses];
+
+export type PostPlanGroupsByGroupIdDaysByDayCommentsData = {
+    body: {
+        text: string;
+    };
+    path: {
+        groupId: string;
+        day: string | number;
+    };
+    query?: never;
+    url: '/plan-groups/{groupId}/days/{day}/comments';
+};
+
+export type PostPlanGroupsByGroupIdDaysByDayCommentsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsByGroupIdDaysByDayCommentsError = PostPlanGroupsByGroupIdDaysByDayCommentsErrors[keyof PostPlanGroupsByGroupIdDaysByDayCommentsErrors];
+
+export type PostPlanGroupsByGroupIdDaysByDayCommentsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        id: string;
+        person: {
+            first_name: string | null;
+            full_name: string | null;
+            hidden: boolean;
+            id: string;
+            picture: string | null;
+            you: boolean;
+        };
+        sent_at: string;
+        status: 'published' | 'waiting' | 'unsent' | 'refused' | 'removed';
+        text: string;
+    };
+};
+
+export type PostPlanGroupsByGroupIdDaysByDayCommentsResponse = PostPlanGroupsByGroupIdDaysByDayCommentsResponses[keyof PostPlanGroupsByGroupIdDaysByDayCommentsResponses];
+
+export type PostPlanGroupsByGroupIdInvitationData = {
+    body: {
+        today: string;
+    };
+    path: {
+        groupId: string;
+    };
+    query?: never;
+    url: '/plan-groups/{groupId}/invitation';
+};
+
+export type PostPlanGroupsByGroupIdInvitationErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 409
+     */
+    409: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsByGroupIdInvitationError = PostPlanGroupsByGroupIdInvitationErrors[keyof PostPlanGroupsByGroupIdInvitationErrors];
+
+export type PostPlanGroupsByGroupIdInvitationResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * How many comments the caller can read on each day that has one, or null when this shared plan has no comments.
+         */
+        comments: Array<{
+            count: string | number;
+            day_number: string | number;
+        }> | null;
+        host_id: string;
+        id: string;
+        invite_code: string | null;
+        people: Array<{
+            finished_days: Array<string | number>;
+            first_name: string | null;
+            full_name: string | null;
+            hidden: boolean;
+            host: boolean;
+            id: string;
+            picture: string | null;
+            you: boolean;
+        }>;
+        slug: string;
+        start_date: string;
+    };
+};
+
+export type PostPlanGroupsByGroupIdInvitationResponse = PostPlanGroupsByGroupIdInvitationResponses[keyof PostPlanGroupsByGroupIdInvitationResponses];
+
+export type PostPlanGroupsByGroupIdLeaveData = {
+    body: {
+        delete_comments: boolean;
+    };
+    path: {
+        groupId: string;
+    };
+    query?: never;
+    url: '/plan-groups/{groupId}/leave';
+};
+
+export type PostPlanGroupsByGroupIdLeaveErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type PostPlanGroupsByGroupIdLeaveError = PostPlanGroupsByGroupIdLeaveErrors[keyof PostPlanGroupsByGroupIdLeaveErrors];
+
+export type PostPlanGroupsByGroupIdLeaveResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        success: boolean;
+    };
+};
+
+export type PostPlanGroupsByGroupIdLeaveResponse = PostPlanGroupsByGroupIdLeaveResponses[keyof PostPlanGroupsByGroupIdLeaveResponses];
+
+export type DeletePlanGroupsByGroupIdMembersByUserIdData = {
+    body?: never;
+    path: {
+        groupId: string;
+        userId: string;
+    };
+    query: {
+        today: string;
+    };
+    url: '/plan-groups/{groupId}/members/{userId}';
+};
+
+export type DeletePlanGroupsByGroupIdMembersByUserIdErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 401
+     */
+    401: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    } | {
+        message: string;
+        name: string;
+    };
+    /**
+     * Response for status 403
+     */
+    403: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type DeletePlanGroupsByGroupIdMembersByUserIdError = DeletePlanGroupsByGroupIdMembersByUserIdErrors[keyof DeletePlanGroupsByGroupIdMembersByUserIdErrors];
+
+export type DeletePlanGroupsByGroupIdMembersByUserIdResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * How many comments the caller can read on each day that has one, or null when this shared plan has no comments.
+         */
+        comments: Array<{
+            count: string | number;
+            day_number: string | number;
+        }> | null;
+        host_id: string;
+        id: string;
+        invite_code: string | null;
+        people: Array<{
+            finished_days: Array<string | number>;
+            first_name: string | null;
+            full_name: string | null;
+            hidden: boolean;
+            host: boolean;
+            id: string;
+            picture: string | null;
+            you: boolean;
+        }>;
+        slug: string;
+        start_date: string;
+    };
+};
+
+export type DeletePlanGroupsByGroupIdMembersByUserIdResponse = DeletePlanGroupsByGroupIdMembersByUserIdResponses[keyof DeletePlanGroupsByGroupIdMembersByUserIdResponses];
 
 export type GetReadingPlansCatalogData = {
     body?: never;
@@ -31854,6 +35671,10 @@ export type GetReadingPlansMeResponses = {
             cover_style: string;
             day_due: string | number;
             duration_days: string | number;
+            /**
+             * The shared plan this run is in, or null when read alone.
+             */
+            group_id: string | null;
             last_read_at: string | null;
             progress_percent: string | number;
             schedule: {
@@ -31867,6 +35688,10 @@ export type GetReadingPlansMeResponses = {
             } | null;
             slug: string;
             start_date: string;
+            /**
+             * The plan's first day while it has not come, otherwise null.
+             */
+            starts_on: string | null;
             status: 'active' | 'completed';
             subscription_id: string;
             title: string;
@@ -31877,6 +35702,10 @@ export type GetReadingPlansMeResponses = {
             cover_style: string;
             day_due: string | number;
             duration_days: string | number;
+            /**
+             * The shared plan this run is in, or null when read alone.
+             */
+            group_id: string | null;
             last_read_at: string | null;
             progress_percent: string | number;
             schedule: {
@@ -31890,6 +35719,10 @@ export type GetReadingPlansMeResponses = {
             } | null;
             slug: string;
             start_date: string;
+            /**
+             * The plan's first day while it has not come, otherwise null.
+             */
+            starts_on: string | null;
             status: 'active' | 'completed';
             subscription_id: string;
             title: string;
@@ -32039,12 +35872,20 @@ export type PostReadingPlansMeResponses = {
             }>;
             duration_days: string | number;
             end_date: string;
+            /**
+             * The shared plan this run is in, or null when read alone.
+             */
+            group_id: string | null;
             missed_days: Array<{
                 date: string;
                 day_number: string | number;
                 title: string;
             }>;
             progress_percent: string | number;
+            /**
+             * The shared plan whose host removed the reader, until the app says it was shown. Null while the reader is in another one.
+             */
+            removed_from: string | null;
             schedule: {
                 kind: 'on_track';
             } | {
@@ -32056,6 +35897,10 @@ export type PostReadingPlansMeResponses = {
             } | null;
             slug: string;
             start_date: string;
+            /**
+             * The plan's first day while it has not come, otherwise null.
+             */
+            starts_on: string | null;
             status: 'active' | 'completed';
             subscription_id: string;
             title: string;
@@ -32261,6 +36106,7 @@ export type DeleteReadingPlansMeBySubscriptionIdData = {
     };
     query: {
         today: string;
+        delete_comments?: boolean;
     };
     url: '/reading-plans/me/{subscriptionId}';
 };
@@ -32475,12 +36321,20 @@ export type GetReadingPlansMeBySubscriptionIdResponses = {
         }>;
         duration_days: string | number;
         end_date: string;
+        /**
+         * The shared plan this run is in, or null when read alone.
+         */
+        group_id: string | null;
         missed_days: Array<{
             date: string;
             day_number: string | number;
             title: string;
         }>;
         progress_percent: string | number;
+        /**
+         * The shared plan whose host removed the reader, until the app says it was shown. Null while the reader is in another one.
+         */
+        removed_from: string | null;
         schedule: {
             kind: 'on_track';
         } | {
@@ -32492,6 +36346,10 @@ export type GetReadingPlansMeBySubscriptionIdResponses = {
         } | null;
         slug: string;
         start_date: string;
+        /**
+         * The plan's first day while it has not come, otherwise null.
+         */
+        starts_on: string | null;
         status: 'active' | 'completed';
         subscription_id: string;
         title: string;
@@ -32622,12 +36480,20 @@ export type PostReadingPlansMeBySubscriptionIdCatchUpResponses = {
         }>;
         duration_days: string | number;
         end_date: string;
+        /**
+         * The shared plan this run is in, or null when read alone.
+         */
+        group_id: string | null;
         missed_days: Array<{
             date: string;
             day_number: string | number;
             title: string;
         }>;
         progress_percent: string | number;
+        /**
+         * The shared plan whose host removed the reader, until the app says it was shown. Null while the reader is in another one.
+         */
+        removed_from: string | null;
         schedule: {
             kind: 'on_track';
         } | {
@@ -32639,6 +36505,10 @@ export type PostReadingPlansMeBySubscriptionIdCatchUpResponses = {
         } | null;
         slug: string;
         start_date: string;
+        /**
+         * The plan's first day while it has not come, otherwise null.
+         */
+        starts_on: string | null;
         status: 'active' | 'completed';
         subscription_id: string;
         title: string;

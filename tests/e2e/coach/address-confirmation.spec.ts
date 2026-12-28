@@ -18,8 +18,8 @@ function request(over: Partial<AddressRequest>): AddressRequest {
 }
 
 async function openPipeline(page: Page) {
-  await page.goto('/coach');
-  await page.getByTestId('oversight-nav-pipeline').click();
+  // Out of the nav for now; its address still opens it.
+  await page.goto('/coach?view=pipeline');
   await expect(page.getByTestId('coach-coverage-summary')).toBeVisible();
 }
 

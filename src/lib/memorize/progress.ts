@@ -2,6 +2,7 @@
  * What is saved for each memorized verse, and the rules that move it along.
  * Pure functions: each takes a verse and returns the changed one.
  */
+import { isEnglishVersion } from '@/constants/bible-versions';
 
 export const METHODS = ['blanks', 'rebuild', 'letters', 'write'] as const;
 export type Method = (typeof METHODS)[number];
@@ -39,6 +40,8 @@ export interface MemorizeItem extends VerseRef {
   /** Made on the device, so syncing can be added without changing old records. */
   id: string;
   text: string;
+  /** The first and last verse this card began with. Verses outside them were added to it. */
+  main?: [number, number];
   /** How many of the four steps are behind the reader: 0 is new, 4 is memorized. */
   step: number;
   /** Times each practice method was got right. */
@@ -67,6 +70,7 @@ export function newItem(ref: VerseRef, text: string, now = new Date()): Memorize
     verseEnd: ref.verseEnd,
     id: makeId(),
     text,
+    main: [ref.verseStart, ref.verseEnd],
     step: 0,
     right: zeroes(),
     misses: zeroes(),
@@ -92,6 +96,47 @@ export function localDay(date = new Date(), addDays = 0): string {
 }
 
 export const isMemorized = (item: MemorizeItem) => item.memorizedAt !== null;
+
+/** Cards saved before `main` was kept could only grow forward from their first verse. */
+export const mainVerses = (item: MemorizeItem): [number, number] => item.main ?? [item.verseStart, item.verseStart];
+
+/** Verses can be added until a step is passed, since the practice so far is of the shorter text. */
+export const canGrow = (item: MemorizeItem) =>
+  item.step === 0 && METHODS.every(m => item.right[m] === 0) && item.verseEnd - item.verseStart + 1 < MAX_VERSES;
+
+/**
+ * Gives a card new first and last verses. A shorter card keeps its progress. If
+ * that leaves two cards for the same verses, the one further along stays.
+ * Returns the list and the id of the card to show.
+ */
+export function resize(
+  items: MemorizeItem[], id: string, verseStart: number, verseEnd: number, text: string, now = new Date(),
+): { items: MemorizeItem[]; id: string } {
+  const item = items.find(i => i.id === id);
+  if (!item) return { items, id };
+  const grown = verseStart < item.verseStart || verseEnd > item.verseEnd;
+  const changed: MemorizeItem = {
+    ...item,
+    verseStart,
+    verseEnd,
+    text,
+    main: mainVerses(item),
+    drafts: {},
+    misses: grown ? zeroes() : item.misses,
+    updatedAt: now.toISOString(),
+  };
+  const others = items.filter(i => i.id !== id);
+  const other = findSaved(others, changed);
+  if (other && other.step >= changed.step) return { items: others, id: other.id };
+  const list = items
+    .map(i => (i.id === id ? changed : i))
+    .filter(i => i.id === id || !(covers(i, changed) && covers(changed, i)));
+  return { items: withoutTakenIn(list, changed), id };
+}
+
+/** Whether any work has gone into a verse. */
+export const isPracticed = (item: MemorizeItem) =>
+  item.step > 0 || METHODS.some(m => item.drafts[m] || item.right[m] || item.misses[m]);
 
 export const isDue = (item: MemorizeItem, now = new Date()) =>
   item.nextRefresh !== null && item.nextRefresh <= localDay(now);
@@ -150,17 +195,23 @@ export function upNext(items: MemorizeItem[], now = new Date()): MemorizeItem | 
   return unfinished[0] ?? null;
 }
 
-export const sameVerses = (a: VerseRef, b: VerseRef) =>
-  a.version === b.version &&
-  a.bookId === b.bookId &&
-  a.chapter === b.chapter &&
-  a.verseStart === b.verseStart &&
-  a.verseEnd === b.verseEnd;
+/** English Bibles number verses alike, so a reference is the same verse in any of them. */
+const sameBible = (a: string, b: string) => a === b || (isEnglishVersion(a) && isEnglishVersion(b));
 
-/** Whether a saved verse or passage already takes in these verses. */
+/** Whether a saved verse or passage already takes in these verses, in this translation or another English one. */
 export const covers = (item: VerseRef, ref: VerseRef) =>
-  item.version === ref.version &&
+  sameBible(item.version, ref.version) &&
   item.bookId === ref.bookId &&
   item.chapter === ref.chapter &&
   item.verseStart <= ref.verseStart &&
   item.verseEnd >= ref.verseEnd;
+
+/** The saved entry that takes in these verses, a memorized one first. */
+export const findSaved = (items: MemorizeItem[], ref: VerseRef): MemorizeItem | undefined => {
+  const saved = items.filter(item => covers(item, ref));
+  return saved.find(isMemorized) ?? saved[0];
+};
+
+/** Drops entries nobody has practiced yet that a new passage takes in. */
+export const withoutTakenIn = (items: MemorizeItem[], passage: MemorizeItem) =>
+  items.filter(item => item.id === passage.id || isPracticed(item) || !covers(passage, item));

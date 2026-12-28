@@ -2,22 +2,25 @@
  * Smoke test for the Coach Oversight page, renders the four views (roster,
  * leader detail, program trends, class links) against mocked admin data and
  * exercises the nav + drill-in, guarding against runtime crashes and confirming
- * the design's key sections land on the page.
+ * the design's key sections land on the page. Also: the trimmed nav, and the
+ * page on a phone (folded nav, stacked rows, sticky table labels).
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import CoachAdminScreen from './CoachAdminScreen';
 import * as coachService from '@/services/coachService';
 import { primeRubricCache } from '@/hooks/useRubric';
+import { foldedNavViewport, phoneViewport } from '@/test/viewport';
 import type { CoachSummary, CoachMonthly, CoachReport, CoachTrends, LeaderMonthlyResponse, AdminCoachClass } from '@/services/coachService';
 
 vi.mock('@/services/coachService', async (io) => {
   const actual = await io<typeof import('@/services/coachService')>();
   return {
     ...actual,
+    fetchCoachMe: vi.fn(),
     fetchAdminCoaches: vi.fn(),
     fetchAdminMonthly: vi.fn(),
     fetchCoachReportSummaries: vi.fn(),
@@ -89,6 +92,7 @@ beforeEach(() => {
     ],
     dimensionBands: [],
   });
+  vi.mocked(coachService.fetchCoachMe).mockResolvedValue({ isAdmin: true, isCoach: false } as never);
   vi.mocked(coachService.fetchAdminCoaches).mockResolvedValue(roster);
   vi.mocked(coachService.fetchAdminMonthly).mockResolvedValue(monthly);
   vi.mocked(coachService.fetchCoachReportSummaries).mockResolvedValue({ items: [report], total: 1, streakWeeks: 1, quarterSessions: 1 });
@@ -98,11 +102,11 @@ beforeEach(() => {
   vi.mocked(coachService.fetchAllCoachClasses).mockResolvedValue(classes);
 });
 
-function renderScreen() {
+function renderScreen(entry: string | { pathname: string; state: unknown } = '/coach') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <MemoryRouter initialEntries={['/coach']}>
+      <MemoryRouter initialEntries={[entry]}>
         <CoachAdminScreen />
       </MemoryRouter>
     </QueryClientProvider>,
@@ -173,14 +177,28 @@ describe('Coach Oversight', () => {
     expect(screen.queryByText(/appears once a monthly summary is available/)).not.toBeInTheDocument();
   });
 
-  it('switches to program trends and class links', async () => {
+  it('switches to program trends, and back to the roster from Dashboard', async () => {
     renderScreen();
     fireEvent.click(await screen.findByTestId('oversight-nav-trends'));
     expect(await screen.findByText('Leader leaderboard')).toBeInTheDocument();
     expect(screen.getByText('Dimension heat map')).toBeInTheDocument();
+    expect(screen.getByTestId('oversight-nav-trends')).toHaveAttribute('aria-current', 'page');
 
-    fireEvent.click(screen.getByTestId('oversight-nav-links'));
+    fireEvent.click(screen.getByTestId('oversight-nav-dashboard'));
+    expect(await screen.findByText('Bible Leader Coach')).toBeInTheDocument();
+  });
+
+  it('still opens the class links view by location state, though the nav no longer offers it', async () => {
+    renderScreen({ pathname: '/coach', state: { view: 'links' } });
     expect(await screen.findByText(/The meeting links your notetaker joins/)).toBeInTheDocument();
+  });
+
+  it('opens a view that is out of the nav by its address, and ignores one it does not know', async () => {
+    const { unmount } = renderScreen('/coach?view=links');
+    expect(await screen.findByText(/The meeting links your notetaker joins/)).toBeInTheDocument();
+    unmount();
+    renderScreen('/coach?view=nope');
+    expect(await screen.findByText('Bible Leader Coach')).toBeInTheDocument();
   });
 
   it('says when each class meets and whether the notetaker can join it, and leads to the class schedule', async () => {
@@ -191,7 +209,8 @@ describe('Coach Oversight', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={['/coach']}>
+        {/* Class links is out of the nav for now; the view itself still opens. */}
+        <MemoryRouter initialEntries={[{ pathname: '/coach', state: { view: 'links' } }]}>
           <Routes>
             <Route path="/coach" element={<CoachAdminScreen />} />
             <Route path="/coach/admin/classes" element={<div data-testid="admin-class-schedule-page" />} />
@@ -200,7 +219,6 @@ describe('Coach Oversight', () => {
       </QueryClientProvider>,
     );
 
-    fireEvent.click(await screen.findByTestId('oversight-nav-links'));
     await screen.findByText('Thursday — James');
     expect(screen.getAllByTestId('oversight-class-when').map((el) => el.textContent)).toEqual([
       'Weekly',
@@ -242,6 +260,117 @@ describe('Coach Oversight', () => {
     expect(nameButtons.length).toBeGreaterThan(0);
     fireEvent.click(nameButtons[0]);
     expect(await screen.findByText('Development · the coaching conversation')).toBeInTheDocument();
+  });
+});
+
+describe('the oversight nav', () => {
+  const navKeys = () =>
+    screen
+      .getAllByTestId(/^oversight-nav-/)
+      .map((el) => el.getAttribute('data-testid'));
+
+  it('offers only what coaches need for now: Dashboard, Trends, Class schedule and My classes', async () => {
+    renderScreen();
+    await screen.findByTestId('oversight-roster-avery');
+    await waitFor(() =>
+      expect(navKeys()).toEqual(['oversight-nav-dashboard', 'oversight-nav-trends', 'oversight-nav-schedule', 'oversight-nav-my-classes']),
+    );
+    // By name too: none of the removed entries is left in the nav.
+    expect(screen.getByTestId('oversight-nav-dashboard').closest('nav')).toHaveTextContent(/^DashboardTrendsClass scheduleMy classes$/);
+  });
+
+  it('leaves out My classes for an admin who is also a leader', async () => {
+    vi.mocked(coachService.fetchCoachMe).mockResolvedValue({ isAdmin: true, isCoach: true } as never);
+    renderScreen();
+    await screen.findByTestId('oversight-roster-avery');
+    await waitFor(() => expect(navKeys()).toEqual(['oversight-nav-dashboard', 'oversight-nav-trends', 'oversight-nav-schedule']));
+  });
+
+  it('has no Coach Settings entry: the gear is gone and the avatar is not a control', async () => {
+    renderScreen();
+    await screen.findByTestId('oversight-roster-avery');
+    expect(screen.queryByLabelText(/settings/i)).toBeNull();
+    expect(screen.queryByText('⚙')).toBeNull();
+  });
+
+  it('opens My classes on the leader-style Sessions page', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/coach']}>
+          <Routes>
+            <Route path="/coach" element={<CoachAdminScreen />} />
+            <Route path="/coach/sessions" element={<div data-testid="own-sessions-page" />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.click(await screen.findByTestId('oversight-nav-my-classes'));
+    expect(await screen.findByTestId('own-sessions-page')).toBeInTheDocument();
+  });
+});
+
+describe('Coach Oversight on a phone', () => {
+  let restore: () => void = () => {};
+  afterEach(() => restore());
+
+  it('folds the nav into a Menu button that opens it as a list and closes on a choice', async () => {
+    restore = foldedNavViewport();
+    renderScreen();
+    await screen.findByTestId('oversight-roster-avery');
+    expect(screen.queryByTestId('oversight-nav-trends')).toBeNull();
+
+    const menu = screen.getByTestId('oversight-menu-button');
+    expect(menu).toHaveAccessibleName('Menu');
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    const list = screen.getByTestId('oversight-menu');
+    expect(within(list).getAllByRole('button').map((b) => b.textContent)).toEqual(['Dashboard', 'Trends', 'Class schedule', 'My classes']);
+    expect(within(list).getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
+
+    fireEvent.click(within(list).getByRole('button', { name: 'Trends' }));
+    expect(await screen.findByText('Leader leaderboard')).toBeInTheDocument();
+    expect(screen.queryByTestId('oversight-menu')).toBeNull();
+  });
+
+  it("stacks a class card's comment count and Deep dive under the session instead of squeezing it", async () => {
+    restore = phoneViewport();
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    expect(await screen.findByTestId('oversight-class-head-s6')).toHaveAttribute('data-layout', 'stacked');
+  });
+
+  it('keeps the dimension names in view while the dates scroll sideways', async () => {
+    restore = phoneViewport();
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    const names = await screen.findAllByTestId('oversight-dim-name');
+    expect(names[0]).toHaveTextContent('Structure & Flow');
+    for (const n of names) expect(n).toHaveStyle({ position: 'sticky', left: '0px' });
+  });
+
+  it('keeps leader names in view in the trends tables, and stacks the priority matrix', async () => {
+    restore = phoneViewport();
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    await screen.findByTestId('oversight-class-head-s6');
+    fireEvent.click(screen.getByTestId('oversight-menu-button'));
+    fireEvent.click(within(screen.getByTestId('oversight-menu')).getByRole('button', { name: 'Trends' }));
+    await screen.findByText('Leader leaderboard');
+
+    const ranked = screen.getAllByTestId('oversight-leaderboard-name');
+    expect(ranked[0]).toHaveTextContent('1Ezra Holt');
+    expect(ranked[0]).toHaveStyle({ position: 'sticky' });
+    for (const n of screen.getAllByTestId('oversight-heat-name')) expect(n).toHaveStyle({ position: 'sticky' });
+    for (const row of screen.getAllByTestId('oversight-priority-row')) expect(row).toHaveAttribute('data-layout', 'stacked');
+  });
+
+  it('lays the same tables out as before on a desktop', async () => {
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    expect(await screen.findByTestId('oversight-class-head-s6')).toHaveAttribute('data-layout', 'row');
+    for (const n of await screen.findAllByTestId('oversight-dim-name')) expect(n).not.toHaveStyle({ position: 'sticky' });
   });
 });
 

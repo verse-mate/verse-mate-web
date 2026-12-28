@@ -9,6 +9,7 @@ import {
   PARALLEL_RUN_SESSION,
   PARALLEL_RUN_SESSION_REFUSAL,
   PENDING_RESHARE,
+  pickOversightNav,
   useCoachApi,
 } from './fixtures';
 
@@ -18,8 +19,8 @@ test.describe('A session observed during the parallel run', () => {
   test('is labelled on the failures list and offers no release, which the server refuses for it', async ({ page }, testInfo) => {
     const writes: string[] = [];
     await useCoachApi(page, { admin: true, pipelineLive: true, parallelRunCopies: true, onAdminWrite: (m, p) => writes.push(`${m} ${p}`) });
-    await page.goto('/coach');
-    await page.getByTestId('oversight-nav-pipeline').click();
+    // Out of the nav for now; its address still opens it.
+    await page.goto('/coach?view=pipeline');
 
     const row = page.getByTestId(`coach-pipeline-${PARALLEL_RUN_SESSION.sourceSessionId}`);
     await expect(row.getByTestId(`coach-pipeline-parallel-run-${PARALLEL_RUN_SESSION.sourceSessionId}`)).toHaveText(LABEL);
@@ -33,7 +34,7 @@ test.describe('A session observed during the parallel run', () => {
     const writes: string[] = [];
     await useCoachApi(page, { admin: true, pipelineLive: true, parallelRunCopies: true, onAdminWrite: (m, p) => writes.push(`${m} ${p}`) });
     await page.goto('/coach');
-    await page.getByTestId('oversight-nav-trends').click();
+    await pickOversightNav(page, 'trends');
 
     const row = page.getByTestId(`coach-reshare-${PARALLEL_RUN_RESHARE.sourceSessionId}`);
     await expect(row).toContainText(LABEL);
@@ -48,7 +49,7 @@ test.describe('A session observed during the parallel run', () => {
   test('a re-share ask sent before cutover is refused in the words the server gives for its code', async ({ page }, testInfo) => {
     await useCoachApi(page, { admin: true, pendingReshare: true });
     await page.goto('/coach');
-    await page.getByTestId('oversight-nav-trends').click();
+    await pickOversightNav(page, 'trends');
 
     const row = page.getByTestId(`coach-reshare-${PENDING_RESHARE.sourceSessionId}`);
     await row.getByTestId(`coach-reshare-send-${PENDING_RESHARE.sourceSessionId}`).click();

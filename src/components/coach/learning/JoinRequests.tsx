@@ -48,7 +48,7 @@ export function JoinRequests() {
           {items.map((r, i) => (
             <Row key={r.id} first={i === 0} style={{ alignItems: 'flex-start', background: dt.cardBg }}>
               <div style={{ flex: '1 1 260px', minWidth: 0, display: 'grid', gap: 4 }}>
-                <span style={{ fontWeight: 700, fontSize: 15 }}>{r.name || r.email}</span>
+                <span style={{ fontWeight: 700, fontSize: 15, overflowWrap: 'anywhere' }}>{r.name || r.email}</span>
                 <span style={{ fontSize: 13.5, color: dt.textMuted, overflowWrap: 'anywhere' }}>{r.email}</span>
                 <span className="nt20-num" style={{ fontSize: 13, color: dt.body }}>
                   {r.completedAt ? `Completed ${formatDate(day(r.completedAt))}` : 'Not completed'} · best by module:{' '}

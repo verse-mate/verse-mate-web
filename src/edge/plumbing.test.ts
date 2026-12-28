@@ -174,6 +174,8 @@ describe('private screens', () => {
       '/email-verified',
       '/coach',
       '/coach/sessions',
+      '/join/k7qm2xtr9a4bcdef',
+      '/Join/k7qm2xtr9a4bcdef',
     ];
     for (const path of privatePaths) {
       expect((await get(`https://app.versemate.org${path}`)).headers.get('x-robots-tag'), path).toBe('noindex');

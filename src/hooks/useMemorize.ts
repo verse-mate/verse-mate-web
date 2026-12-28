@@ -3,13 +3,15 @@ import { decodeJwtSub, getAccessToken } from '@/api/client';
 import { useApp } from '@/contexts/AppContext';
 import { analytics } from '@/lib/analytics';
 import {
+  findSaved,
   isDue,
   isMemorized,
   METHODS,
   moveOn,
   newItem,
   recordTry,
-  sameVerses,
+  resize,
+  withoutTakenIn,
   type Draft,
   type MemorizeItem,
   type Method,
@@ -17,7 +19,7 @@ import {
 } from '@/lib/memorize/progress';
 import { changeItems, GUEST, readItems, subscribe } from '@/lib/memorize/store';
 
-export type AddedFrom = 'reader' | 'verse_of_the_day' | 'top_100';
+export type AddedFrom = 'reader' | 'bible_search' | 'verse_of_the_day' | 'top_100';
 
 export function useMemorize() {
   const { state } = useApp();
@@ -35,16 +37,22 @@ export function useMemorize() {
     return {
       /** Adds a verse, or returns the one already on the list. */
       add(ref: VerseRef, text: string, from: AddedFrom): MemorizeItem {
-        const existing = readItems(owner).find(item => sameVerses(item, ref));
+        const existing = findSaved(readItems(owner), ref);
         if (existing) return existing;
         const item = newItem(ref, text);
-        changeItems(owner, list => [item, ...list]);
+        changeItems(owner, list => withoutTakenIn([item, ...list], item));
         analytics.track('memorize_verse_added', { from, version: ref.version });
         return item;
       },
-      /** Grows a verse nobody has practiced yet into a passage. */
-      extend(id: string, verseEnd: number, text: string) {
-        change(id, item => ({ ...item, verseEnd, text, drafts: {}, updatedAt: new Date().toISOString() }));
+      /** Adds verses to a card or takes them off. Returns the id of the card that now holds them. */
+      resize(id: string, verseStart: number, verseEnd: number, text: string): string {
+        let shown = id;
+        changeItems(owner, list => {
+          const result = resize(list, id, verseStart, verseEnd, text);
+          shown = result.id;
+          return result.items;
+        });
+        return shown;
       },
       remove(id: string) {
         changeItems(owner, list => list.filter(item => item.id !== id));

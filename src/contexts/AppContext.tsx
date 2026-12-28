@@ -6,6 +6,7 @@ import { BibleVersion, Bookmark, Note, Highlight, HighlightColor } from '@/servi
 import { BIBLE_BOOKS } from '@/services/bibleData';
 import { getBookIdFromSlug } from '@/lib/bookSlugs';
 import { useBadgeActivity } from '@/lib/badgeActivity';
+import { useMemorizeSync } from '@/lib/memorize/sync';
 import {
   loadSettings,
   saveSettings,
@@ -291,6 +292,7 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   useBadgeActivity(state.userId);
+  useMemorizeSync(state.userId);
 
   // Read the latest state inside async callbacks to dodge stale closures.
   // VER-71: the effect below captures state.book / state.chapter / state.bookId
