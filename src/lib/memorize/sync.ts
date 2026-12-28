@@ -15,10 +15,18 @@ import { getMemorize, postMemorizeSync } from '@/api/generated/sdk.gen';
 import type { PostMemorizeSyncData } from '@/api/generated/types.gen';
 import { BIBLE_BOOKS } from '@/services/bibleData';
 import { fetchPassageText } from '@/services/bibleService';
-import { type MemorizeItem, sameVerses } from './progress';
+import { covers, type MemorizeItem, type VerseRef } from './progress';
 import { changeItems, GUEST, readItems, readPending, subscribe, synced, writeItems, writePending } from './store';
 
-export type WireVerse = PostMemorizeSyncData['body']['verses'][number];
+/** The verses a card began with travel as main_start/main_end (verse-mate #432); a server from
+ * before them ignores them. */
+export type WireVerse = PostMemorizeSyncData['body']['verses'][number] & {
+  main_start?: number | null;
+  main_end?: number | null;
+};
+
+/** The same verses, in this translation or another English one (they number verses alike). */
+const sameVerses = (a: VerseRef, b: VerseRef) => covers(a, b) && covers(b, a);
 
 const PER_REQUEST = 200;
 const AFTER_CHANGE_MS = 1500;
@@ -36,6 +44,8 @@ export function toWire(item: MemorizeItem): WireVerse {
     chapter_number: item.chapter,
     verse_start: item.verseStart,
     verse_end: item.verseEnd,
+    main_start: item.main?.[0] ?? null,
+    main_end: item.main?.[1] ?? null,
     step: item.step,
     right: item.right,
     misses: item.misses,
@@ -68,6 +78,12 @@ export function fromWire(verse: WireVerse, local?: MemorizeItem): MemorizeItem {
   const fits = !!local && samePassage(verse, local);
   const bookId = num(verse.book_id);
   const step = num(verse.step);
+  const main: [number, number] | undefined =
+    verse.main_start != null && verse.main_end != null
+      ? [num(verse.main_start), num(verse.main_end)]
+      : fits
+        ? local.main
+        : undefined;
   return {
     version: verse.version_key,
     bookId,
@@ -77,6 +93,7 @@ export function fromWire(verse: WireVerse, local?: MemorizeItem): MemorizeItem {
     verseEnd: num(verse.verse_end),
     id: verse.id,
     text: fits ? local.text : '',
+    ...(main ? { main } : {}),
     step,
     right: counts(verse.right),
     misses: counts(verse.misses),

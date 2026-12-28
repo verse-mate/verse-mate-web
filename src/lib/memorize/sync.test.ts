@@ -37,6 +37,21 @@ describe('wire format', () => {
     expect(fromWire(toWire(local), local)).toEqual(local);
   });
 
+  it('carries the verses a card began with, and keeps them when a server from before sends none', () => {
+    const grown: MemorizeItem = { ...item({ ...john316, verseStart: 15 }), main: [16, 16] };
+    expect(toWire(grown)).toMatchObject({ verse_start: 15, verse_end: 16, main_start: 16, main_end: 16 });
+    expect(fromWire(toWire(grown)).main).toEqual([16, 16]);
+    const { main_start: _s, main_end: _e, ...older } = toWire(grown);
+    expect(fromWire(older, grown).main).toEqual([16, 16]);
+  });
+
+  it('counts a verse saved in another English Bible as the same verse', () => {
+    const kjv = { ...item({ ...john316, version: 'KJV' }), id: 'kjv-here' };
+    const nasb = toWire({ ...item(john316), id: 'nasb-there' });
+    const merged = mergeServerList([kjv], [nasb], new Set(['kjv-here']), []);
+    expect(merged.map(i => i.id)).toEqual(['nasb-there']);
+  });
+
   it('drops the text and drafts when the server has another passage under the id', () => {
     const local = { ...item(john316), drafts: { blanks: { seed: 1, done: [], missed: [] } } };
     const grown = { ...toWire(local), verse_end: 17 };
