@@ -12,6 +12,7 @@ import {
 } from '@/hooks/useCoach';
 import { useRubric } from '@/hooks/useRubric';
 import { REPLAY_BLOCK_CLASS } from '@/lib/analyticsPrivacy';
+import { TAP_ALL, usePhone } from './coachPhone';
 import {
   AMENDABLE_BODY_FIELDS,
   type AmendableBodyField,
@@ -321,6 +322,15 @@ function when(iso: string): string {
 }
 
 export default function ReportReview({ report, coachId }: { report: CoachReport; coachId: string }) {
+  // Its many small buttons and fields become phone-sized under one class.
+  return (
+    <div className={TAP_ALL}>
+      <ReviewBody report={report} coachId={coachId} />
+    </div>
+  );
+}
+
+function ReviewBody({ report, coachId }: { report: CoachReport; coachId: string }) {
   const review = useReportReview(report.id);
   const [carry, setCarry] = useState<Carry | null>(null);
   if (review.isLoading) return <div style={note}>Loading the review…</div>;
@@ -1349,7 +1359,7 @@ function KeptVersions({ reportId, coachId, dimName }: { reportId: string; coachI
                 </div>
               )}
             </div>
-            <div style={{ fontSize: 12.5, color: r.sentAt ? dt.green : dt.rust, margin: '4px 0 8px' }}>
+            <div style={{ fontSize: 12.5, color: r.sentAt ? dt.green : dt.rust, margin: '4px 0 8px', overflowWrap: 'anywhere' }}>
               {r.sentAt ? `Sent ${when(r.sentAt)} to ${r.sentTo.join(', ') || 'no one'}` : 'Not sent'}
               {r.skipped.length ? ` · Skipped placeholder: ${r.skipped.join(', ')}` : ''}
             </div>
@@ -1362,15 +1372,17 @@ function KeptVersions({ reportId, coachId, dimName }: { reportId: string; coachI
 }
 
 function ChangeTable({ changes, columns, testId }: { changes: Change[]; columns: [string, string]; testId?: string }) {
+  // A phone gives each change's label a line of its own above the two versions.
+  const phone = usePhone();
   return (
     <div style={{ overflowX: 'auto' }}>
-      <div data-testid={testId} style={changeGrid}>
-        <span />
+      <div data-testid={testId} style={phone ? { ...changeGrid, gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)' } : changeGrid}>
+        {!phone && <span />}
         <span style={colHead}>{columns[0]}</span>
         <span style={colHead}>{columns[1]}</span>
         {changes.map((c) => (
           <Fragment key={c.label}>
-            <span style={{ fontWeight: 600 }}>{c.label}</span>
+            <span style={{ fontWeight: 600, ...(phone ? { gridColumn: '1 / -1', marginTop: 4 } : null) }}>{c.label}</span>
             <span style={cell}>{c.from || '(empty)'}</span>
             <span style={cell}>{c.to || '(empty)'}</span>
           </Fragment>

@@ -20,6 +20,7 @@ import {
 import CoachDashboardShell, { CoachGate } from '@/components/coach/CoachDashboardShell';
 import CoachLineChart from '@/components/coach/CoachLineChart';
 import { dt, statusBand, clusterMeta } from '@/components/coach/dashboardTheme';
+import { usePhone } from '@/components/coach/coachPhone';
 import { bandLabelsOf, clusterKey, clusterOrder, shortCode, useRubric } from '@/hooks/useRubric';
 import type { LeaderMonthlySummary } from '@/services/coachService';
 
@@ -131,7 +132,14 @@ function MonthDetail({
   const clusterNames = clusterOrder(rubric);
   const glanceClusters = clusterNames.map((name) => ({ code: shortCode(name), key: clusterKey(name) as keyof LeaderMonthlySummary['clusterAvg'] }));
   const dimensionCount = rubric?.dimensions.length ?? 0;
-  const glanceColumns = `58px 1fr ${glanceClusters.map(() => '44px').join(' ')} 66px 96px`;
+  // On a phone: the glance table scrolls sideways under a sticky date and
+  // session column, and each per-session row and dimension line stacks.
+  const phone = usePhone();
+  const glanceColumns = phone
+    ? `minmax(120px, 1.2fr) ${glanceClusters.map(() => '44px').join(' ')} 56px 92px`
+    : `58px 1fr ${glanceClusters.map(() => '44px').join(' ')} 66px 96px`;
+  const sticky = (background: string): React.CSSProperties =>
+    phone ? { position: 'sticky', left: 0, zIndex: 1, background, boxShadow: '8px 0 8px -8px rgba(50,40,20,.3)' } : {};
   const bandLabels = bandLabelsOf(rubric);
   const band = statusBand(s.status.label, bandLabels);
   const deltaText =
@@ -141,7 +149,7 @@ function MonthDetail({
   return (
     <>
       {/* Month header band */}
-      <div style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 14, padding: '26px 30px', marginBottom: 22 }}>
+      <div style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 14, padding: phone ? '20px 18px' : '26px 30px', marginBottom: 22 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 20, flexWrap: 'wrap' }}>
           <div>
             <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '.12em', color: dt.brightGold, marginBottom: 8 }}>MONTHLY COACHING SUMMARY</div>
@@ -171,11 +179,11 @@ function MonthDetail({
       {/* Score trajectory */}
       {s.trajectory.length > 1 && (
         <>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 11, margin: '0 0 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '4px 11px', margin: '0 0 14px' }}>
             <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 23, margin: 0 }}>Score trajectory</h3>
             {best && <span style={{ fontSize: 12, color: dt.textLight }}>Best · {best.date.slice(5)} {best.session} ({best.composite.toFixed(1)})</span>}
           </div>
-          <div style={{ background: dt.innerBg, border: `1px solid ${dt.border2}`, borderRadius: 12, padding: '20px 22px 12px', marginBottom: 14 }}>
+          <div style={{ background: dt.innerBg, border: `1px solid ${dt.border2}`, borderRadius: 12, padding: phone ? '16px 14px 10px' : '20px 22px 12px', marginBottom: 14 }}>
             <CoachLineChart values={s.trajectory.map((t) => Math.round(t.composite * 10) / 10)} max={100} color={dt.gold} labels={s.trajectory.map((t) => t.date.slice(5))} />
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 34 }}>
@@ -201,8 +209,14 @@ function MonthDetail({
         <div style={{ overflowX: 'auto' }}>
           <div style={{ minWidth: 620 }}>
             <div style={{ display: 'grid', gridTemplateColumns: glanceColumns, gap: 10, padding: '11px 16px', background: dt.fill1, fontSize: 10.5, fontWeight: 700, letterSpacing: '.04em', color: dt.gold }}>
-              <div>DATE</div>
-              <div>SESSION</div>
+              {phone ? (
+                <div style={sticky(dt.fill1)}>SESSION</div>
+              ) : (
+                <>
+                  <div>DATE</div>
+                  <div>SESSION</div>
+                </>
+              )}
               {glanceClusters.map((c) => (
                 <div key={c.key} style={{ textAlign: 'right' }}>{c.code}</div>
               ))}
@@ -213,8 +227,17 @@ function MonthDetail({
               const gb = statusBand(g.status, bandLabels);
               return (
                 <div key={i} style={{ display: 'grid', gridTemplateColumns: glanceColumns, gap: 10, padding: '12px 16px', borderTop: `1px solid ${dt.rowDivider}`, fontSize: 13, alignItems: 'center' }}>
-                  <div style={{ color: dt.textLight, fontWeight: 600 }}>{g.date.slice(5)}</div>
-                  <div style={{ fontWeight: 600 }}>{g.session}</div>
+                  {phone ? (
+                    <div data-testid="coach-glance-label" style={{ fontWeight: 600, ...sticky(dt.cardBg) }}>
+                      <span style={{ color: dt.textLight, marginRight: 8 }}>{g.date.slice(5)}</span>
+                      {g.session}
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ color: dt.textLight, fontWeight: 600 }}>{g.date.slice(5)}</div>
+                      <div style={{ fontWeight: 600 }}>{g.session}</div>
+                    </>
+                  )}
                   {glanceClusters.map((c) => (
                     <PctCell key={c.key} v={g[c.key] ?? null} />
                   ))}
@@ -236,7 +259,7 @@ function MonthDetail({
               const cb = statusBand(c.statusLabel, bandLabels);
               return (
                 <div key={c.key} style={{ background: dt.innerBg, border: `1px solid ${dt.border2}`, borderRadius: 13, padding: '20px 22px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '2px 10px' }}>
                     <h4 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 19, margin: 0 }}>{c.name}</h4>
                     <span style={{ fontSize: 12, color: dt.textLight }}>Weight {c.weight}</span>
                   </div>
@@ -305,7 +328,7 @@ function MonthDetail({
       )}
 
       {/* Per-session detail */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 11, margin: '0 0 4px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 11px', margin: '0 0 4px' }}>
         <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 23, margin: 0 }}>Per-session detail</h3>
         <span style={{ fontSize: 11.5, fontWeight: 700, color: dt.gold2, background: dt.goldChip, padding: '4px 10px', borderRadius: 99 }}>{`All ${dimensionCount} dimensions`}</span>
       </div>
@@ -320,27 +343,53 @@ function MonthDetail({
                 type="button"
                 onClick={() => setOpenApp(isOpen ? null : i)}
                 data-testid={`coach-appendix-${i}`}
-                style={{ display: 'grid', gridTemplateColumns: '60px 1fr 66px 100px 16px', gap: 14, alignItems: 'center', padding: '15px 18px', cursor: 'pointer', background: dt.innerBg, width: '100%', border: 'none', textAlign: 'left' }}
+                data-layout={phone ? 'stacked' : 'row'}
+                style={{
+                  display: 'grid',
+                  ...(phone
+                    ? { gridTemplateColumns: '44px minmax(0, 1fr) auto 12px', gridTemplateAreas: '"date name score chev" ". status status ."', gap: '6px 10px', padding: '14px 14px' }
+                    : { gridTemplateColumns: '60px 1fr 66px 100px 16px', gap: 14, padding: '15px 18px' }),
+                  alignItems: 'center',
+                  cursor: 'pointer',
+                  background: dt.innerBg,
+                  width: '100%',
+                  border: 'none',
+                  textAlign: 'left',
+                }}
               >
-                <div style={{ fontSize: 13, color: dt.textLight, fontWeight: 600 }}>{sess.date.slice(5)}</div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>{sess.session}</div>
-                <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{sess.composite.toFixed(1)}</div>
-                <div style={{ justifySelf: 'end', fontSize: 9.5, fontWeight: 700, padding: '4px 8px', borderRadius: 5, color: sb.c, background: sb.bg }}>{sess.status}</div>
-                <div style={{ textAlign: 'right', color: '#BCAD8E', fontSize: 11 }}>{isOpen ? '▾' : '▸'}</div>
+                <div style={{ fontSize: 13, color: dt.textLight, fontWeight: 600, ...(phone ? { gridArea: 'date' } : null) }}>{sess.date.slice(5)}</div>
+                <div style={{ fontWeight: 600, fontSize: 15, minWidth: 0, ...(phone ? { gridArea: 'name' } : null) }}>{sess.session}</div>
+                <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', ...(phone ? { gridArea: 'score' } : null) }}>{sess.composite.toFixed(1)}</div>
+                <div style={{ justifySelf: phone ? 'start' : 'end', fontSize: 9.5, fontWeight: 700, padding: '4px 8px', borderRadius: 5, color: sb.c, background: sb.bg, ...(phone ? { gridArea: 'status' } : null) }}>{sess.status}</div>
+                <div style={{ textAlign: 'right', color: '#BCAD8E', fontSize: 11, ...(phone ? { gridArea: 'chev' } : null) }}>{isOpen ? '▾' : '▸'}</div>
               </button>
               {isOpen && (
-                <div style={{ padding: '4px 18px 16px', background: dt.innerBg, borderTop: `1px solid ${dt.rowDivider}` }}>
+                <div style={{ padding: phone ? '4px 14px 14px' : '4px 18px 16px', background: dt.innerBg, borderTop: `1px solid ${dt.rowDivider}` }}>
                   {sess.dimensions.map((d) => {
                     const cm = clusterMeta(d.cluster, clusterNames);
+                    const area = (name: string): React.CSSProperties => (phone ? { gridArea: name } : {});
                     return (
-                      <div key={d.n} style={{ display: 'grid', gridTemplateColumns: '20px 1.3fr 138px 48px 2fr', gap: 12, alignItems: 'center', padding: '9px 0', borderTop: `1px solid ${dt.rowDivider}` }}>
-                        <div style={{ fontSize: 12, color: '#B7A98A', fontWeight: 600 }}>{d.n}</div>
-                        <div style={{ fontWeight: 600, fontSize: 13.5 }}>{d.name}</div>
-                        <div>
+                      <div
+                        key={d.n}
+                        data-testid="coach-appendix-dimension"
+                        data-layout={phone ? 'stacked' : 'row'}
+                        style={{
+                          display: 'grid',
+                          ...(phone
+                            ? { gridTemplateColumns: '20px minmax(0, 1fr) auto', gridTemplateAreas: '"n name score" ". cluster cluster" ". note note"', gap: '4px 10px' }
+                            : { gridTemplateColumns: '20px 1.3fr 138px 48px 2fr', gap: 12 }),
+                          alignItems: 'center',
+                          padding: '9px 0',
+                          borderTop: `1px solid ${dt.rowDivider}`,
+                        }}
+                      >
+                        <div style={{ fontSize: 12, color: '#B7A98A', fontWeight: 600, ...area('n') }}>{d.n}</div>
+                        <div style={{ fontWeight: 600, fontSize: 13.5, minWidth: 0, ...area('name') }}>{d.name}</div>
+                        <div style={area('cluster')}>
                           <span style={{ fontSize: 9, fontWeight: 700, padding: '3px 7px', borderRadius: 5, color: cm.c, background: cm.bg }}>{cm.name}</span>
                         </div>
-                        <div style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', fontSize: 13 }}>{d.score == null ? 'N/A' : `${d.score}/5`}</div>
-                        <div style={{ fontSize: 12.5, color: dt.textMuted, lineHeight: 1.45 }}>{d.note}</div>
+                        <div style={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums', fontSize: 13, ...area('score') }}>{d.score == null ? 'N/A' : `${d.score}/5`}</div>
+                        <div style={{ fontSize: 12.5, color: dt.textMuted, lineHeight: 1.45, ...area('note') }}>{d.note}</div>
                       </div>
                     );
                   })}

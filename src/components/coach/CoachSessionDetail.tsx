@@ -8,6 +8,9 @@
  * composite + status; the full narrative comes from the report's prose
  * feedback, PDF-parity sections (key moments, application questions), 12
  * dimensions, clusters and big ideas.
+ *
+ * On a phone the facts box takes two columns, big ideas stack, and each
+ * scorecard or cluster row puts its bar under its name (coachPhone).
  */
 
 import { useMemo, useState } from 'react';
@@ -24,6 +27,7 @@ import { printTitleOf, printWithTitle } from './coachPrint';
 import './coachPrint.css';
 import RetainedRecording from './RetainedRecording';
 import { dt, letterGrade, ratingForScore, statusBand } from './dashboardTheme';
+import { TAP, usePhone } from './coachPhone';
 
 type Tab = 'report' | 'scorecard' | 'questions' | 'nextsteps';
 
@@ -45,6 +49,7 @@ export default function CoachSessionDetail({
   leaderName?: string;
 }) {
   const [tab, setTab] = useState<Tab>('report');
+  const phone = usePhone();
   // The band's colour follows its POSITION in the served order, so a renamed
   // or added band keeps a sensible colour instead of falling to the worst one.
   const { rubric } = useRubric();
@@ -86,8 +91,9 @@ export default function CoachSessionDetail({
             {[report.topic, report.dateLabel].filter(Boolean).join(' · ')}
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <PdfDownload reportId={report.id} pdfUrl={report.pdfUrl} onPrint={print} />
+        <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16 }}>
+          {/* A phone wraps the download under the grade rather than before it. */}
+          <PdfDownload reportId={report.id} pdfUrl={report.pdfUrl} onPrint={print} style={phone ? { order: 1 } : undefined} />
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.06em', color: band.c }}>{band.label}</div>
             {deltaText && <div style={{ fontSize: 12.5, color: dt.textLight }}>{deltaText} vs. last</div>}
@@ -134,6 +140,7 @@ export default function CoachSessionDetail({
             type="button"
             onClick={() => setTab(t.key)}
             data-testid={`coach-tab-${t.key}`}
+            className={TAP}
             style={{
               padding: '11px 16px',
               fontSize: 14,
@@ -212,6 +219,7 @@ function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onO
   const improvements = feedbackPoints(report.feedback?.improvementsProse, report.feedback?.improvements);
   const plays = feedbackPoints(report.feedback?.recommendationsProse, report.feedback?.recommendations);
   const moments = useMemo(() => keyMoments(report.sections), [report.sections]);
+  const phone = usePhone();
 
   return (
     <div style={{ paddingTop: 20 }}>
@@ -229,9 +237,10 @@ function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onO
       {/* Snapshot */}
       {snapshot.length > 0 && (
         <div
+          data-testid="coach-session-facts"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: phone ? 'repeat(2, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))',
             gap: 1,
             background: dt.border2,
             border: `1px solid ${dt.border2}`,
@@ -241,11 +250,11 @@ function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onO
           }}
         >
           {snapshot.map((s) => (
-            <div key={s.k} style={{ background: dt.innerBg, padding: '14px 16px' }}>
+            <div key={s.k} style={{ background: dt.innerBg, padding: phone ? '12px 12px' : '14px 16px' }}>
               <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.08em', color: dt.gold, marginBottom: 4 }}>
                 {s.k}
               </div>
-              <div style={{ fontSize: 13.5, color: dt.darkBorder, lineHeight: 1.4 }}>{s.v}</div>
+              <div style={{ fontSize: 13.5, color: dt.darkBorder, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{s.v}</div>
             </div>
           ))}
         </div>
@@ -255,7 +264,7 @@ function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onO
       {report.bigIdeas.length > 0 && (
         <>
           <SectionKicker>BIG IDEAS FROM THIS SESSION</SectionKicker>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 14, margin: '12px 0 30px' }}>
+          <div data-testid="coach-big-ideas" style={{ display: 'grid', gridTemplateColumns: phone ? 'minmax(0, 1fr)' : 'repeat(3, minmax(0, 1fr))', gap: 14, margin: '12px 0 30px' }}>
             {report.bigIdeas.map((b, i) => (
               <div key={i} className="coach-print-plain coach-print-card" style={{ background: dt.darkBg, color: dt.darkText, borderRadius: 12, padding: '20px 22px' }}>
                 <div style={{ fontFamily: dt.serif, fontStyle: 'italic', fontSize: 18, lineHeight: 1.35 }}>“{b}”</div>
@@ -346,6 +355,10 @@ function Scorecard({ report }: { report: CoachReport }) {
   // The dimension targets come from the served rubric, so the scorecard shows
   // what the score was actually computed against (task 8.3).
   const { rubric } = useRubric();
+  // A phone has no room for five columns: name and score on top, the bar and
+  // its rating under them.
+  const phone = usePhone();
+  const area = (name: string): React.CSSProperties => (phone ? { gridArea: name } : {});
   if (!report.dimensions?.length) {
     return (
       <>
@@ -371,10 +384,12 @@ function Scorecard({ report }: { report: CoachReport }) {
               type="button"
               onClick={() => setOpen(isOpen ? null : d.n)}
               data-testid={`coach-dim-${d.n}`}
+              data-layout={phone ? 'stacked' : 'row'}
               style={{
                 display: 'grid',
-                gridTemplateColumns: '1.5fr 2fr 52px 108px 16px',
-                gap: 16,
+                ...(phone
+                  ? { gridTemplateColumns: 'minmax(0, 1fr) auto 16px', gridTemplateAreas: '"name score chev" "bar label label"', columnGap: 12, rowGap: 8 }
+                  : { gridTemplateColumns: '1.5fr 2fr 52px 108px 16px', gap: 16 }),
                 alignItems: 'center',
                 padding: '13px 4px',
                 cursor: 'pointer',
@@ -384,14 +399,14 @@ function Scorecard({ report }: { report: CoachReport }) {
                 textAlign: 'left',
               }}
             >
-              <div>
+              <div style={{ minWidth: 0, ...area('name') }}>
                 <div style={{ fontWeight: 600, fontSize: 15, color: dt.textPrimary }}>{d.name}</div>
                 {desc && <div style={{ fontSize: 12.5, color: dt.textLight }}>{desc}</div>}
               </div>
-              <div style={{ height: 8, background: dt.barTrack, borderRadius: 99, overflow: 'hidden' }}>
+              <div style={{ height: 8, background: dt.barTrack, borderRadius: 99, overflow: 'hidden', ...area('bar') }}>
                 <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: r.c }} />
               </div>
-              <div style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, textAlign: 'right', color: dt.textPrimary }}>
+              <div style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700, textAlign: 'right', color: dt.textPrimary, ...area('score') }}>
                 {d.score == null ? 'N/A' : `${d.score}/5`}
               </div>
               <div
@@ -405,11 +420,12 @@ function Scorecard({ report }: { report: CoachReport }) {
                   borderRadius: 6,
                   color: r.c,
                   background: r.bg,
+                  ...area('label'),
                 }}
               >
                 {r.label}
               </div>
-              <div style={{ textAlign: 'right', color: '#BCAD8E', fontSize: 11 }}>{isOpen ? '▾' : '▸'}</div>
+              <div style={{ textAlign: 'right', color: '#BCAD8E', fontSize: 11, ...area('chev') }}>{isOpen ? '▾' : '▸'}</div>
             </button>
             {isOpen && (
               <div style={{ padding: '0 4px 18px' }}>
@@ -460,6 +476,8 @@ function PrintScorecard({ report }: { report: CoachReport }) {
 }
 
 function ScoreComposition({ report, print }: { report: CoachReport; print?: boolean }) {
+  // On a phone each cluster's bar takes the full width under its name.
+  const phone = usePhone() && !print;
   const bonuses = [
     report.newcomerBonus ? ` + newcomer growth ${report.newcomerBonus}` : '',
     report.sizeBonus ? ` + group size ${report.sizeBonus}` : '',
@@ -476,12 +494,23 @@ function ScoreComposition({ report, print }: { report: CoachReport; print?: bool
           {report.clusters.map((c) => {
             const pct = c.scorePct == null ? 0 : c.scorePct;
             return (
-              <div key={c.name} style={{ display: 'grid', gridTemplateColumns: '180px 1fr 52px', gap: 16, alignItems: 'center' }}>
-                <div style={{ fontWeight: 600, fontSize: 14.5 }}>{c.name}</div>
-                <div style={{ height: 9, background: dt.barTrack, borderRadius: 99, overflow: 'hidden' }}>
+              <div
+                key={c.name}
+                data-testid={print ? undefined : 'coach-cluster-row'}
+                data-layout={phone ? 'stacked' : 'row'}
+                style={{
+                  display: 'grid',
+                  alignItems: 'center',
+                  ...(phone
+                    ? { gridTemplateColumns: 'minmax(0, 1fr) 52px', gridTemplateAreas: '"name pct" "bar bar"', columnGap: 12, rowGap: 6 }
+                    : { gridTemplateColumns: '180px 1fr 52px', gap: 16 }),
+                }}
+              >
+                <div style={{ fontWeight: 600, fontSize: 14.5, ...(phone ? { gridArea: 'name' } : null) }}>{c.name}</div>
+                <div style={{ height: 9, background: dt.barTrack, borderRadius: 99, overflow: 'hidden', ...(phone ? { gridArea: 'bar' } : null) }}>
                   <div style={{ height: '100%', borderRadius: 99, width: `${pct}%`, background: dt.brightGold }} />
                 </div>
-                <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', fontSize: 14 }}>
+                <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', fontSize: 14, ...(phone ? { gridArea: 'pct' } : null) }}>
                   {c.scorePct == null ? 'N/A' : `${Math.round(c.scorePct)}%`}
                 </div>
               </div>
@@ -568,7 +597,7 @@ function SectionKicker({ children }: { children: React.ReactNode }) {
 
 function SectionHeading({ title, pill, pillC, pillBg }: { title: string; pill: string; pillC: string; pillBg: string }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 11, margin: '6px 0 15px' }}>
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px 11px', margin: '6px 0 15px' }}>
       <h3 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 23, margin: 0 }}>{title}</h3>
       <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: '.04em', color: pillC, background: pillBg, padding: '4px 10px', borderRadius: 99 }}>
         {pill}

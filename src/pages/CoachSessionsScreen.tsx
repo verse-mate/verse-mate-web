@@ -12,9 +12,14 @@
  * are supported; adding, editing and removing are live. Choosing a past session
  * opens it on Home's Full report tab.
  *
+ * Under the classes, Class settings (the leader's church and Bible coach;
+ * /coach/settings lands there). On a phone each past session stacks into a
+ * small card instead of a five-column row.
+ *
  * An admin drilling into a leader (/coach/leader/:coachId/sessions) schedules,
  * edits and removes that leader's classes through the admin class routes, and
- * sees the same activity; the Zoom account stays the leader's own business.
+ * sees the same activity; the Zoom account and the settings stay the leader's
+ * own business.
  *
  * Wired to the real /coach API: classes via /coach/classes (or
  * /coach/admin/classes for an admin) and past sessions via
@@ -60,6 +65,8 @@ import { Btn, Dialog, muted } from '@/components/coach/learning/ui';
 import { TimeZoneOptions } from '@/components/coach/ClassSchedule';
 import ClassActivityLines from '@/components/coach/ClassActivity';
 import { NotetakerConnectPanel } from '@/components/coach/NotetakerConnectCard';
+import ClassSettings from '@/components/coach/ClassSettings';
+import { FIELD, TAP, usePhone } from '@/components/coach/coachPhone';
 import { dt, letterGrade, statusBand } from '@/components/coach/dashboardTheme';
 import { PipelineCopyTag } from '@/components/coach/CoachUi';
 import { useRubric } from '@/hooks/useRubric';
@@ -248,7 +255,7 @@ export default function CoachSessionsScreen() {
           )}
 
           {/* Recurring classes */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 16 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
             <h2 style={{ fontFamily: dt.serif, fontWeight: 500, fontSize: 23, margin: 0 }}>Recurring classes</h2>
             <button
               type="button"
@@ -257,6 +264,7 @@ export default function CoachSessionsScreen() {
                 setAdding((a) => (a ? null : { key: 'new' }));
               }}
               data-testid="coach-sessions-add"
+              className={TAP}
               style={{ background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
             >
               {admin ? '+ Schedule a class' : '+ Add a class'}
@@ -356,6 +364,8 @@ export default function CoachSessionsScreen() {
             </Dialog>
           )}
 
+          {!admin && me.data && <ClassSettings me={me.data} />}
+
           {/* Past sessions (leaders only: an admin's own classes have no reports) */}
           {!ownAdmin && (
           <>
@@ -371,6 +381,7 @@ export default function CoachSessionsScreen() {
                   onClick={() => summaries.fetchNextPage()}
                   disabled={summaries.isFetchingNextPage}
                   data-testid="coach-sessions-more"
+                  className={TAP}
                   style={{ alignSelf: 'center', marginTop: 8, cursor: 'pointer', fontSize: 13.5, fontWeight: 700, color: dt.gold2, background: dt.goldChip, border: `1px solid ${dt.goldChipBorder}`, padding: '9px 16px', borderRadius: 8 }}
                 >
                   {summaries.isFetchingNextPage ? 'Loading…' : 'Show more sessions'}
@@ -421,10 +432,10 @@ function ClassCard({
           ● {recurrenceWord(cls.recurrence)}
         </div>
         <div style={{ display: 'flex', gap: 14 }}>
-          <button type="button" onClick={onEdit} data-testid="coach-class-edit" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: dt.gold, padding: 0 }}>
+          <button type="button" onClick={onEdit} data-testid="coach-class-edit" className={TAP} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: dt.gold, padding: 0 }}>
             Edit
           </button>
-          <button type="button" onClick={onRemove} data-testid="coach-class-remove" style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: dt.rust, padding: 0 }}>
+          <button type="button" onClick={onRemove} data-testid="coach-class-remove" className={TAP} style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 12.5, fontWeight: 600, color: dt.rust, padding: 0 }}>
             Remove
           </button>
         </div>
@@ -452,6 +463,7 @@ function ClassCard({
               <button
                 type="button"
                 data-testid="coach-class-recordings-copy"
+                className={TAP}
                 onClick={() => {
                   const url = cls.shareUrl ?? '';
                   navigator.clipboard
@@ -463,12 +475,13 @@ function ClassCard({
               >
                 Copy link
               </button>
-              <a href={cls.shareUrl} target="_blank" rel="noreferrer" style={{ ...linkButton(dt.gold), textDecoration: 'none' }}>
+              <a href={cls.shareUrl} target="_blank" rel="noreferrer" className={TAP} style={{ ...linkButton(dt.gold), textDecoration: 'none' }}>
                 Open
               </a>
               <button
                 type="button"
                 data-testid="coach-class-recordings-new"
+                className={TAP}
                 disabled={sharing}
                 onClick={() => {
                   if (window.confirm('Make a new recordings link? The current one stops working.')) onShare('new');
@@ -480,6 +493,7 @@ function ClassCard({
               <button
                 type="button"
                 data-testid="coach-class-recordings-off"
+                className={TAP}
                 disabled={sharing}
                 onClick={() => {
                   if (window.confirm('Turn off the recordings page? Its link stops working.')) onShare('off');
@@ -492,7 +506,7 @@ function ClassCard({
           ) : (
             <span style={{ display: 'inline-flex', gap: 12, alignItems: 'baseline', color: dt.textLight }}>
               Page off
-              <button type="button" data-testid="coach-class-recordings-on" disabled={sharing} onClick={() => onShare('new')} style={linkButton(dt.gold)}>
+              <button type="button" data-testid="coach-class-recordings-on" className={TAP} disabled={sharing} onClick={() => onShare('new')} style={linkButton(dt.gold)}>
                 Turn on
               </button>
             </span>
@@ -542,6 +556,7 @@ function ZoomMeetings({ meetings, onRecord }: { meetings: NotetakerMeeting[]; on
                 type="button"
                 onClick={() => onRecord(m)}
                 data-testid="coach-zoom-meeting-record"
+                className={TAP}
                 style={{ cursor: 'pointer', fontSize: 13, fontWeight: 700, color: dt.gold2, background: dt.goldChip, border: `1px solid ${dt.goldChipBorder}`, padding: '8px 14px', borderRadius: 8 }}
               >
                 Record this
@@ -611,14 +626,14 @@ function ClassForm({
       <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', color: dt.gold, marginBottom: 16 }}>{title}</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Field label="Class title">
-          <input value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. James — Saturday Morning Group" data-testid="coach-class-name" style={inputStyle(false)} />
+          <input value={draft.name} onChange={(e) => set('name', e.target.value)} placeholder="e.g. James — Saturday Morning Group" data-testid="coach-class-name" className={FIELD} style={inputStyle(false)} />
         </Field>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
           <Field label="First or next class date">
-            <input type="date" value={draft.classDate} onChange={(e) => set('classDate', e.target.value)} data-testid="coach-class-date" style={inputStyle(false)} />
+            <input type="date" value={draft.classDate} onChange={(e) => set('classDate', e.target.value)} data-testid="coach-class-date" className={FIELD} style={inputStyle(false)} />
           </Field>
           <Field label="Repeats">
-            <select value={draft.recurrence} onChange={(e) => set('recurrence', e.target.value as CoachClassRecurrence)} data-testid="coach-class-recurrence" style={inputStyle(false)}>
+            <select value={draft.recurrence} onChange={(e) => set('recurrence', e.target.value as CoachClassRecurrence)} data-testid="coach-class-recurrence" className={FIELD} style={inputStyle(false)}>
               {RECURRENCE_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -629,10 +644,10 @@ function ClassForm({
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(180px, 100%), 1fr))', gap: 14 }}>
           <Field label="Start time">
-            <input type="time" value={draft.startTime} onChange={(e) => set('startTime', e.target.value)} data-testid="coach-class-time" style={inputStyle(false)} />
+            <input type="time" value={draft.startTime} onChange={(e) => set('startTime', e.target.value)} data-testid="coach-class-time" className={FIELD} style={inputStyle(false)} />
           </Field>
           <Field label="Time zone">
-            <select value={draft.timeZone} onChange={(e) => set('timeZone', e.target.value)} data-testid="coach-class-zone" style={inputStyle(zoneMissing)}>
+            <select value={draft.timeZone} onChange={(e) => set('timeZone', e.target.value)} data-testid="coach-class-zone" className={FIELD} style={inputStyle(zoneMissing)}>
               <TimeZoneOptions keep={initial?.timeZone} empty={draft.timeZone === ''} />
             </select>
           </Field>
@@ -644,10 +659,10 @@ function ClassForm({
         )}
         {zoom === 'can-create' && (
           <div role="radiogroup" aria-label="Zoom meeting" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            <button type="button" role="radio" aria-checked={!makeMeeting} onClick={() => setMakeMeeting(false)} data-testid="coach-class-zoom-use-link" style={choiceStyle(!makeMeeting)}>
+            <button type="button" role="radio" aria-checked={!makeMeeting} onClick={() => setMakeMeeting(false)} data-testid="coach-class-zoom-use-link" className={TAP} style={choiceStyle(!makeMeeting)}>
               Use a meeting link I have
             </button>
-            <button type="button" role="radio" aria-checked={makeMeeting} onClick={() => setMakeMeeting(true)} data-testid="coach-class-zoom-create" style={choiceStyle(makeMeeting)}>
+            <button type="button" role="radio" aria-checked={makeMeeting} onClick={() => setMakeMeeting(true)} data-testid="coach-class-zoom-create" className={TAP} style={choiceStyle(makeMeeting)}>
               Create the Zoom meeting for me
             </button>
           </div>
@@ -660,7 +675,7 @@ function ClassForm({
           </p>
         ) : (
           <Field label="Meeting link">
-            <input value={draft.zoomLink} onChange={(e) => set('zoomLink', e.target.value)} placeholder="https://zoom.us/j/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-testid="coach-class-zoom" style={inputStyle(linkInvalid)} />
+            <input value={draft.zoomLink} onChange={(e) => set('zoomLink', e.target.value)} placeholder="https://zoom.us/j/…" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} data-testid="coach-class-zoom" className={FIELD} style={inputStyle(linkInvalid)} />
             {linkInvalid && <p style={{ margin: '6px 0 0', fontSize: 12, color: dt.rust }}>Enter a valid http(s) link.</p>}
             {hint && (
               <p data-testid="coach-class-link-hint" style={{ margin: '6px 0 0', fontSize: 12, color: dt.textMuted, lineHeight: 1.45 }}>
@@ -687,10 +702,10 @@ function ClassForm({
         <NotetakerSwitch on={draft.notetaker} onChange={(on) => set('notetaker', on)} />
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-        <button type="button" onClick={submit} disabled={!canSave} data-testid="coach-class-save" style={{ background: canSave ? dt.brightGold : dt.barTrack, color: canSave ? dt.textPrimary : dt.textLight, fontWeight: 700, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, border: 'none', cursor: canSave ? 'pointer' : 'default' }}>
+        <button type="button" onClick={submit} disabled={!canSave} data-testid="coach-class-save" className={TAP} style={{ background: canSave ? dt.brightGold : dt.barTrack, color: canSave ? dt.textPrimary : dt.textLight, fontWeight: 700, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, border: 'none', cursor: canSave ? 'pointer' : 'default' }}>
           {busy ? 'Saving…' : submitLabel}
         </button>
-        <button type="button" onClick={onCancel} data-testid="coach-class-cancel" style={{ border: `1px solid ${dt.inputBorder}`, color: dt.textMuted, fontWeight: 600, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, background: 'transparent', cursor: 'pointer' }}>
+        <button type="button" onClick={onCancel} data-testid="coach-class-cancel" className={TAP} style={{ border: `1px solid ${dt.inputBorder}`, color: dt.textMuted, fontWeight: 600, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, background: 'transparent', cursor: 'pointer' }}>
           Cancel
         </button>
       </div>
@@ -707,6 +722,7 @@ function NotetakerSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean
       aria-checked={on}
       onClick={() => onChange(!on)}
       data-testid="coach-class-notetaker"
+      className={TAP}
       style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: dt.sans, fontSize: 14, color: dt.textPrimary, textAlign: 'left' }}
     >
       <span aria-hidden style={{ position: 'relative', flex: 'none', width: 36, height: 20, borderRadius: 99, background: on ? dt.brightGold : dt.barTrack, transition: 'background .15s' }}>
@@ -721,27 +737,44 @@ function NotetakerSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean
 
 function PastSessionRow({ report, onView }: { report: CoachReportSummary; onView: () => void }) {
   const { rubric } = useRubric();
+  const phone = usePhone();
   const band = statusBand(
     report.status ?? '',
     (rubric?.statusBands ?? []).map((b) => b.label),
   );
+  // A phone stacks the row into a small card: date and status, the session,
+  // then its score beside the button.
+  const area = (name: string): React.CSSProperties => (phone ? { gridArea: name } : {});
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '76px 1fr 108px 118px 128px', gap: 16, alignItems: 'center', padding: '15px 18px', border: `1px solid ${dt.border2}`, borderRadius: 12, background: dt.innerBg }}>
-      <div style={{ fontSize: 13, color: dt.textLight, fontWeight: 600 }}>{shortDate(report.date)}</div>
-      <div style={{ minWidth: 0 }}>
+    <div
+      data-testid="coach-past-session"
+      data-layout={phone ? 'stacked' : 'row'}
+      style={{
+        display: 'grid',
+        alignItems: 'center',
+        ...(phone
+          ? { gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateAreas: '"date band" "title title" "score view"', gap: '8px 12px', padding: '14px 14px' }
+          : { gridTemplateColumns: '76px 1fr 108px 118px 128px', gap: 16, padding: '15px 18px' }),
+        border: `1px solid ${dt.border2}`,
+        borderRadius: 12,
+        background: dt.innerBg,
+      }}
+    >
+      <div style={{ fontSize: 13, color: dt.textLight, fontWeight: 600, ...area('date') }}>{shortDate(report.date)}</div>
+      <div style={{ minWidth: 0, ...area('title') }}>
         <span style={{ fontWeight: 600, fontSize: 15 }}>{report.session}</span>
         {report.topic && <span style={{ fontSize: 13, color: dt.textLighter }}> · {report.topic}</span>}
         <div>
           <PipelineCopyTag reportId={report.id} held={report.held} />
         </div>
       </div>
-      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.04em', padding: '5px 9px', borderRadius: 6, textAlign: 'center', color: band.c, background: band.bg }}>
+      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.04em', padding: '5px 9px', borderRadius: 6, textAlign: 'center', color: band.c, background: band.bg, ...area('band') }}>
         {band.label}
       </div>
-      <div style={{ textAlign: 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+      <div style={{ textAlign: phone ? 'left' : 'right', fontWeight: 700, fontVariantNumeric: 'tabular-nums', ...area('score') }}>
         {report.score === undefined ? '–' : `${Math.round(report.score)}/100 · ${letterGrade(report.score)}`}
       </div>
-      <button type="button" onClick={onView} data-testid="coach-view-report" style={{ justifySelf: 'end', cursor: 'pointer', fontSize: 13, fontWeight: 700, color: dt.gold2, background: dt.goldChip, border: `1px solid ${dt.goldChipBorder}`, padding: '8px 14px', borderRadius: 8 }}>
+      <button type="button" onClick={onView} data-testid="coach-view-report" className={TAP} style={{ justifySelf: 'end', ...area('view'), cursor: 'pointer', fontSize: 13, fontWeight: 700, color: dt.gold2, background: dt.goldChip, border: `1px solid ${dt.goldChipBorder}`, padding: '8px 14px', borderRadius: 8 }}>
         View report →
       </button>
     </div>

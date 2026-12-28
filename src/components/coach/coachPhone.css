@@ -1,0 +1,38 @@
+/*
+ * Phone-only touches for the coaching portal, used through coachPhone.ts.
+ * Desktop keeps its look: every rule sits under the portal's phone breakpoint
+ * (PHONE in coachPhone.ts; keep the two in step).
+ */
+@media (max-width: 640px) {
+  /* A small text button or link grows to a 44 px tap target. */
+  .coach-tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  a.coach-tap {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* iOS zooms the page into any field under 16 px when it takes focus, in
+     Safari and in the app's WebView alike. The inline style sets the size, so
+     this one has to win over it. */
+  .coach-field {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* A whole panel of small controls (the report review): every button is a
+     44 px tap target and every text field keeps 16 px. */
+  .coach-tap-all button {
+    min-height: 44px;
+  }
+
+  .coach-tap-all input:not([type='checkbox']):not([type='radio']),
+  .coach-tap-all textarea,
+  .coach-tap-all select {
+    font-size: 16px !important;
+  }
+}

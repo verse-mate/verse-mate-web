@@ -3,6 +3,7 @@ import { useCallback, useRef, useState, type SyntheticEvent } from 'react';
 import { vmTokens } from '@/styles/themeStyles';
 import { mintRecordingUrl } from '@/services/coachService';
 import { REPLAY_BLOCK_CLASS } from '@/lib/analyticsPrivacy';
+import { TAP } from './coachPhone';
 
 const SPENT_REMINTS_WITHOUT_PROGRESS = 3;
 
@@ -140,7 +141,7 @@ export default function RetainedRecording({
         href={attached}
         target="_blank"
         rel="noopener noreferrer"
-        className={REPLAY_BLOCK_CLASS}
+        className={`${REPLAY_BLOCK_CLASS} ${TAP}`}
         data-testid={`coach-recording-attached-${reportId}`}
         style={{ fontSize: 14, fontWeight: 600, color: vmTokens.gold }}
       >
@@ -179,6 +180,7 @@ export default function RetainedRecording({
       onClick={start}
       disabled={state === 'loading'}
       data-testid={`coach-recording-play-${reportId}`}
+      className={TAP}
       style={{
         display: 'inline-flex',
         alignItems: 'center',

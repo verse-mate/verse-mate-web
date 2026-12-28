@@ -2,8 +2,9 @@
  * Sessions (/coach/sessions) as the notetaker's schedule: the class form's
  * time, zone and notetaker switch, editing a class, the "Connect your Zoom
  * account" card (connect, the return from Zoom, disconnect), the leader's Zoom
- * meetings, what the bot did for each class, and an admin scheduling for a
- * leader on the drill-in.
+ * meetings, what the bot did for each class, Class settings (church and Bible
+ * coach, moved here from the old Coach Settings page), and an admin scheduling
+ * for a leader on the drill-in.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -36,6 +37,8 @@ vi.mock('@/services/coachService', async (importOriginal) => {
     deleteAdminCoachClass: vi.fn(),
     setClassShareLink: vi.fn(),
     setAdminClassShareLink: vi.fn(),
+    saveCoachAffiliatedChurch: vi.fn(),
+    saveCoachBibleCoach: vi.fn(),
   };
 });
 
@@ -707,5 +710,49 @@ describe('Sessions, admin drill-in', () => {
     expect(coachService.fetchNotetakerStatus).not.toHaveBeenCalled();
     expect(coachService.fetchNotetakerMeetings).not.toHaveBeenCalled();
     expect(screen.queryByTestId('coach-notetaker-connect')).toBeNull();
+  });
+});
+
+describe('Sessions, Class settings', () => {
+  it("keeps the leader's church and Bible coach under the classes, and saves each", async () => {
+    vi.mocked(coachService.fetchCoachMe).mockResolvedValue({ ...me, affiliatedChurch: 'Austin Ridge Church' });
+    vi.mocked(coachService.saveCoachAffiliatedChurch).mockResolvedValue('Riverbend Church');
+    vi.mocked(coachService.saveCoachBibleCoach).mockResolvedValue('Bryan Bailey');
+    renderAt('/coach/sessions');
+
+    const settings = await screen.findByTestId('coach-class-settings');
+    expect(within(settings).getByRole('heading', { name: 'Class settings' })).toBeInTheDocument();
+    const church = within(settings).getByLabelText('Affiliated church');
+    expect(church).toHaveValue('Austin Ridge Church');
+    // An empty stored coach falls back to the default.
+    const coach = within(settings).getByLabelText('Your Bible coach');
+    expect(coach).toHaveValue('Bryan Bailey');
+
+    expect(within(settings).getByTestId('coach-church-save')).toBeDisabled();
+    fireEvent.change(church, { target: { value: '  Riverbend Church ' } });
+    fireEvent.click(within(settings).getByTestId('coach-church-save'));
+    await waitFor(() => expect(coachService.saveCoachAffiliatedChurch).toHaveBeenCalledWith('Riverbend Church'));
+
+    fireEvent.change(coach, { target: { value: 'Bryan Bailey' } });
+    await waitFor(() => expect(coachService.saveCoachBibleCoach).toHaveBeenCalledWith('Bryan Bailey'));
+  });
+
+  it('shows them on an admin\'s own classes too', async () => {
+    vi.mocked(coachService.fetchCoachMe).mockResolvedValue({ ...me, isCoach: false, isAdmin: true, profile: null });
+    renderAt('/coach/sessions');
+    expect(await screen.findByTestId('coach-class-settings')).toBeInTheDocument();
+  });
+
+  it("leaves them out of an admin's drill-in: they are the leader's own", async () => {
+    renderAt('/coach/leader/avery/sessions');
+    await screen.findByText('Saturday — Acts');
+    expect(screen.queryByTestId('coach-class-settings')).toBeNull();
+  });
+
+  it('scrolls to them when the address asks for them, as an old /coach/settings link does', async () => {
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    renderAt('/coach/sessions#class-settings');
+    const settings = await screen.findByTestId('coach-class-settings');
+    await waitFor(() => expect(scroll.mock.contexts).toContain(settings));
   });
 });

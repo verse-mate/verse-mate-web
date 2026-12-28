@@ -1519,6 +1519,18 @@ export async function useCoachApi(page: Page, opts: CoachApiOptions = {}) {
 
 }
 
+/**
+ * Picks an entry of the admin's nav, opening its Menu first where the window
+ * is narrow enough to fold it (under 900 px: the mobile project).
+ */
+export async function pickOversightNav(page: Page, key: 'dashboard' | 'trends' | 'schedule' | 'my-classes') {
+  const menu = page.getByTestId('oversight-menu-button');
+  const item = page.getByTestId(`oversight-nav-${key}`);
+  await expect(menu.or(item).first()).toBeVisible();
+  if (await menu.isVisible()) await menu.click();
+  await item.click();
+}
+
 export async function capture(page: Page, testInfo: TestInfo, name: string, focus?: Locator) {
   const dir = process.env.E2E_CAPTURE_DIR;
   if (!dir) return;

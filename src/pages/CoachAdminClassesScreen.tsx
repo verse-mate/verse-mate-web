@@ -23,6 +23,7 @@ import { vmTokens } from '@/styles/themeStyles';
 import { useAdminClasses, useAdminCoaches, useNotetakerActivity, useNotetakerZoom, coachKeys, coachState } from '@/hooks/useCoach';
 import { CoachCard, CoachStateBoundary, SectionLabel } from '@/components/coach/CoachUi';
 import { ClassForm, ClassRow } from '@/components/coach/ClassSchedule';
+import { TAP } from '@/components/coach/coachPhone';
 import { classDraft, classWhen, notetakerState, type ClassDraft } from '@/lib/coachClassSchedule';
 import {
   createAdminCoachClass,
@@ -216,6 +217,7 @@ export default function CoachAdminClassesScreen() {
               <button
                 type="button"
                 data-testid="coach-admin-schedule"
+                className={TAP}
                 onClick={() => openSchedule({ key: 'new', leader: '', draft: classDraft() })}
                 style={dashedBtnStyle}
               >
@@ -392,6 +394,7 @@ function ZoomAccounts({
                         <button
                           type="button"
                           data-testid="coach-admin-zoom-record"
+                          className={TAP}
                           onClick={() => onRecord(m)}
                           style={recordBtnStyle}
                         >

@@ -2,7 +2,9 @@
  * Outer chrome for the Bible-Leader Coaching dashboard (Home / Sessions /
  * Trends): the page background, the centered white card with its soft shadow,
  * and the single top nav — VerseMate wordmark + "COACHING" label on the left,
- * Home · Sessions · Trends links + profile avatar on the right.
+ * Home · Sessions · Trends links + the account's avatar on the right. On a
+ * phone the avatar joins the wordmark's row and the links get a row of their
+ * own, each a full tap target.
  *
  * Recreated from the design handoff with its fixed warm palette (see
  * dashboardTheme). The three leader screens each wrap their body in this shell
@@ -14,8 +16,10 @@ import { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { GraduationCap } from 'lucide-react';
 import { useApp } from '@/contexts/AppContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { CoachAuthError, type CoachAuthReason } from '@/services/coachService';
 import { dt } from './dashboardTheme';
+import { NARROW, TAP, usePhone } from './coachPhone';
 import ConfirmEmailGate from './ConfirmEmailGate';
 import { useCoachMe, useEmailCheck } from '@/hooks/useCoach';
 import { useLearningOpen } from '@/hooks/useCoachLearning';
@@ -124,8 +128,8 @@ function AdminContextBar({ coachId, leaderName }: { coachId: string; leaderName?
 }
 
 function TopBar({ active, coachId }: { active: Page; coachId?: string }) {
-  const navigate = useNavigate();
   const { state } = useApp();
+  const phone = usePhone();
   const base = basePathFor(coachId);
   const learningOpen = useLearningOpen({ enabled: !coachId });
   const meQuery = useCoachMe();
@@ -156,40 +160,109 @@ function TopBar({ active, coachId }: { active: Page; coachId?: string }) {
     return (a + b || (state.userEmail || '?')[0] || '?').toUpperCase();
   })();
 
+  // Who is signed in, nothing more: the account's settings are the app's.
+  const avatar = state.isSignedIn ? (
+    <span
+      aria-hidden
+      data-testid="coach-profile-avatar"
+      style={{
+        flex: 'none',
+        width: 34,
+        height: 34,
+        borderRadius: '50%',
+        background: '#E8E8E6',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontWeight: 700,
+        color: dt.gold2,
+        fontSize: 13,
+        overflow: 'hidden',
+      }}
+    >
+      {state.userAvatarUrl ? (
+        <img src={state.userAvatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+      ) : (
+        initials
+      )}
+    </span>
+  ) : null;
+
   return (
     <div
       style={{
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        gap: 16,
+        gap: phone ? '6px 16px' : 16,
         flexWrap: 'wrap',
-        paddingBottom: 26,
+        paddingBottom: phone ? 10 : 26,
         borderBottom: `1px solid ${dt.border2}`,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-        <div
-          style={{
-            width: 30,
-            height: 30,
-            borderRadius: 8,
-            background: dt.darkBg,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: dt.goldChip,
-            fontFamily: dt.serif,
-            fontWeight: 600,
-            fontSize: 17,
-          }}
-          aria-hidden
-        >
-          V
-        </div>
-        <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600, letterSpacing: '-.01em' }}>
-          VerseMate
-        </span>
+      <CoachBrand />
+      {phone && avatar}
+
+      <nav
+        aria-label="Coaching"
+        data-testid="coach-nav"
+        data-layout={phone ? 'own-row' : 'inline'}
+        style={
+          phone
+            ? { order: 3, width: '100%', display: 'flex', flexWrap: 'wrap', columnGap: 22, fontSize: 14, fontWeight: 500 }
+            : { display: 'flex', alignItems: 'center', gap: 22, fontSize: 14, fontWeight: 500 }
+        }
+      >
+        {NAV.map((n) => (
+          <NavLink
+            key={n.page}
+            to={n.to}
+            end={n.page === 'home'}
+            data-testid={`coach-nav-${n.page}`}
+            className={TAP}
+            style={{
+              color: active === n.page ? dt.textPrimary : dt.textMuted,
+              textDecoration: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            {n.label}
+          </NavLink>
+        ))}
+        {!phone && avatar}
+      </nav>
+    </div>
+  );
+}
+
+/** The VerseMate wordmark + "COACHING" label every coaching top bar opens
+ *  with. A narrow phone keeps the wordmark only, as learning/ui's TopBar does. */
+export function CoachBrand() {
+  const narrow = useMediaQuery(NARROW);
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+      <div
+        style={{
+          width: 30,
+          height: 30,
+          borderRadius: 8,
+          background: dt.darkBg,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: dt.goldChip,
+          fontFamily: dt.serif,
+          fontWeight: 600,
+          fontSize: 17,
+        }}
+        aria-hidden
+      >
+        V
+      </div>
+      <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600, letterSpacing: '-.01em' }}>
+        VerseMate
+      </span>
+      {!narrow && (
         <span
           style={{
             fontSize: 12,
@@ -202,56 +275,7 @@ function TopBar({ active, coachId }: { active: Page; coachId?: string }) {
         >
           COACHING
         </span>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 22, fontSize: 14, fontWeight: 500 }}>
-        {NAV.map((n) => (
-          <NavLink
-            key={n.page}
-            to={n.to}
-            end={n.page === 'home'}
-            data-testid={`coach-nav-${n.page}`}
-            style={{
-              color: active === n.page ? dt.textPrimary : dt.textMuted,
-              textDecoration: 'none',
-              cursor: 'pointer',
-            }}
-          >
-            {n.label}
-          </NavLink>
-        ))}
-        {state.isSignedIn && (
-          <button
-            type="button"
-            onClick={() => navigate('/coach/settings')}
-            aria-label="Open coach settings"
-            title="Coach settings"
-            data-testid="coach-profile-avatar"
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: '50%',
-              background: '#E8E8E6',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              color: dt.gold2,
-              fontSize: 13,
-              border: 'none',
-              cursor: 'pointer',
-              overflow: 'hidden',
-              padding: 0,
-            }}
-          >
-            {state.userAvatarUrl ? (
-              <img src={state.userAvatarUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-            ) : (
-              initials
-            )}
-          </button>
-        )}
-      </div>
+      )}
     </div>
   );
 }

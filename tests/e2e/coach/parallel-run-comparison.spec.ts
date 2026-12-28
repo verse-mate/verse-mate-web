@@ -59,8 +59,8 @@ const COMPARISON = {
 };
 
 async function openComparison(page: Page) {
-  await page.goto('/coach');
-  await page.getByTestId('oversight-nav-parallel-run').click();
+  // Out of the nav for now; its address still opens it.
+  await page.goto('/coach?view=parallel-run');
 }
 
 test.describe('The parallel-run comparison', () => {
