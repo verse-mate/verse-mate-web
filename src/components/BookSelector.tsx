@@ -56,6 +56,8 @@ interface Props {
    * chapter lists its verses.
    */
   onPickVerse?: (verse: PickedVerse) => void;
+  /** Pick mode: a short note beside a verse in a chapter's list. */
+  pickNote?: (verse: PickedVerse) => string | undefined;
   /**
    * Forces the modal to open on a specific tab, overriding the route-derived
    * default below. Callers that already know the section they belong to (a
@@ -118,7 +120,7 @@ const TOPIC_CATEGORIES: { key: TopicCategory; label: string }[] = [
  * Figma reference: frames 5172:3418 (OT), 5172:7984 (NT), and the Topics layout in frame 5895:4982.
  * Overlayed on top of Reading via a modal-full-screen pattern.
  */
-export default function BookSelector({ onClose, onSelect, onPickVerse, initialTab, initialQuery, compact }: Props) {
+export default function BookSelector({ onClose, onSelect, onPickVerse, pickNote, initialTab, initialQuery, compact }: Props) {
   // Header top padding: full-screen honors the notch inset (min 48px); the
   // compact modal drops it to 4px since there's no status bar to clear.
   const headerPadTop = compact ? 4 : 'max(env(safe-area-inset-top, 0px), 16px)';
@@ -545,15 +547,8 @@ export default function BookSelector({ onClose, onSelect, onPickVerse, initialTa
               book={selectedBookObj.name}
               chapter={pickChapter}
               version={state.version}
-              onPick={verse =>
-                onPickVerse({
-                  bookId: selectedBookObj.bookId,
-                  book: selectedBookObj.name,
-                  chapter: pickChapter,
-                  verseStart: verse,
-                  verseEnd: verse,
-                })
-              }
+              onPick={onPickVerse}
+              noteFor={pickNote}
             />
           ) : (
             <>

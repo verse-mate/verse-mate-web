@@ -58,9 +58,10 @@ async function placeTiles(page: Page, verse: string) {
 test('a verse added from Verse Insight is practiced from the menu, with a count per step', async ({ page }) => {
   await addFirstVerse(page);
   await openMyVerses(page);
-  await expect(page.getByTestId('memorize-item')).toHaveCount(1);
-  await expect(page.getByTestId('memorize-item')).toContainText('Genesis 1:1');
-  await page.getByTestId('memorize-item').click();
+  await expect(page.getByTestId('memorize-up-next')).toContainText('Genesis 1:1');
+  // Shown once: the verse up next is not listed again below.
+  await expect(page.getByTestId('memorize-item')).toHaveCount(0);
+  await page.getByTestId('memorize-up-next').getByRole('button').click();
 
   const verse = (await page.getByTestId('memorize-verse').locator('.mz-verse').innerText()).trim();
   await expect(page.getByTestId('memorize-count-blanks')).toHaveText('Right 0 times');
@@ -103,7 +104,7 @@ test('a verse added from Verse Insight is practiced from the menu, with a count 
 test('leaving a step partway keeps the place', async ({ page }) => {
   await addFirstVerse(page);
   await openMyVerses(page);
-  await page.getByTestId('memorize-item').click();
+  await page.getByTestId('memorize-up-next').getByRole('button').click();
   const verse = (await page.getByTestId('memorize-verse').locator('.mz-verse').innerText()).trim();
   await page.getByRole('button', { name: 'Start: Fill the blanks' }).click();
   const [first, ...rest] = await hiddenWords(page, verse);
@@ -111,7 +112,7 @@ test('leaving a step partway keeps the place', async ({ page }) => {
 
   await page.goto('/bible/genesis/1');
   await openMyVerses(page);
-  await page.getByTestId('memorize-item').click();
+  await page.getByTestId('memorize-up-next').getByRole('button').click();
   await page.getByRole('button', { name: 'Continue: Fill the blanks' }).click();
   expect(await hiddenWords(page, verse)).toEqual(rest);
 });
@@ -121,11 +122,12 @@ test('a verse is added from the top 100', async ({ page }) => {
   await openFromMenu(page);
   const first = page.getByTestId('memorize-popular').first();
   await expect(first).toContainText('John 3:16');
-  await first.getByRole('button', { name: 'Memorize John 3:16' }).click();
-  await expect(first.getByRole('button', { name: /is on your list/ })).toBeVisible();
+  // Anywhere on the card adds the verse.
+  await first.getByText('John 3:16').click();
+  await expect(first).toHaveAccessibleName(/is on your list/);
   await page.getByTestId('memorize-tab-mine').click();
   await expect(page.getByTestId('memorize-up-next')).toContainText('John 3:16');
-  await page.getByTestId('memorize-item').click();
+  await page.getByTestId('memorize-up-next').getByRole('button').click();
   await expect(page.getByTestId('memorize-verse')).toContainText('John 3:16');
 });
 
@@ -140,4 +142,21 @@ test('Pick from the Bible opens the search, and the chosen verse is added and op
   await page.getByTestId('pick-verse-16').click();
   await expect(page.getByTestId('memorize-verse')).toContainText('John 3:16');
   await expect(page.getByTestId('books-search-input')).toHaveCount(0);
+
+  // The explanation opens over Memorize, and closing it comes back to the verse.
+  await page.getByTestId('memorize-explain').click();
+  const insight = page.getByRole('dialog', { name: 'Verse Insight' });
+  await expect(insight).toContainText('John 3:16');
+  await insight.getByRole('button', { name: 'Close' }).click();
+  await expect(insight).toHaveCount(0);
+  await expect(page.getByTestId('memorize-verse')).toContainText('John 3:16');
+
+  // Verses can be added on either side, and taken off again without losing the card.
+  await page.getByTestId('memorize-add-previous-verse').click();
+  await expect(page.getByTestId('memorize-verse')).toContainText('John 3:15-16');
+  await page.getByTestId('memorize-add-next-verse').click();
+  await expect(page.getByTestId('memorize-verse')).toContainText('John 3:15-17');
+  await page.getByRole('button', { name: 'Remove verses 15 and 17' }).click();
+  await page.getByRole('button', { name: 'Remove', exact: true }).click();
+  await expect(page.getByTestId('memorize-verse').getByRole('heading', { name: 'John 3:16', exact: true })).toBeVisible();
 });

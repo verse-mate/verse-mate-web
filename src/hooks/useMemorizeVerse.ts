@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { useOpenMemorize } from '@/contexts/MemorizeNavContext';
 import { useMemorize } from '@/hooks/useMemorize';
-import { covers } from '@/lib/memorize/progress';
+import { findSaved, isMemorized } from '@/lib/memorize/progress';
 import { fetchPassageText } from '@/services/bibleService';
 
 interface Verse {
@@ -22,7 +22,7 @@ export function useMemorizeVerse({ bookId, book, chapter, verse, version, onOpen
   const { items, add } = useMemorize();
   const openMemorize = useOpenMemorize();
   const ref = { version, bookId, book, chapter, verseStart: verse, verseEnd: verse };
-  const listed = items.find(item => covers(item, ref));
+  const listed = findSaved(items, ref);
 
   const onClick = async () => {
     if (listed) {
@@ -38,5 +38,6 @@ export function useMemorizeVerse({ bookId, book, chapter, verse, version, onOpen
     add(ref, text, 'reader');
   };
 
-  return { listed: !!listed, label: listed ? 'Practice' : 'Memorize', onClick };
+  const memorized = !!listed && isMemorized(listed);
+  return { memorized, label: memorized ? 'Learned' : listed ? 'Practice' : 'Memorize', onClick };
 }

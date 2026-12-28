@@ -500,6 +500,8 @@
     max-width: 480px;
     margin: 0 auto;
   }
+  /* Opened from Memorize, which has the side panel to itself. */
+  .memorize-root .verse-insight-sheet { right: 0 !important; }
   .verse-actions-sheet {
     left: 0 !important;
     right: calc(100% - var(--reading-pct, 65%)) !important;

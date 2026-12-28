@@ -77,6 +77,12 @@ describe('the Memorize button', () => {
     expect(readItems('guest')).toHaveLength(1);
   });
 
+  it('says so once the verse is memorized', () => {
+    put({ step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2999-01-01' });
+    open('/read', button());
+    expect(screen.getByTestId('memorize-button')).toHaveTextContent('Learned');
+  });
+
   it('says so when the verse cannot be loaded, and adds nothing', async () => {
     passage.mockResolvedValue(null);
     open('/read', button());
@@ -191,8 +197,7 @@ describe('the list', () => {
     expect(screen.getAllByTestId('memorize-popular')).toHaveLength(10);
     const first = screen.getAllByTestId('memorize-popular')[0];
     expect(first).toHaveTextContent('John 3:16');
-    fireEvent.click(first.querySelector('button')!);
-    await waitFor(() => expect(first.querySelector('.mz-verse')).toHaveTextContent(TEXT));
+    await waitFor(() => expect(first).toHaveTextContent(TEXT));
 
     fireEvent.click(screen.getByRole('button', { name: 'Memorize John 3:16' }));
     await screen.findByText('1 on your list');
@@ -201,7 +206,8 @@ describe('the list', () => {
     expect(screen.getAllByTestId('memorize-popular')).toHaveLength(30);
 
     fireEvent.click(screen.getByTestId('memorize-tab-mine'));
-    expect(screen.getByTestId('memorize-item')).toHaveTextContent('John 3:16');
+    expect(screen.getByTestId('memorize-up-next')).toHaveTextContent('John 3:16');
+    expect(screen.queryByTestId('memorize-item')).toBeNull();
   });
 
   it('says so when a top 100 verse cannot be loaded, and adds nothing', async () => {
@@ -216,7 +222,7 @@ describe('the list', () => {
   it('keeps a long list short until asked', () => {
     act(() =>
       changeItems('guest', () => [
-        ...Array.from({ length: 5 }, (_, i) => ({ ...newItem({ ...PSALM, verseStart: i + 1, verseEnd: i + 1 }, TEXT), id: `l${i}` })),
+        ...Array.from({ length: 6 }, (_, i) => ({ ...newItem({ ...PSALM, verseStart: i + 1, verseEnd: i + 1 }, TEXT), id: `l${i}` })),
         ...Array.from({ length: 20 }, (_, i) => ({
           ...newItem({ ...PSALM, verseStart: i + 50, verseEnd: i + 50 }, TEXT),
           id: `m${i}`, step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2999-01-01',
@@ -225,23 +231,42 @@ describe('the list', () => {
     );
     open('/memorize');
     fireEvent.click(screen.getByTestId('memorize-tab-mine'));
-    // Five is one more than the limit, which is not worth a button.
+    // One of the six is up next. Five is one more than the limit, which is not worth a button.
     expect(screen.getAllByTestId('memorize-item')).toHaveLength(5 + 3);
     fireEvent.click(screen.getByText('Show all 20'));
     expect(screen.getAllByTestId('memorize-item')).toHaveLength(25);
   });
 
-  it('grows a new verse into a passage, up to three', async () => {
+  it('grows a new verse on either side, up to three, and takes off only what was added', async () => {
+    passage.mockImplementation((_id, _book, _chapter, start, end) => Promise.resolve(`verses ${start} to ${end}.`));
     put({ text: 'As for God, his way is perfect,' });
-    passage.mockResolvedValue('and more.');
     open('/memorize/v');
     expect(screen.getByTestId('memorize-add-next-verse')).toHaveTextContent('This stops mid-sentence. Add verse 12');
+    expect(screen.queryByText(/^Remove verse/)).toBeNull();
     fireEvent.click(screen.getByTestId('memorize-add-next-verse'));
     await screen.findByText('Psalms 119:11-12');
-    fireEvent.click(screen.getByTestId('memorize-add-next-verse'));
-    await screen.findByText('Psalms 119:11-13');
+    fireEvent.click(screen.getByTestId('memorize-add-previous-verse'));
+    await screen.findByText('Psalms 119:10-12');
+    expect(saved().text).toBe('verses 10 to 12.');
     expect(screen.queryByTestId('memorize-add-next-verse')).toBeNull();
-    expect(saved().text).toBe('As for God, his way is perfect, and more. and more.');
+    expect(screen.queryByTestId('memorize-add-previous-verse')).toBeNull();
+
+    fireEvent.click(screen.getByTestId('memorize-remove-last-verse'));
+    await screen.findByText('Psalms 119:10-11');
+    fireEvent.click(screen.getByTestId('memorize-remove-first-verse'));
+    await screen.findByText('Psalms 119:11');
+    expect(screen.queryByTestId('memorize-remove-first-verse')).toBeNull();
+  });
+
+  it('keeps the card and its progress when added verses are removed from the bin', async () => {
+    put({ main: [11, 11], verseStart: 10, verseEnd: 12, step: 1, right: { blanks: 2, rebuild: 0, letters: 0, write: 0 } });
+    open('/memorize/v');
+    fireEvent.click(screen.getByRole('button', { name: 'Remove verses 10 and 12' }));
+    expect(await screen.findByText('Psalms 119:11 stays on your list.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await screen.findByText('Psalms 119:11');
+    expect(saved()).toMatchObject({ verseStart: 11, verseEnd: 11, step: 1, right: { blanks: 2 } });
+    expect(screen.queryByTestId('memorize-add-next-verse')).toBeNull();
   });
 
   it('opens on Add a verse, and comes back from a verse to the tab it was opened from', () => {
@@ -249,9 +274,9 @@ describe('the list', () => {
     open('/memorize');
     expect(screen.getByTestId('memorize-top-100')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('memorize-tab-mine'));
-    fireEvent.click(screen.getByTestId('memorize-item'));
+    fireEvent.click(screen.getByText('Start'));
     fireEvent.click(screen.getByTestId('memorize-back-button'));
-    expect(screen.getByTestId('memorize-item')).toBeInTheDocument();
+    expect(screen.getByTestId('memorize-up-next')).toBeInTheDocument();
   });
 
   it('offers the next step, and asks nothing of a memorized verse until it is due', () => {
@@ -269,6 +294,50 @@ describe('the list', () => {
     put({ step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2020-01-02' });
     fireEvent.click(screen.getByTestId('memorize-continue'));
     expect(screen.queryByTestId('memorize-verse')).toBeNull();
+  });
+
+  const MEMORIZED = { step: 4, memorizedAt: '2020-01-01T00:00:00.000Z', nextRefresh: '2999-01-01' };
+  const JOHN = { ...PSALM, bookId: 43, book: 'John', chapter: 3, verseStart: 16, verseEnd: 16 };
+
+  it('shows a memorized verse as done wherever it is offered, in any English Bible', async () => {
+    act(() => changeItems('guest', () => [{ ...newItem({ ...JOHN, version: 'ASV' }, TEXT), id: 'j', ...MEMORIZED }]));
+    open('/memorize');
+    expect(await screen.findByRole('button', { name: 'John 3:16 is memorized. Open it' })).toBeInTheDocument();
+    expect(screen.getByTestId('memorize-saved-note')).toHaveTextContent('Memorized');
+    expect(screen.queryByRole('button', { name: 'Memorize John 3:16' })).toBeNull();
+    fireEvent.click(screen.getByTestId('memorize-tab-mine'));
+    expect(screen.queryByTestId('memorize-up-next')).toBeNull();
+    expect(screen.getByTestId('memorize-section-memorized')).toHaveTextContent('Memorized · Refresh');
+  });
+
+  it('does not repeat the Verse of the Day in the top 100', async () => {
+    verseOfTheDay.mockResolvedValue({ version: 'KJV', bookId: 43, chapter: 3, verseStart: 16, verseEnd: 16, text: TEXT });
+    open('/memorize');
+    await screen.findByTestId('memorize-verse-of-the-day');
+    expect(screen.getAllByText('John 3:16')).toHaveLength(1);
+  });
+
+  it('folds a verse nobody has practiced into a passage that takes it in, and keeps a practiced one', async () => {
+    const at = (verse: number, id: string, changes = {}) =>
+      ({ ...newItem({ ...PSALM, verseStart: verse, verseEnd: verse }, TEXT), id, ...changes });
+    act(() => changeItems('guest', () => [at(11, 'v'), at(12, 'new'), at(13, 'done', MEMORIZED)]));
+    open('/memorize/v');
+    fireEvent.click(screen.getByTestId('memorize-add-next-verse'));
+    await screen.findByText('Psalms 119:11-12');
+    expect(readItems('guest').map(i => i.id)).toEqual(['v', 'done']);
+    fireEvent.click(screen.getByTestId('memorize-add-next-verse'));
+    await screen.findByText('Psalms 119:11-13');
+    expect(readItems('guest').map(i => i.id)).toEqual(['v', 'done']);
+  });
+
+  it('opens the explanation over the verse, and closing it stays there', async () => {
+    put();
+    open('/memorize/v');
+    fireEvent.click(screen.getByTestId('memorize-explain'));
+    expect(await screen.findByText('Verse Insight')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('Verse Insight')).toBeNull();
+    expect(screen.getByTestId('memorize-verse')).toHaveTextContent('Psalms 119:11');
   });
 
   it('removes a verse after asking', async () => {
