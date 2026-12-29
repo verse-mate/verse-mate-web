@@ -20,6 +20,8 @@ vi.mock('@/services/bibleService', async (importOriginal) => {
     getRecentBooks: vi.fn().mockReturnValue([]),
     fetchLocalizedBookNames: vi.fn().mockResolvedValue({}),
     searchVerses: vi.fn(),
+    findOriginalWords: vi.fn().mockResolvedValue([]),
+    searchOriginalWordVerses: vi.fn(),
   };
 });
 
@@ -33,6 +35,35 @@ vi.mock('@/services/jesusService', async (importOriginal) => {
 });
 
 const searchVerses = vi.mocked(bibleService.searchVerses);
+const findOriginalWords = vi.mocked(bibleService.findOriginalWords);
+const searchOriginalWordVerses = vi.mocked(bibleService.searchOriginalWordVerses);
+
+const AGAPE: bibleService.OriginalWord = {
+  strongs: 'G0026',
+  lemma: 'ἀγάπη',
+  translit: 'agapē',
+  gloss: 'love',
+  kjvWords: ['love', 'charity'],
+  language: 'greek',
+  verseCount: 106,
+};
+
+const AGAPE_VERSES: VerseSearchResponse = {
+  results: [
+    {
+      match: 'words',
+      bookId: 40,
+      bookName: 'Matthew',
+      chapter: 24,
+      verse: 12,
+      text: 'most people’s love will grow cold.',
+      highlights: [],
+    },
+  ],
+  nextCursor: null,
+  totals: { exact: 0, words: 106 },
+  books: null,
+};
 
 const EAST_AND_WEST: VerseSearchResponse = {
   results: [
@@ -95,7 +126,58 @@ describe('BookSelector search', () => {
   beforeEach(() => {
     localStorage.clear();
     searchVerses.mockReset();
+    findOriginalWords.mockReset().mockResolvedValue([]);
+    searchOriginalWordVerses.mockReset();
     currentUrl = '';
+  });
+
+  it('lists a Greek word’s verses by itself when no English verse has the word', async () => {
+    searchVerses.mockResolvedValue({ ...EAST_AND_WEST, results: [], totals: { exact: 0, words: 0 }, books: [] });
+    findOriginalWords.mockResolvedValue([AGAPE]);
+    searchOriginalWordVerses.mockResolvedValue(AGAPE_VERSES);
+    const { input } = renderSelector();
+    type(input, 'agape');
+
+    expect(await screen.findByTestId('verse-result-40-24-12')).toBeInTheDocument();
+    expect(searchOriginalWordVerses).toHaveBeenCalledWith(expect.objectContaining({ strongs: 'G0026' }));
+    expect(screen.getByTestId('verse-filter-word-G0026')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('verse-search-word')).toHaveTextContent('ἀγάπηagapē · G26 — KJV: love, charity');
+    expect(screen.getByTestId('verse-search-total')).toHaveTextContent('106 verses');
+    // A word's verses are simply its verses: no "Other forms of the word"
+    expect(screen.queryByText('Other forms of the word')).toBeNull();
+  });
+
+  it('chooses the Greek word again after the text changed and came back', async () => {
+    // Found on the Galaxy (the app has the same rule): "agape", "agapeh", "agape" chose nothing
+    searchVerses.mockResolvedValue({ ...EAST_AND_WEST, results: [], totals: { exact: 0, words: 0 }, books: [] });
+    findOriginalWords.mockImplementation(async q => (q === 'agape' ? [AGAPE] : []));
+    searchOriginalWordVerses.mockResolvedValue(AGAPE_VERSES);
+    const { input } = renderSelector();
+    type(input, 'agape');
+    await screen.findByTestId('verse-result-40-24-12');
+    type(input, 'agapeh');
+    await waitFor(() => expect(screen.queryByTestId('verse-result-40-24-12')).toBeNull());
+    type(input, 'agape');
+    expect(await screen.findByTestId('verse-result-40-24-12')).toBeInTheDocument();
+    expect(searchOriginalWordVerses).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers the Greek word beside the English matches, and keeps their counts', async () => {
+    searchVerses.mockResolvedValue(EAST_AND_WEST);
+    findOriginalWords.mockResolvedValue([AGAPE]);
+    searchOriginalWordVerses.mockResolvedValue(AGAPE_VERSES);
+    const { input } = renderSelector();
+    type(input, 'love');
+
+    const chip = await screen.findByTestId('verse-filter-word-G0026');
+    expect(chip).toHaveTextContent('agapē · Greek106');
+    expect(screen.getByTestId('verse-filter-all')).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(chip);
+    expect(await screen.findByTestId('verse-result-40-24-12')).toBeInTheDocument();
+    expect(screen.getByTestId('verse-filter-all')).toHaveTextContent('All2');
+    expect(screen.queryByTestId('verse-filter-nt')).toBeNull();
+    fireEvent.click(screen.getByTestId('verse-filter-all'));
+    expect(await screen.findByTestId('verse-result-40-8-11')).toBeInTheDocument();
   });
 
   it('turns a typed reference into a Go to row and skips the verse search', async () => {

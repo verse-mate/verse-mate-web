@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import type { VerseSearchResult } from '@/services/bibleService';
+import type { OriginalWord, VerseSearchResult } from '@/services/bibleService';
 import type { VerseSearchFilters, VerseSearchState } from '@/hooks/useVerseSearch';
 import { LOAD_MORE_OPTION_ID, verseOptionId } from '@/lib/bibleSearch/resultIds';
 
@@ -28,6 +28,8 @@ interface Props {
     filters: VerseSearchFilters;
     setFilters: (f: VerseSearchFilters) => void;
     loadMore: () => void;
+    originalWords: OriginalWord[];
+    wordTotal: number | null;
   };
   activeId: string | null;
   compact?: boolean;
@@ -43,8 +45,12 @@ interface Props {
  * at the active row through aria-activedescendant.
  */
 export default function VerseSearchSection({ query, search, activeId, compact, onPick, scope }: Props) {
-  const { status, results, totals, books, nextCursor, loadingMore, filters, setFilters } = search;
-  const total = totals ? totals.exact + totals.words : null;
+  const { status, results, totals, books, nextCursor, loadingMore, filters, setFilters, originalWords, wordTotal } =
+    search;
+  const textTotal = totals ? totals.exact + totals.words : null;
+  // A chosen Greek or Hebrew word lists its verses; the text search's chips keep their counts
+  const chosenWord = originalWords.find(w => w.strongs === filters.word);
+  const total = filters.word ? (wordTotal ?? chosenWord?.verseCount ?? null) : textTotal;
   const otCount = books?.filter(b => b.testament === 'OT').reduce((n, b) => n + b.count, 0) ?? 0;
   const ntCount = books?.filter(b => b.testament === 'NT').reduce((n, b) => n + b.count, 0) ?? 0;
   const bookChips = (books ?? []).filter(b => !filters.testament || b.testament === filters.testament);
@@ -52,8 +58,9 @@ export default function VerseSearchSection({ query, search, activeId, compact, o
   // One word has no "phrase": its exact matches need no header, and the
   // stemmer's matches ("loving" → love, loved) read as other forms of it.
   const singleWord = (query.match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).length === 1;
-  const exactHeader = singleWord ? null : 'Exact phrase';
-  const wordsHeader = singleWord ? 'Other forms of the word' : 'All words';
+  // A word's verses are all simply its verses: no groups
+  const exactHeader = singleWord || filters.word ? null : 'Exact phrase';
+  const wordsHeader = filters.word ? null : singleWord ? 'Other forms of the word' : 'All words';
   const textSize = compact ? 'text-[14px] leading-[22px]' : 'text-[15px] leading-6';
 
   const chip = (label: string, count: number | null, selected: boolean, onClick: () => void, testId: string) => (
@@ -111,14 +118,28 @@ export default function VerseSearchSection({ query, search, activeId, compact, o
           </p>
         )}
 
-        {!scope && total !== null && total > 0 && (
+        {!scope && ((textTotal ?? 0) > 0 || originalWords.length > 0) && (
           <div className="flex gap-2 chip-scroll pb-3 -mx-1 px-1" data-testid="verse-search-filters">
-            {chip('All', total, !filters.testament && !filters.book, () => setFilters({}), 'verse-filter-all')}
-            {otCount > 0 &&
+            {(textTotal ?? 0) > 0 &&
+              chip('All', textTotal, !filters.testament && !filters.book && !filters.word, () => setFilters({}), 'verse-filter-all')}
+            {/* Greek and Hebrew words the text names ("agape"): each lists the verses that use it */}
+            {originalWords.map(w =>
+              chip(
+                `${w.translit ?? w.lemma} · ${w.language === 'greek' ? 'Greek' : 'Hebrew'}`,
+                w.verseCount,
+                filters.word === w.strongs,
+                () => setFilters(filters.word === w.strongs ? {} : { word: w.strongs }),
+                `verse-filter-word-${w.strongs}`,
+              ),
+            )}
+            {!filters.word &&
+              otCount > 0 &&
               chip('Old Testament', otCount, filters.testament === 'OT' && !filters.book, () => setFilters({ testament: 'OT' }), 'verse-filter-ot')}
-            {ntCount > 0 &&
+            {!filters.word &&
+              ntCount > 0 &&
               chip('New Testament', ntCount, filters.testament === 'NT' && !filters.book, () => setFilters({ testament: 'NT' }), 'verse-filter-nt')}
-            {bookChips.length > 1 &&
+            {!filters.word &&
+              bookChips.length > 1 &&
               bookChips.map(b =>
                 chip(
                   b.name,
@@ -129,6 +150,25 @@ export default function VerseSearchSection({ query, search, activeId, compact, o
                 ),
               )}
           </div>
+        )}
+
+        {chosenWord && (
+          <p className="flex items-baseline gap-2 pb-3 text-[13px] text-muted-foreground" data-testid="verse-search-word">
+            <span className="text-[20px] text-foreground" lang={chosenWord.language === 'greek' ? 'grc' : 'he'}>
+              {chosenWord.lemma}
+            </span>
+            <span>
+              <span className="font-semibold text-gold">
+                {chosenWord.translit ? `${chosenWord.translit} · ` : ''}
+                {chosenWord.strongs.replace(/^([GH])0+/, '$1')}
+              </span>
+              {chosenWord.kjvWords.length > 0
+                ? ` — KJV: ${chosenWord.kjvWords.join(', ')}`
+                : chosenWord.gloss
+                  ? ` — ${chosenWord.gloss}`
+                  : ''}
+            </span>
+          </p>
         )}
       </div>
 
