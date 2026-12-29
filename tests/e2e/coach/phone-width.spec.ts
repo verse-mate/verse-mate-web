@@ -111,6 +111,24 @@ for (const width of [390, 360]) {
       await capture(page, testInfo, `phone-${width}-class-card`, head);
     });
 
+    test("a session card's comment field spans the card, its button under it, and the page fills the screen", async ({ page }, testInfo) => {
+      await useCoachApi(page, { admin: true });
+      await page.goto('/coach');
+      await page.getByTestId(`oversight-roster-${LEADER_ID}`).click();
+      const row = page.getByTestId(`oversight-comment-row-${NEWEST_ID}`);
+      await expect(row).toHaveAttribute('data-layout', 'stacked');
+      const [rowBox, field, send] = [await row.boundingBox(), await page.getByTestId(`oversight-comment-${NEWEST_ID}`).boundingBox(), await page.getByTestId(`oversight-comment-send-${NEWEST_ID}`).boundingBox()];
+      expect(field!.width).toBeGreaterThanOrEqual(rowBox!.width - 1);
+      expect(send!.y).toBeGreaterThanOrEqual(field!.y + field!.height - 0.5);
+      expect(send!.x + send!.width).toBeLessThanOrEqual(rowBox!.x + rowBox!.width + 0.5);
+      // No card inset in the page: the content starts 16 px from the screen's edge
+      const frame = await page.getByTestId('coach-frame').boundingBox();
+      expect(frame!.x).toBeLessThanOrEqual(0.5);
+      expect(frame!.width).toBeGreaterThanOrEqual(width - 1);
+      expect(await pageWideOverflow(page)).toEqual([]);
+      await capture(page, testInfo, `phone-${width}-comment-field`, row);
+    });
+
     test("a session's full report, opened from a leader's page, does not pan sideways", async ({ page }, testInfo) => {
       await useCoachApi(page, { admin: true });
       await page.goto('/coach');

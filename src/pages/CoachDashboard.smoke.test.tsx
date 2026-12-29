@@ -322,6 +322,7 @@ describe('Coaching dashboard, top bar', () => {
     expect(avatar).toHaveAttribute('aria-hidden');
     expect(screen.queryByLabelText(/settings/i)).toBeNull();
     expect(screen.getByTestId('coach-nav')).toHaveAttribute('data-layout', 'inline');
+    expect(screen.getByTestId('coach-frame')).toHaveAttribute('data-layout', 'card');
   });
 });
 
@@ -339,6 +340,12 @@ describe('Coaching dashboard on a phone', () => {
     expect(within(nav).getAllByRole('link').map((l) => l.textContent)).toEqual(['Home', 'Sessions', 'Trends']);
     expect(within(nav).queryByTestId('coach-profile-avatar')).toBeNull();
     expect(screen.getByTestId('coach-profile-avatar')).toBeInTheDocument();
+  });
+
+  it('fills the screen edge to edge rather than insetting a card in the page', async () => {
+    renderAt('/coach', <CoachDashboardScreen />);
+    await screen.findByTestId('coach-nav');
+    expect(screen.getByTestId('coach-frame')).toHaveAttribute('data-layout', 'edge');
   });
 
   it('stacks the trajectory, gives the facts box two columns, and stacks each scorecard row', async () => {

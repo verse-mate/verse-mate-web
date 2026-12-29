@@ -47,6 +47,10 @@ const LIGHT = {
   chevron: '#BCAD8E',
   body: '#4C463B',
   body2: '#5A5344',
+  // Strong body text on a card or a tinted panel (a headline, a strength, a
+  // comment): a shade softer than textPrimary. Not darkBorder, which is a
+  // border on the dark panels and turns near-black in the dark set.
+  ink: '#33302A',
 
   // Borders / tracks
   border2: '#EAEAE8',
@@ -120,6 +124,7 @@ const DARK: typeof LIGHT = {
   chevron: '#8E8370',
   body: '#D6CFC2',
   body2: '#C9C1B2',
+  ink: '#E4DDD0',
 
   border2: '#2C2A26',
   rowDivider: '#2A2824',

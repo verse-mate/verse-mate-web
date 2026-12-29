@@ -57,7 +57,7 @@ export default function ClassRecordingsScreen() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 28 }}>
           <div aria-hidden style={{ width: 30, height: 30, borderRadius: 7, background: dt.darkBg, color: dt.darkText, display: 'grid', placeItems: 'center', fontFamily: dt.serif, fontSize: 18 }}>V</div>
           <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600 }}>VerseMate</span>
-          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid ${dt.border2}', paddingLeft: 11 }}>CLASS RECORDINGS</span>
+          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: `1px solid ${dt.border2}`, paddingLeft: 11 }}>CLASS RECORDINGS</span>
         </div>
 
         {page.isLoading ? (

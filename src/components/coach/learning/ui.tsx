@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Circle, CircleDot, Lock } from 'lucide-react';
 import { dt } from '@/components/coach/dashboardTheme';
 import { oversightNav } from '@/components/coach/oversightNav';
+import { usePhone } from '@/components/coach/coachPhone';
 import { useApp } from '@/contexts/AppContext';
 import { useCoachMe } from '@/hooks/useCoach';
 import { getBookSlug } from '@/lib/bookSlugs';
@@ -38,10 +39,12 @@ const NAVS: Record<Exclude<NavKey, 'admin'>, NavEntry[]> = {
 };
 
 export function Shell({ nav, active, children, wide }: { nav: NavKey | null; active?: string; children: ReactNode; wide?: boolean }) {
+  // Edge to edge on a phone, as the rest of the coaching portal (CoachDashboardShell)
+  const phone = usePhone();
   return (
-    <div className="nt20" data-testid="learning-shell" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', background: dt.pageBg, color: dt.textPrimary, fontFamily: dt.sans, WebkitFontSmoothing: 'antialiased', padding: 'clamp(12px, 4vw, 44px) clamp(10px, 4vw, 44px) 80px', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
-      <div style={{ width: wide ? 1152 : 1080, maxWidth: '100%' }}>
-        <div style={{ background: dt.cardBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 18, padding: '28px clamp(16px, 4vw, 44px) 46px', boxShadow: dt.shadow }}>
+    <div className="nt20" data-testid="learning-shell" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', background: phone ? dt.cardBg : dt.pageBg, color: dt.textPrimary, fontFamily: dt.sans, WebkitFontSmoothing: 'antialiased', padding: phone ? '0 0 48px' : 'clamp(12px, 4vw, 44px) clamp(10px, 4vw, 44px) 80px', display: 'flex', justifyContent: 'center', alignItems: 'flex-start' }}>
+      <div data-testid="coach-frame" data-layout={phone ? 'edge' : 'card'} style={{ width: wide ? 1152 : 1080, maxWidth: '100%' }}>
+        <div style={phone ? { background: dt.cardBg, padding: '20px 16px 32px' } : { background: dt.cardBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 18, padding: '28px clamp(16px, 4vw, 44px) 46px', boxShadow: dt.shadow }}>
           <TopBar nav={nav} active={active} />
           {children}
         </div>
@@ -94,7 +97,7 @@ export function TopBar({ nav, active }: { nav: NavKey | null; active?: string })
       <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
         <div aria-hidden style={{ width: 30, height: 30, borderRadius: 8, background: dt.darkBg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: dt.darkGold, fontFamily: dt.serif, fontWeight: 600, fontSize: 17 }}>V</div>
         <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600, letterSpacing: '-.01em' }}>VerseMate</span>
-        <span className="nt20-coaching" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid ${dt.border2}', paddingLeft: 11 }}>COACHING</span>
+        <span className="nt20-coaching" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: `1px solid ${dt.border2}`, paddingLeft: 11 }}>COACHING</span>
       </div>
       <nav aria-label="Coaching" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginLeft: 'auto', gap: '0 clamp(14px, 2vw, 22px)', fontSize: 14, fontWeight: 500, flexWrap: 'wrap' }}>
         {many && (

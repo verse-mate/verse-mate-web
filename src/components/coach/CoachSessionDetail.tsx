@@ -224,7 +224,7 @@ function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onO
   return (
     <div style={{ paddingTop: 20 }}>
       {report.feedback?.headline && (
-        <p style={{ fontFamily: dt.serif, fontSize: 21, lineHeight: 1.55, color: dt.darkBorder, margin: '0 0 26px' }}>
+        <p style={{ fontFamily: dt.serif, fontSize: 21, lineHeight: 1.55, color: dt.ink, margin: '0 0 26px' }}>
           {report.feedback.headline}
         </p>
       )}
@@ -254,7 +254,7 @@ function FullReport({ report, onOpenMetrics, print }: { report: CoachReport; onO
               <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: '.08em', color: dt.gold, marginBottom: 4 }}>
                 {s.k}
               </div>
-              <div style={{ fontSize: 13.5, color: dt.darkBorder, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{s.v}</div>
+              <div style={{ fontSize: 13.5, color: dt.ink, lineHeight: 1.4, overflowWrap: 'anywhere' }}>{s.v}</div>
             </div>
           ))}
         </div>

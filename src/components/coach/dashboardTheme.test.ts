@@ -144,3 +144,53 @@ describe('the palette follows the theme', () => {
     expect(document.querySelectorAll('#coach-theme')).toHaveLength(1);
   });
 });
+
+/** WCAG contrast ratio of two #rrggbb colours. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, b2] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b2;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+describe('text stays readable in both themes', () => {
+  for (const [theme, palette] of [['light', dtLight], ['dark', dtDark]] as const) {
+    it(`${theme}: strong body text reads on a card and on the strengths and growth panels`, () => {
+      for (const surface of ['cardBg', 'innerBg', 'greenBg', 'rustBg'] as const) {
+        expect(contrast(palette.ink, palette[surface]), surface).toBeGreaterThanOrEqual(7);
+      }
+    });
+  }
+
+  it('keeps the light text where it was', () => {
+    expect(dtLight.ink).toBe('#33302A');
+  });
+});
+
+describe('the screens use the palette as it is meant', () => {
+  const sources = import.meta.glob(['/src/pages/**/*.tsx', '/src/components/coach/**/*.tsx', '!**/*.test.tsx'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>;
+
+  it('reads the coaching screens', () => {
+    expect(Object.keys(sources)).toContain('/src/pages/CoachAdminScreen.tsx');
+  });
+
+  it('never writes text in darkBorder, the dark panels’ border, which is near-black in the dark theme', () => {
+    const offenders = Object.entries(sources)
+      .filter(([, source]) => /(?<![A-Za-z])color:\s*dt\.darkBorder\b/.test(source))
+      .map(([file]) => file);
+    expect(offenders).toEqual([]);
+  });
+
+  it('never puts a palette colour in a plain string, where it is never filled in', () => {
+    const offenders = Object.entries(sources)
+      .filter(([, source]) => /'[^'`\n]*\$\{dt\.\w+\}/.test(source))
+      .map(([file]) => file);
+    expect(offenders).toEqual([]);
+  });
+});
