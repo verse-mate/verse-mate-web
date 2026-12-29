@@ -12083,6 +12083,218 @@ export type GetBibleSearchResponses = {
 
 export type GetBibleSearchResponse = GetBibleSearchResponses[keyof GetBibleSearchResponses];
 
+export type GetBibleSearchOriginalWordsData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * A Greek or Hebrew word as spelled in English letters ("agape", "chesed", "elohim") or a Strong's number ("G26", "H1254")
+         */
+        q: string;
+    };
+    url: '/bible/search/original-words';
+};
+
+export type GetBibleSearchOriginalWordsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetBibleSearchOriginalWordsError = GetBibleSearchOriginalWordsErrors[keyof GetBibleSearchOriginalWordsErrors];
+
+export type GetBibleSearchOriginalWordsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        /**
+         * Best first: the Strong's number asked for, words spelled so, then words that start so; at most 5, only words some verse uses
+         */
+        words: Array<{
+            /**
+             * A short English meaning, where the lexicon has one
+             */
+            gloss: string | null;
+            /**
+             * The English the KJV translates it with, most frequent first, up to 4 (agapē: love, charity)
+             */
+            kjvWords: Array<string>;
+            language: 'greek' | 'hebrew';
+            /**
+             * The word in Greek or Hebrew
+             */
+            lemma: string;
+            /**
+             * Strong's number, e.g. G0026
+             */
+            strongs: string;
+            translit: string | null;
+            /**
+             * How many verses use it
+             */
+            verseCount: number;
+        }>;
+    };
+};
+
+export type GetBibleSearchOriginalWordsResponse = GetBibleSearchOriginalWordsResponses[keyof GetBibleSearchOriginalWordsResponses];
+
+export type GetBibleSearchOriginalWordsByStrongsData = {
+    body?: never;
+    path: {
+        /**
+         * Strong's number, e.g. G26 or G0026
+         */
+        strongs: string;
+    };
+    query?: {
+        bible_version?: string;
+        /**
+         * The previous page's nextCursor
+         */
+        cursor?: string;
+        limit?: string | number;
+    };
+    url: '/bible/search/original-words/{strongs}';
+};
+
+export type GetBibleSearchOriginalWordsByStrongsErrors = {
+    /**
+     * Response for status 400
+     */
+    400: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 404
+     */
+    404: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 422
+     */
+    422: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 429
+     */
+    429: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+    /**
+     * Response for status 500
+     */
+    500: {
+        data?: unknown;
+        details?: {
+            [key: string]: unknown;
+        };
+        error: string;
+        message: string;
+        retryAfter?: number;
+    };
+};
+
+export type GetBibleSearchOriginalWordsByStrongsError = GetBibleSearchOriginalWordsByStrongsErrors[keyof GetBibleSearchOriginalWordsByStrongsErrors];
+
+export type GetBibleSearchOriginalWordsByStrongsResponses = {
+    /**
+     * Response for status 200
+     */
+    200: {
+        nextCursor: string | null;
+        results: Array<{
+            bookId: number;
+            bookName: string;
+            chapter: number;
+            /**
+             * The verse in the version asked for; null if it has no such verse
+             */
+            text: string | null;
+            verse: number;
+        }>;
+        strongs: string;
+        /**
+         * Every verse that uses the word
+         */
+        total: number;
+    };
+};
+
+export type GetBibleSearchOriginalWordsByStrongsResponse = GetBibleSearchOriginalWordsByStrongsResponses[keyof GetBibleSearchOriginalWordsByStrongsResponses];
+
 export type GetBibleStudyLabelsData = {
     body?: never;
     path?: never;
