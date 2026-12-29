@@ -57,7 +57,7 @@ export default function ClassRecordingsScreen() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 11, marginBottom: 28 }}>
           <div aria-hidden style={{ width: 30, height: 30, borderRadius: 7, background: dt.darkBg, color: dt.darkText, display: 'grid', placeItems: 'center', fontFamily: dt.serif, fontSize: 18 }}>V</div>
           <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600 }}>VerseMate</span>
-          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid #DEDEDC', paddingLeft: 11 }}>CLASS RECORDINGS</span>
+          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid ${dt.border2}', paddingLeft: 11 }}>CLASS RECORDINGS</span>
         </div>
 
         {page.isLoading ? (
@@ -105,7 +105,7 @@ export default function ClassRecordingsScreen() {
                       aria-current={on ? 'true' : undefined}
                       style={{ display: 'flex', alignItems: 'center', gap: 14, width: '100%', textAlign: 'left', cursor: opening ? 'progress' : 'pointer', padding: '14px 18px', borderRadius: 12, border: `1px solid ${on ? dt.goldChipBorder : dt.border2}`, background: on ? dt.goldChip : dt.innerBg, fontFamily: dt.sans, color: dt.textPrimary }}
                     >
-                      <span aria-hidden style={{ flex: 'none', width: 34, height: 34, borderRadius: '50%', background: dt.darkBg, color: dt.goldChip, display: 'grid', placeItems: 'center' }}>
+                      <span aria-hidden style={{ flex: 'none', width: 34, height: 34, borderRadius: '50%', background: dt.darkBg, color: dt.darkGold, display: 'grid', placeItems: 'center' }}>
                         <Play size={15} fill="currentColor" />
                       </span>
                       <span style={{ minWidth: 0 }}>

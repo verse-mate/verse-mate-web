@@ -8,11 +8,12 @@ import {
   type CoachReportSection,
 } from '@/services/coachService';
 import DimensionRow from './DimensionRow';
+import { dt } from '@/components/coach/dashboardTheme';
 
 // Accents.
-const AMBER = '#C2620F';
-const BLUE = '#2563A6';
-const PURPLE = '#6D28D9';
+const AMBER = dt.amber;
+const BLUE = dt.blue;
+const PURPLE = dt.purple;
 // Darker body grey than the token default, for readability on dense reports.
 const BODY = 'color-mix(in srgb, var(--fg-secondary) 42%, var(--fg-primary))';
 
@@ -517,7 +518,7 @@ function parseQuestionRow(bullet: string): {
 function dokColor(dok: string): string {
   if (dok === '4') return PURPLE;
   if (dok === '3') return BLUE;
-  if (dok === '2') return '#0E7490';
+  if (dok === '2') return dt.teal;
   return vmTokens.textTertiary;
 }
 

@@ -265,7 +265,7 @@ export default function CoachSessionsScreen() {
               }}
               data-testid="coach-sessions-add"
               className={TAP}
-              style={{ background: dt.darkBg, color: dt.goldChip, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
+              style={{ background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13.5, padding: '10px 16px', borderRadius: 9, border: 'none', cursor: 'pointer' }}
             >
               {admin ? '+ Schedule a class' : '+ Add a class'}
             </button>
@@ -702,7 +702,7 @@ function ClassForm({
         <NotetakerSwitch on={draft.notetaker} onChange={(on) => set('notetaker', on)} />
       </div>
       <div style={{ display: 'flex', gap: 10, marginTop: 18 }}>
-        <button type="button" onClick={submit} disabled={!canSave} data-testid="coach-class-save" className={TAP} style={{ background: canSave ? dt.brightGold : dt.barTrack, color: canSave ? dt.textPrimary : dt.textLight, fontWeight: 700, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, border: 'none', cursor: canSave ? 'pointer' : 'default' }}>
+        <button type="button" onClick={submit} disabled={!canSave} data-testid="coach-class-save" className={TAP} style={{ background: canSave ? dt.brightGold : dt.barTrack, color: canSave ? dt.onGold : dt.textLight, fontWeight: 700, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, border: 'none', cursor: canSave ? 'pointer' : 'default' }}>
           {busy ? 'Saving…' : submitLabel}
         </button>
         <button type="button" onClick={onCancel} data-testid="coach-class-cancel" className={TAP} style={{ border: `1px solid ${dt.inputBorder}`, color: dt.textMuted, fontWeight: 600, fontSize: 13.5, padding: '10px 18px', borderRadius: 9, background: 'transparent', cursor: 'pointer' }}>

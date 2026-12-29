@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { vmTokens } from '@/styles/themeStyles';
 import { TAP } from './coachPhone';
+import { dt } from '@/components/coach/dashboardTheme';
 import {
   CoachApiError,
   PARALLEL_RUN_COPY,
@@ -89,7 +90,7 @@ export default function PendingReshares() {
       {error && (
         <p
           data-testid="coach-reshare-error"
-          style={{ margin: '0 0 10px', fontSize: 13, color: '#B91C1C' }}
+          style={{ margin: '0 0 10px', fontSize: 13, color: dt.rust }}
         >
           {error}
         </p>

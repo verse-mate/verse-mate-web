@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
-import { bandHeat, ratingForScore, statusBand } from './dashboardTheme';
+import { bandHeat, COACH_THEME_CSS, dt, dtDark, dtLight, ratingForScore, statusBand } from './dashboardTheme';
 
 const BANDS = ['Exceptional', 'Strong', 'On Target', 'Developing', 'Early Stage'];
 
-const GREEN = '#3E7A54';
-const GREEN_BG = '#E8EFE6';
-const GOLD = '#9A6E1F';
-const GOLD_CHIP = '#F4EAD4';
-const RUST = '#A94E2B';
-const RUST_BG = '#F4E1D7';
-const NEUTRAL = '#8A8272';
-const NEUTRAL_BG = '#F2F2F0';
+// The palette is CSS variables (light and dark); a band is a pair of them
+const GREEN = dt.green;
+const GREEN_BG = dt.greenBg;
+const GOLD = dt.gold;
+const GOLD_CHIP = dt.goldChip;
+const RUST = dt.rust;
+const RUST_BG = dt.rustBg;
+const NEUTRAL = dt.textLight;
+const NEUTRAL_BG = dt.fill1;
 
 describe('a status band is coloured by its POSITION in the served order', () => {
   it('paints each of the five served bands the colour the handoff chose', () => {
@@ -123,5 +124,23 @@ describe('a heat colour is picked by the band\'s position across however many ba
   it('a single band takes the best colour, and no bands give no colour', () => {
     expect(bandHeat(1, bands(1), PALETTE)).toBe('best');
     expect(bandHeat(1, [], PALETTE)).toBeUndefined();
+  });
+});
+
+describe('the palette follows the theme', () => {
+  it('is CSS variables, with the handoff’s colours when light and a dark set under .dark', () => {
+    expect(dt.green).toBe('var(--coach-green)');
+    expect(dt.band1).toBe('var(--coach-band-1)');
+    expect(dtLight.green).toBe('#3E7A54');
+    expect(COACH_THEME_CSS).toContain(':root{--coach-page-bg:#ECECEA;');
+    expect(COACH_THEME_CSS).toContain(`.dark{--coach-page-bg:${dtDark.pageBg};`);
+  });
+
+  it('prints light whatever the theme', () => {
+    expect(COACH_THEME_CSS).toMatch(/@media print\{:root,\.dark\{--coach-page-bg:#ECECEA;/);
+  });
+
+  it('is in the page once', () => {
+    expect(document.querySelectorAll('#coach-theme')).toHaveLength(1);
   });
 });

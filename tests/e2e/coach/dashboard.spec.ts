@@ -98,6 +98,8 @@ test.describe('Coaching dashboard, as the leader', () => {
     // passes an empty list on first paint. With a bottom-band fallback, a
     // leader having an excellent month was shown the colour of the worst one
     // until the fetch resolved.
+    // The colours below are the light set's; the portal follows the reader's theme (default dark)
+    await page.addInitScript(() => localStorage.setItem('versemate-settings', JSON.stringify({ theme: 'light' })));
     await useCoachApi(page, { rubricDelayMs: 4000 });
     await page.goto('/coach');
 
@@ -113,6 +115,22 @@ test.describe('Coaching dashboard, as the leader', () => {
         timeout: 10_000,
       })
       .toBe('rgb(154, 110, 31)');
+  });
+
+  test('follows the reader’s dark theme: dark page, gold band lifted for contrast', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('versemate-settings', JSON.stringify({ theme: 'dark' })));
+    await useCoachApi(page);
+    await page.goto('/coach');
+
+    const band = page.getByText('Strong', { exact: true }).first();
+    await expect(band).toBeVisible();
+    await expect
+      .poll(async () => band.evaluate((el) => getComputedStyle(el).color), { timeout: 10_000 })
+      .toBe('rgb(201, 162, 75)'); // the dark set's gold
+    const pageBg = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--coach-page-bg').trim(),
+    );
+    expect(pageBg).toBe('#121212');
   });
 
   test("a host report that has a PDF offers it for download, and a machine report prints", async ({ page }, testInfo) => {

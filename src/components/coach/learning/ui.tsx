@@ -92,9 +92,9 @@ export function TopBar({ nav, active }: { nav: NavKey | null; active?: string })
     <div className="nt20" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, flexWrap: 'wrap', paddingBottom: 22, borderBottom: `1px solid ${dt.border2}` }}>
       <style>{GLOBAL_CSS}</style>
       <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-        <div aria-hidden style={{ width: 30, height: 30, borderRadius: 8, background: dt.darkBg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: dt.goldChip, fontFamily: dt.serif, fontWeight: 600, fontSize: 17 }}>V</div>
+        <div aria-hidden style={{ width: 30, height: 30, borderRadius: 8, background: dt.darkBg, display: 'flex', alignItems: 'center', justifyContent: 'center', color: dt.darkGold, fontFamily: dt.serif, fontWeight: 600, fontSize: 17 }}>V</div>
         <span style={{ fontFamily: dt.serif, fontSize: 20, fontWeight: 600, letterSpacing: '-.01em' }}>VerseMate</span>
-        <span className="nt20-coaching" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid #DEDEDC', paddingLeft: 11 }}>COACHING</span>
+        <span className="nt20-coaching" style={{ fontSize: 12, fontWeight: 600, letterSpacing: '.14em', color: dt.gold, borderLeft: '1px solid ${dt.border2}', paddingLeft: 11 }}>COACHING</span>
       </div>
       <nav aria-label="Coaching" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', marginLeft: 'auto', gap: '0 clamp(14px, 2vw, 22px)', fontSize: 14, fontWeight: 500, flexWrap: 'wrap' }}>
         {many && (
@@ -110,7 +110,7 @@ export function TopBar({ nav, active }: { nav: NavKey | null; active?: string })
         ))}
         </span>
         {state.isSignedIn && (
-          <span aria-label="Your account" role="img" style={{ width: 34, height: 34, borderRadius: '50%', background: '#E8E8E6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: dt.goldHover, fontSize: 13 }}>
+          <span aria-label="Your account" role="img" style={{ width: 34, height: 34, borderRadius: '50%', background: dt.fill1, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: dt.goldHover, fontSize: 13 }}>
             {initials.toUpperCase()}
           </span>
         )}
@@ -127,8 +127,8 @@ export const muted: CSSProperties = { fontSize: 14, lineHeight: 1.55, color: dt.
 
 const btnBase: CSSProperties = { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, padding: '0 20px', borderRadius: 10, fontSize: 14, fontWeight: 700, cursor: 'pointer', textDecoration: 'none', fontFamily: dt.sans, whiteSpace: 'nowrap' };
 export const btn = {
-  primary: { ...btnBase, background: dt.brightGold, color: dt.textPrimary, border: 'none' } as CSSProperties,
-  dark: { ...btnBase, background: dt.darkBg, color: dt.goldChip, border: 'none' } as CSSProperties,
+  primary: { ...btnBase, background: dt.brightGold, color: dt.onGold, border: 'none' } as CSSProperties,
+  dark: { ...btnBase, background: dt.darkBg, color: dt.darkGold, border: 'none' } as CSSProperties,
   outline: { ...btnBase, background: dt.cardBg, color: dt.textPrimary, border: `1px solid ${dt.inputBorder}`, fontWeight: 600 } as CSSProperties,
   quiet: { ...btnBase, background: 'transparent', color: dt.gold, border: 'none', padding: '0 8px', fontWeight: 700 } as CSSProperties,
   danger: { ...btnBase, background: dt.cardBg, color: dt.rust, border: `1px solid ${dt.rust}`, fontWeight: 600 } as CSSProperties,

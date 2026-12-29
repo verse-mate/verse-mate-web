@@ -166,7 +166,7 @@ function moduleTag(m: ModuleView) {
 function StepRow({ state, href, title, meta, isNew, word }: { state: StepState; href: string; title: string; meta: string; isNew?: boolean; word?: string }) {
   const locked = state === 'locked';
   return (
-    <Link to={href} aria-label={`${title}, ${word ?? STEP_WORD[state]}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 4px', minHeight: 44, textDecoration: 'none', color: locked ? dt.textMuted : dt.textPrimary, background: state === 'next' ? '#FBF6EA' : 'transparent', borderRadius: 8 }}>
+    <Link to={href} aria-label={`${title}, ${word ?? STEP_WORD[state]}`} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 4px', minHeight: 44, textDecoration: 'none', color: locked ? dt.textMuted : dt.textPrimary, background: state === 'next' ? dt.goldTint2 : 'transparent', borderRadius: 8 }}>
       <StepMark state={state} />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: 'block', fontWeight: state === 'next' ? 700 : 500, fontSize: 15, overflowWrap: 'anywhere' }}>{title}</span>
@@ -571,7 +571,7 @@ export function LearningCheckScreen() {
                 </p>
               </header>
               {graded && (
-                <div data-testid="learning-check-result" style={{ ...card, background: graded.passed ? dt.greenBg : dt.innerBg, border: `1px solid ${graded.passed ? '#CFE0CC' : dt.cardBorder}`, display: 'grid', gap: 10 }} role="status">
+                <div data-testid="learning-check-result" style={{ ...card, background: graded.passed ? dt.greenBg : dt.innerBg, border: `1px solid ${graded.passed ? dt.greenBorder : dt.cardBorder}`, display: 'grid', gap: 10 }} role="status">
                   <h2 style={{ ...h2, color: graded.passed ? dt.green : dt.textPrimary }}>
                     {graded.passed ? `Passed. Module ${mIndex + 1} is done.` : `Not passed yet. You need ${graded.passMark}% to pass.`}
                   </h2>
@@ -626,7 +626,7 @@ export function LearningCheckScreen() {
                           {q.options.map((o, k) => {
                             const on = answers[q.id] === k;
                             return (
-                              <label key={k} className="nt20-radio" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 9, border: `1px solid ${on ? dt.brightGold : dt.inputBorder}`, background: on ? '#FBF6EA' : dt.cardBg, cursor: graded ? 'default' : 'pointer', fontSize: 15, lineHeight: 1.45, boxSizing: 'border-box' }}>
+                              <label key={k} className="nt20-radio" style={{ display: 'flex', gap: 12, alignItems: 'flex-start', minHeight: 44, padding: '10px 12px', borderRadius: 9, border: `1px solid ${on ? dt.brightGold : dt.inputBorder}`, background: on ? dt.goldTint2 : dt.cardBg, cursor: graded ? 'default' : 'pointer', fontSize: 15, lineHeight: 1.45, boxSizing: 'border-box' }}>
                                 <input type="radio" name={`q${q.id}`} checked={on} onChange={() => setAnswers({ ...answers, [q.id]: k })} />
                                 <span aria-hidden className="nt20-dot" />
                                 <span style={{ fontWeight: on ? 600 : 400 }}>{o}</span>

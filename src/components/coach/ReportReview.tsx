@@ -1454,7 +1454,7 @@ const btn: React.CSSProperties = {
   color: dt.gold,
   cursor: 'pointer',
 };
-const primaryBtn: React.CSSProperties = { ...btn, background: dt.darkBg, color: dt.goldChip, border: 'none' };
+const primaryBtn: React.CSSProperties = { ...btn, background: dt.darkBg, color: dt.darkGold, border: 'none' };
 const linkBtn: React.CSSProperties = {
   background: 'none',
   border: 'none',

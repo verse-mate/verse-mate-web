@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { PdfDownload } from './CoachUi';
-import { captureCoachInApp } from './coachInApp';
+import { captureCoachInApp, coachInAppTheme } from './coachInApp';
 
 function renderButton(pdfUrl?: string) {
   return render(
@@ -47,5 +47,26 @@ describe('the print control inside the mobile app browser', () => {
     window.history.replaceState({}, '', '/coach?in_app=1');
     renderButton('https://drive.google.com/file/d/abc123/view');
     expect(screen.getByTestId('coach-report-pdf-r1')).toHaveAttribute('href');
+  });
+});
+
+describe('the theme inside the mobile app', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    window.history.replaceState({}, '', '/coach');
+  });
+
+  it('is the app’s own, kept for the visit as the portal moves between its pages', () => {
+    window.history.replaceState({}, '', '/coach?in_app=1&theme=dark');
+    expect(coachInAppTheme()).toBe('dark');
+    window.history.replaceState({}, '', '/coach/sessions');
+    expect(coachInAppTheme()).toBe('dark');
+  });
+
+  it('is not set in a normal browser, nor by a theme the app did not send', () => {
+    window.history.replaceState({}, '', '/coach?theme=dark');
+    expect(coachInAppTheme()).toBeNull();
+    window.history.replaceState({}, '', '/coach?in_app=1&theme=purple');
+    expect(coachInAppTheme()).toBeNull();
   });
 });

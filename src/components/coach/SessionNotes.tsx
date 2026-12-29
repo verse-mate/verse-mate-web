@@ -17,8 +17,9 @@ import { REPLAY_BLOCK_CLASS } from '@/lib/analyticsPrivacy';
 import { TAP_ALL } from './coachPhone';
 import { refusalText, type CoachNote, type CoachReport } from '@/services/coachService';
 import { useAddNote, useSetRecordingLink } from '@/hooks/useCoach';
+import { dt } from '@/components/coach/dashboardTheme';
 
-const BLUE = '#2563A6';
+const BLUE = dt.blue;
 const BODY = 'color-mix(in srgb, var(--fg-secondary) 42%, var(--fg-primary))';
 
 export default function SessionNotes({
