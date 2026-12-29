@@ -366,11 +366,68 @@ describe('Coach Oversight on a phone', () => {
     for (const row of screen.getAllByTestId('oversight-priority-row')) expect(row).toHaveAttribute('data-layout', 'stacked');
   });
 
+  it("gives a class card's session name and comment field the card's whole width, edge to edge", async () => {
+    restore = phoneViewport();
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    // The session's name, topic and study get a line of their own under the score and date
+    expect(await screen.findByTestId('oversight-class-meta-s6')).toHaveTextContent('Lesson 9 · Wealth & Patience · Saturday Morning Study');
+    expect(within(screen.getByTestId('oversight-class-head-s6')).getByText('1 comments')).toBeInTheDocument();
+    // The field above its button, not squeezed beside it
+    expect(screen.getByTestId('oversight-comment-row-s6')).toHaveAttribute('data-layout', 'stacked');
+    expect(screen.getByTestId('oversight-comment-s6')).toHaveStyle({ width: '100%' });
+    // No card inset in the page on a phone
+    expect(screen.getByTestId('coach-frame')).toHaveAttribute('data-layout', 'edge');
+  });
+
+  it("names a session once when its topic is its title", async () => {
+    restore = phoneViewport();
+    const sameTopic = { ...report, topic: report.session };
+    vi.mocked(coachService.fetchCoachReportDetail).mockImplementation(async (id) => (id === report.id ? sameTopic : null));
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    expect(await screen.findByTestId('oversight-class-meta-s6')).toHaveTextContent(/^Lesson 9 · Saturday Morning Study/);
+  });
+
   it('lays the same tables out as before on a desktop', async () => {
     renderScreen();
     fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
     expect(await screen.findByTestId('oversight-class-head-s6')).toHaveAttribute('data-layout', 'row');
     for (const n of await screen.findAllByTestId('oversight-dim-name')) expect(n).not.toHaveStyle({ position: 'sticky' });
+    expect(screen.queryByTestId('oversight-class-meta-s6')).toBeNull();
+    expect(screen.getByTestId('oversight-comment-row-s6')).toHaveAttribute('data-layout', 'row');
+    expect(screen.getByTestId('coach-frame')).toHaveAttribute('data-layout', 'card');
+  });
+});
+
+describe("a leader's classes on the oversight page", () => {
+  // The notetaker recorded an empty meeting: the report scored nothing
+  const empty = { ...report, id: 'empty', date: '2026-07-25', dateLabel: 'Jul 25, 2026', score: 0, base: 0, newcomerBonus: 0, sizeBonus: 0, dimensions: report.dimensions.map((d) => ({ ...d, score: null })) };
+
+  it('leave out a session in which no class was recorded, and do not count it', async () => {
+    vi.mocked(coachService.fetchCoachReportSummaries).mockResolvedValue({ items: [empty, report], total: 2, streakWeeks: 1, quarterSessions: 2 });
+    vi.mocked(coachService.fetchCoachReportDetail).mockImplementation(async (id) => (id === report.id ? report : id === empty.id ? empty : null));
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    expect(await screen.findByTestId('oversight-class-s6')).toBeInTheDocument();
+    expect(screen.queryByTestId('oversight-class-empty')).toBeNull();
+    expect(screen.queryByTestId('oversight-class-pending-empty')).toBeNull();
+    expect(screen.getByText('Saturday Morning Study · 1 session')).toBeInTheDocument();
+    // The latest session the page describes is the recorded one
+    expect(vi.mocked(coachService.fetchCoachReportDetail).mock.calls.map(([id]) => id)).not.toContain('empty');
+  });
+
+  it("leave it off the leader's score trend", async () => {
+    vi.mocked(coachService.fetchCoachTrendsFor).mockResolvedValue({
+      ...trendsFor,
+      scoreSeries: [...trendsFor.scoreSeries, { date: '2026-07-25', dateLabel: 'Jul 25', reportId: 'empty', session: 'L10', score: 0, status: 'Early Stage' }],
+    });
+    renderScreen();
+    fireEvent.click(await screen.findByTestId('oversight-roster-avery'));
+    const chart = await screen.findByRole('img', { name: 'Session score over time' });
+    // The two recorded classes, not a third point at 0
+    expect(chart.querySelectorAll('circle')).toHaveLength(2);
+    expect(within(chart as unknown as HTMLElement).queryByText('Jul 25')).toBeNull();
   });
 });
 

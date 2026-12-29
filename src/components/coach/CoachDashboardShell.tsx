@@ -42,32 +42,39 @@ export default function CoachDashboardShell({
   leaderName?: string;
   children: ReactNode;
 }) {
+  // A phone (the app's web view among them) gets the page edge to edge: a card
+  // inset in the page took a fifth of a 390 px screen in margins and borders.
+  const phone = usePhone();
   return (
     <div
       style={{
         // Fill the fixed-height AppLayout column and scroll internally.
         flex: '1 1 auto',
         minHeight: 0,
-        background: dt.pageBg,
+        background: phone ? dt.cardBg : dt.pageBg,
         color: dt.textPrimary,
         fontFamily: dt.sans,
         WebkitFontSmoothing: 'antialiased',
-        padding: 'clamp(20px, 4vw, 44px) clamp(14px, 4vw, 44px) 80px',
+        padding: phone ? '0 0 48px' : 'clamp(20px, 4vw, 44px) clamp(14px, 4vw, 44px) 80px',
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'flex-start',
         overflowY: 'auto',
       }}
     >
-      <div style={{ width: 1240, maxWidth: '100%' }}>
+      <div data-testid="coach-frame" data-layout={phone ? 'edge' : 'card'} style={{ width: 1240, maxWidth: '100%' }}>
         <div
-          style={{
-            background: dt.cardBg,
-            border: `1px solid ${dt.cardBorder}`,
-            borderRadius: 18,
-            padding: '32px clamp(18px, 4vw, 44px) 46px',
-            boxShadow: dt.shadow,
-          }}
+          style={
+            phone
+              ? { background: dt.cardBg, padding: '20px 16px 32px' }
+              : {
+                  background: dt.cardBg,
+                  border: `1px solid ${dt.cardBorder}`,
+                  borderRadius: 18,
+                  padding: '32px clamp(18px, 4vw, 44px) 46px',
+                  boxShadow: dt.shadow,
+                }
+          }
         >
           <TopBar active={active} coachId={coachId} />
           {coachId && <AdminContextBar coachId={coachId} leaderName={leaderName} />}
@@ -269,7 +276,7 @@ export function CoachBrand() {
             fontWeight: 600,
             letterSpacing: '.14em',
             color: dt.gold,
-            borderLeft: '1px solid ${dt.border2}',
+            borderLeft: `1px solid ${dt.border2}`,
             paddingLeft: 11,
           }}
         >

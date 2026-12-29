@@ -85,6 +85,7 @@ import {
   type BigIdeasReviewRow,
   type RevisionSendResult,
 } from '@/services/coachService';
+import { trendsWithoutUnrecordedClasses, withoutUnrecordedClasses } from '@/services/coachRecordedClasses';
 import { fetchEmailVerified } from '@/services/emailVerification';
 import { activityRefreshMs } from '@/lib/notetakerActivity';
 
@@ -158,6 +159,9 @@ export function useCoachReportSummaries(
       const loaded = pages.reduce((n, p) => n + p.items.length, 0);
       return loaded < last.total && last.items.length > 0 ? loaded : undefined;
     },
+    // A session in which no class was recorded is not listed; paging above
+    // still counts the pages as served.
+    select: withoutUnrecordedClasses,
     retry: false,
     enabled: opts.enabled ?? true,
   });
@@ -179,6 +183,7 @@ export function useCoachTrends(opts: { enabled?: boolean } = {}): UseQueryResult
   return useQuery({
     queryKey: coachKeys.trends,
     queryFn: fetchCoachTrends,
+    select: trendsWithoutUnrecordedClasses,
     retry: false,
     enabled: opts.enabled ?? true,
   });
@@ -266,6 +271,7 @@ export function useCoachTrendsFor(coachId: string): UseQueryResult<CoachTrends> 
   return useQuery({
     queryKey: coachKeys.adminTrends(coachId),
     queryFn: () => fetchCoachTrendsFor(coachId),
+    select: trendsWithoutUnrecordedClasses,
     retry: false,
     enabled: !!coachId,
   });

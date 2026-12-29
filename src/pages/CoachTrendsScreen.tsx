@@ -173,7 +173,7 @@ function MonthDetail({
 
       {/* Summary prose */}
       {s.trends[0] && (
-        <p style={{ fontFamily: dt.serif, fontSize: 20, lineHeight: 1.55, color: dt.darkBorder, margin: '0 0 28px' }}>{s.trends[0]}</p>
+        <p style={{ fontFamily: dt.serif, fontSize: 20, lineHeight: 1.55, color: dt.ink, margin: '0 0 28px' }}>{s.trends[0]}</p>
       )}
 
       {/* Score trajectory */}

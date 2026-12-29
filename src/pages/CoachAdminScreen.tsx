@@ -156,11 +156,14 @@ export default function CoachAdminScreen() {
     setSelLeader(id);
     setView('leader');
   };
+  // A phone (the app's web view among them) gets the page edge to edge: a card
+  // inset in the page took a fifth of a 390 px screen in margins and borders.
+  const phone = usePhone();
 
   return (
-    <div style={shellRoot}>
-      <div style={{ width: 1240, maxWidth: '100%', padding: '0 clamp(14px, 4vw, 44px)' }}>
-        <div style={card}>
+    <div style={phone ? { ...shellRoot, background: dt.cardBg } : shellRoot}>
+      <div data-testid="coach-frame" data-layout={phone ? 'edge' : 'card'} style={{ width: 1240, maxWidth: '100%', padding: phone ? 0 : '0 clamp(14px, 4vw, 44px)' }}>
+        <div style={phone ? cardPhone : card}>
           <OversightTopBar view={view} onView={setView} isCoach={me?.isCoach} />
 
           <CoachGate loading={coaches.loading} authError={coaches.authError} error={coaches.error} onRetry={() => coachesQuery.refetch()}>
@@ -563,7 +566,7 @@ function StrengthsGrowth({ summary }: { summary: LeaderMonthlySummary }) {
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.08em', color: dt.green, marginBottom: 10 }}>STRENGTHS</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           {strengths.map((s, i) => (
-            <div key={i} style={{ display: 'flex', gap: 9, fontSize: 13, lineHeight: 1.5, color: dt.darkBorder }}><span style={{ color: dt.green, flex: 'none', fontWeight: 700 }}>↑</span><span>{s.text}</span></div>
+            <div key={i} style={{ display: 'flex', gap: 9, fontSize: 13, lineHeight: 1.5, color: dt.ink }}><span style={{ color: dt.green, flex: 'none', fontWeight: 700 }}>↑</span><span>{s.text}</span></div>
           ))}
         </div>
       </div>
@@ -571,7 +574,7 @@ function StrengthsGrowth({ summary }: { summary: LeaderMonthlySummary }) {
         <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.08em', color: dt.rust, marginBottom: 10 }}>GROWTH AREAS</div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
           {growth.map((g, i) => (
-            <div key={i} style={{ display: 'flex', gap: 9, fontSize: 13, lineHeight: 1.5, color: dt.darkBorder }}><span style={{ color: dt.rust, flex: 'none', fontWeight: 700 }}>↓</span><span>{g.text}</span></div>
+            <div key={i} style={{ display: 'flex', gap: 9, fontSize: 13, lineHeight: 1.5, color: dt.ink }}><span style={{ color: dt.rust, flex: 'none', fontWeight: 700 }}>↓</span><span>{g.text}</span></div>
           ))}
         </div>
       </div>
@@ -639,7 +642,7 @@ function Development({ trends, latest, monthly }: { trends: CoachTrends | undefi
           <RadarChart vals={vals} avg={avg} />
           <div style={{ display: 'flex', gap: 16, justifyContent: 'center', fontSize: 12, color: dt.textMuted, marginTop: 4 }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 3, background: dt.gold, display: 'inline-block' }} />This session</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 0, borderTop: '2px dashed ${dt.textLight}', display: 'inline-block' }} />3-session avg</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={{ width: 14, height: 0, borderTop: `2px dashed ${dt.textLight}`, display: 'inline-block' }} />3-session avg</span>
           </div>
         </div>
         <div style={innerCard}>
@@ -720,8 +723,10 @@ function ClassCardBody({
   const weak = sortedDesc[sortedDesc.length - 1]?.name ?? '—';
   const improveList = sortedDesc.slice(-3).reverse();
   const micro = report.feedback?.headline ? report.feedback.headline.split('. ')[0] + '.' : '';
-  // A phone stacks the comment count and "Deep dive" under the session's name
-  // rather than squeezing the name beside them.
+  // A session's topic is often its title again (the notetaker's copies): once is enough
+  const meta = [report.session, report.topic && report.topic !== report.session ? report.topic : '', study].filter(Boolean).join(' · ');
+  // A phone puts the comment count and "Deep dive" beside the score, under the
+  // date, and gives the session's name the card's whole width below them.
   const phone = usePhone();
 
   return (
@@ -732,21 +737,31 @@ function ClassCardBody({
           data-layout={phone ? 'stacked' : 'row'}
           style={phone ? { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 10 } : { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 14 }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: phone ? 12 : 14, minWidth: 0 }}>
             <div style={{ flex: 'none', width: 48, height: 48, borderRadius: 11, background: cb.bg, color: cb.c, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
               <span style={{ fontWeight: 700, fontSize: 17, lineHeight: 1 }}>{Math.round(report.score)}</span>
               <span style={{ fontSize: 8, fontWeight: 700, letterSpacing: '.04em', opacity: 0.7 }}>/100</span>
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 600, fontSize: 15 }}>{dateLabelOf(report)}</div>
-              <div style={{ fontSize: 12.5, color: dt.textLight }}>{report.session}{report.topic ? ` · ${report.topic}` : ''}{study ? ` · ${study}` : ''}</div>
-              <PipelineCopyTag reportId={report.id} held={held} />
+              {phone ? (
+                classCardActions(report, open, { marginTop: 4 })
+              ) : (
+                <>
+                  <div style={{ fontSize: 12.5, color: dt.textLight, overflowWrap: 'anywhere' }}>{meta}</div>
+                  <PipelineCopyTag reportId={report.id} held={held} />
+                </>
+              )}
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, flex: 'none', ...(phone ? { paddingLeft: 62 } : null) }}>
-            <span style={{ fontSize: 12.5, color: dt.gold, fontWeight: 600 }}>{report.notes?.length ?? 0} comments</span>
-            <span style={{ fontSize: 12.5, color: dt.textPrimary, fontWeight: 700 }}>Deep dive {open ? '▾' : '▸'}</span>
-          </div>
+          {phone ? (
+            <div data-testid={`oversight-class-meta-${report.id}`} style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 13, lineHeight: 1.45, color: dt.textLight, overflowWrap: 'anywhere' }}>{meta}</div>
+              <PipelineCopyTag reportId={report.id} held={held} />
+            </div>
+          ) : (
+            classCardActions(report, open, { flex: 'none' })
+          )}
         </div>
         {micro && <div style={{ fontSize: 12.5, color: dt.body, lineHeight: 1.5, marginTop: 11 }}>{micro}</div>}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginTop: 11 }}>
@@ -782,6 +797,16 @@ function ClassCardBody({
   );
 }
 
+/** A class card's comment count and its "Deep dive" toggle label. */
+function classCardActions(report: CoachReport, open: boolean, style: React.CSSProperties) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '2px 14px', ...style }}>
+      <span style={{ fontSize: 12.5, color: dt.gold, fontWeight: 600 }}>{report.notes?.length ?? 0} comments</span>
+      <span style={{ fontSize: 12.5, color: dt.textPrimary, fontWeight: 700 }}>Deep dive {open ? '▾' : '▸'}</span>
+    </div>
+  );
+}
+
 function CommentThread({ report, leaderId, phone }: { report: CoachReport; leaderId: string; phone: boolean }) {
   const addNote = useAddNote(leaderId);
   const [draft, setDraft] = useState('');
@@ -811,15 +836,20 @@ function CommentThread({ report, leaderId, phone }: { report: CoachReport; leade
           {notes.map((m) => (
             <div key={m.id} style={{ display: 'flex', gap: 11 }}>
               <div style={{ width: 30, height: 30, flex: 'none', borderRadius: '50%', background: dt.goldChip, color: dt.gold2, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 11 }}>YC</div>
-              <div style={{ background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 10, padding: '10px 13px', flex: 1 }}>
+              <div style={{ background: dt.innerBg, border: `1px solid ${dt.cardBorder}`, borderRadius: 10, padding: '10px 13px', flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12.5, fontWeight: 700, marginBottom: 2 }}>You (Coach)</div>
-                <div style={{ fontSize: 13.5, lineHeight: 1.5, color: dt.darkBorder }}>{m.body}</div>
+                <div style={{ fontSize: 13.5, lineHeight: 1.5, color: dt.ink, overflowWrap: 'anywhere' }}>{m.body}</div>
               </div>
             </div>
           ))}
         </div>
       )}
-      <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end' }}>
+      {/* A phone gives the field the card's width and puts the button under it */}
+      <div
+        data-testid={`oversight-comment-row-${report.id}`}
+        data-layout={phone ? 'stacked' : 'row'}
+        style={phone ? { display: 'flex', flexDirection: 'column', alignItems: 'stretch', gap: 8 } : { display: 'flex', gap: 10, alignItems: 'flex-end' }}
+      >
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -827,9 +857,9 @@ function CommentThread({ report, leaderId, phone }: { report: CoachReport; leade
           rows={2}
           data-testid={`oversight-comment-${report.id}`}
           className={FIELD}
-          style={{ flex: 1, resize: 'vertical', fontSize: 13.5, padding: '10px 12px', border: `1px solid ${dt.inputBorder}`, borderRadius: 9, background: dt.cardBg, color: dt.textPrimary, lineHeight: 1.5, fontFamily: dt.sans }}
+          style={{ flex: phone ? 'none' : 1, minWidth: 0, width: phone ? '100%' : undefined, boxSizing: 'border-box', resize: 'vertical', fontSize: 13.5, padding: '10px 12px', border: `1px solid ${dt.inputBorder}`, borderRadius: 9, background: dt.cardBg, color: dt.textPrimary, lineHeight: 1.5, fontFamily: dt.sans }}
         />
-        <button type="button" onClick={submit} disabled={addNote.isPending || !draft.trim()} data-testid={`oversight-comment-send-${report.id}`} className={TAP} style={{ flex: 'none', background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: draft.trim() ? 'pointer' : 'default', opacity: addNote.isPending || !draft.trim() ? 0.6 : 1 }}>
+        <button type="button" onClick={submit} disabled={addNote.isPending || !draft.trim()} data-testid={`oversight-comment-send-${report.id}`} className={TAP} style={{ flex: 'none', alignSelf: phone ? 'flex-end' : undefined, background: dt.darkBg, color: dt.darkGold, fontWeight: 700, fontSize: 13, padding: '11px 16px', borderRadius: 9, border: 'none', cursor: draft.trim() ? 'pointer' : 'default', opacity: addNote.isPending || !draft.trim() ? 0.6 : 1 }}>
           {addNote.isPending ? 'Sending…' : 'Comment'}
         </button>
       </div>
@@ -1004,7 +1034,7 @@ function TrendsDetail({
 
       {/* Executive summary prose */}
       {data.narrative?.executiveSummary?.length ? (
-        <p style={{ fontFamily: dt.serif, fontSize: 18, lineHeight: 1.55, color: dt.darkBorder, margin: '0 0 26px' }}>{data.narrative.executiveSummary[0]}</p>
+        <p style={{ fontFamily: dt.serif, fontSize: 18, lineHeight: 1.55, color: dt.ink, margin: '0 0 26px' }}>{data.narrative.executiveSummary[0]}</p>
       ) : null}
 
       {/* Leader trajectories */}
@@ -1460,6 +1490,11 @@ const card: React.CSSProperties = {
   padding: '36px clamp(18px, 4vw, 40px) 44px',
   marginTop: 32,
   boxShadow: '0 18px 48px -30px rgba(50,40,20,.35)',
+};
+
+const cardPhone: React.CSSProperties = {
+  background: dt.cardBg,
+  padding: '20px 16px 36px',
 };
 
 const topbar: React.CSSProperties = {
