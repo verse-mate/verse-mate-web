@@ -34232,7 +34232,12 @@ export type PostPlanGroupsData = {
         today: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
+    };
     url: '/plan-groups';
 };
 
@@ -34431,7 +34436,12 @@ export type GetPlanGroupsInvitationsByCodeData = {
     path: {
         code: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
+    };
     url: '/plan-groups/invitations/{code}';
 };
 
@@ -34531,7 +34541,12 @@ export type PostPlanGroupsInvitationsByCodeJoinData = {
     path: {
         code: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
+    };
     url: '/plan-groups/invitations/{code}/join';
 };
 
@@ -35716,6 +35731,9 @@ export type GetReadingPlansCatalogData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
         lang?: string;
     };
     url: '/reading-plans/catalog';
@@ -35800,6 +35818,10 @@ export type GetReadingPlansMeData = {
     path?: never;
     query: {
         today: string;
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
     };
     url: '/reading-plans/me';
 };
@@ -35953,7 +35975,12 @@ export type PostReadingPlansMeData = {
         today: string;
     };
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
+    };
     url: '/reading-plans/me';
 };
 
@@ -36431,6 +36458,10 @@ export type GetReadingPlansMeBySubscriptionIdData = {
     };
     query: {
         today: string;
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
     };
     url: '/reading-plans/me/{subscriptionId}';
 };
@@ -36578,7 +36609,12 @@ export type PostReadingPlansMeBySubscriptionIdCatchUpData = {
     path: {
         subscriptionId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
+    };
     url: '/reading-plans/me/{subscriptionId}/catch-up';
 };
 
@@ -36860,7 +36896,12 @@ export type GetReadingPlansPlansBySlugData = {
     path: {
         slug: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
+        lang?: string;
+    };
     url: '/reading-plans/plans/{slug}';
 };
 
@@ -36975,6 +37016,9 @@ export type GetReadingPlansSearchData = {
     path?: never;
     query: {
         q: string;
+        /**
+         * The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.
+         */
         lang?: string;
     };
     url: '/reading-plans/search';
