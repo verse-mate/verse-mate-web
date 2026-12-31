@@ -1,4 +1,5 @@
 import { stripQuery } from '@/lib/analyticsPrivacy';
+import { timeAnswers } from '@/lib/timings';
 import { client as generatedClient } from './generated/client.gen';
 import { type Client, createClient, createConfig } from './generated/client';
 
@@ -135,6 +136,7 @@ function configure(target: Client, options: { bearer: boolean; signOutOn401: boo
   target.setConfig({ baseUrl: API_BASE_URL, fetch: fetchNamingFailures as typeof fetch });
   if (options.bearer) target.interceptors.request.use(attachBearer);
   if (options.signOutOn401) target.interceptors.response.use(signOutOnExpiredSession);
+  timeAnswers(target);
   return target;
 }
 
