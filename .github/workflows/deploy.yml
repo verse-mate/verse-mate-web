@@ -59,6 +59,7 @@ jobs:
           # the monorepo's apps/lovable build step (Phase 1 of FE
           # migration set these up).
           VITE_API_URL: https://api.versemate.org
+          VITE_RELEASE: ${{ github.sha }}
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID || '94126503648-2fb9dakdfi8pmi8ep78bk5nsrv94db6o.apps.googleusercontent.com' }}
           VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY || 'phc_UhHXkLHgiD6916hYZgaKy9pjOOlZi9sTRic3RhWWLRC' }}
           VITE_POSTHOG_HOST: https://us.i.posthog.com

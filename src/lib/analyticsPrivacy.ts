@@ -131,12 +131,16 @@ function scrubProperties<T extends Record<string, unknown> | undefined>(props: T
   return out as T;
 }
 
+function routePattern({ event, properties }: CaptureResult) {
+  return event === 'app_timing' && properties.route ? { route: properties.route } : {};
+}
+
 export function scrubEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event) return event;
   try {
     return {
       ...event,
-      properties: scrubProperties(event.properties),
+      properties: { ...scrubProperties(event.properties), ...routePattern(event) },
       ...(event.$set ? { $set: scrubProperties(event.$set) } : {}),
       ...(event.$set_once ? { $set_once: scrubProperties(event.$set_once) } : {}),
     };

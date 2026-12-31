@@ -106007,6 +106007,18 @@
       "post": {
         "description": "Starts the plan with day 1 on start_date, from today to 14 days ahead (400 START_DATE_OUT_OF_RANGE), and opens a shared plan with the reader as its host. 409 PLAN_ALREADY_ACTIVE carries the open run's subscription_id. 403 FEATURE_DISABLED when reading with friends is not turned on for the account.",
         "operationId": "postPlan-groups",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -106907,6 +106919,16 @@
               "minLength": 1,
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -107174,6 +107196,16 @@
             "schema": {
               "maxLength": 100,
               "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
               "type": "string"
             }
           }
@@ -111302,7 +111334,7 @@
     },
     "/reading-plans/catalog": {
       "get": {
-        "description": "The active plans in their shelves, in order. Plans in the requested language, or English when there are none.",
+        "description": "The active plans in their shelves, in order, the same for every language. language_code is the requested language when any plan has a name in it.",
         "operationId": "getReading-plansCatalog",
         "parameters": [
           {
@@ -111310,8 +111342,8 @@
             "name": "lang",
             "required": false,
             "schema": {
-              "maxLength": 10,
-              "minLength": 2,
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
               "type": "string"
             }
           }
@@ -111537,6 +111569,16 @@
             "required": true,
             "schema": {
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
               "type": "string"
             }
           }
@@ -112200,6 +112242,18 @@
       "post": {
         "description": "Starts the plan with day 1 on today. 409 PLAN_ALREADY_ACTIVE carries the open run's subscription_id in details. 403 FEATURE_DISABLED when Reading Plans are not turned on for the account. A device date more than one day away from today in UTC is refused with DATE_OUT_OF_RANGE.",
         "operationId": "postReading-plansMe",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -113800,6 +113854,16 @@
               "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -114350,6 +114414,16 @@
             "required": true,
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
               "type": "string"
             }
           }
@@ -115481,7 +115555,7 @@
     },
     "/reading-plans/plans/{slug}": {
       "get": {
-        "description": "The plan with every day and segment. A day with a devotional lists it as segment 0.",
+        "description": "The plan with every day and segment. A day with a devotional lists it as segment 0. language_code is the language of its name.",
         "operationId": "getReading-plansPlansBySlug",
         "parameters": [
           {
@@ -115491,6 +115565,16 @@
             "schema": {
               "maxLength": 100,
               "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
               "type": "string"
             }
           }
@@ -115920,7 +116004,7 @@
     },
     "/reading-plans/search": {
       "get": {
-        "description": "Plans whose title or description contains every word of the query, at most 50.",
+        "description": "Plans whose title or description contains every word of the query, in the requested language or in English, whatever the accents and capitals. At most 50.",
         "operationId": "getReading-plansSearch",
         "parameters": [
           {
@@ -115937,8 +116021,8 @@
             "name": "lang",
             "required": false,
             "schema": {
-              "maxLength": 10,
-              "minLength": 2,
+              "description": "The language the app's own words are in, such as es or es-MX. A text that does not exist in it comes in English, and so does everything when it is left out.",
+              "maxLength": 35,
               "type": "string"
             }
           }

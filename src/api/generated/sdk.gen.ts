@@ -3241,7 +3241,7 @@ export const deletePlanGroupsByGroupIdMembersByUserId = <ThrowOnError extends bo
 
 /**
  * Reading plan catalog
- * The active plans in their shelves, in order. Plans in the requested language, or English when there are none.
+ * The active plans in their shelves, in order, the same for every language. language_code is the requested language when any plan has a name in it.
  */
 export const getReadingPlansCatalog = <ThrowOnError extends boolean = false>(options?: Options<GetReadingPlansCatalogData, ThrowOnError>) => {
     return (options?.client ?? client).get<GetReadingPlansCatalogResponses, GetReadingPlansCatalogErrors, ThrowOnError>({
@@ -3352,7 +3352,7 @@ export const putReadingPlansMeBySubscriptionIdProgress = <ThrowOnError extends b
 
 /**
  * A reading plan
- * The plan with every day and segment. A day with a devotional lists it as segment 0.
+ * The plan with every day and segment. A day with a devotional lists it as segment 0. language_code is the language of its name.
  */
 export const getReadingPlansPlansBySlug = <ThrowOnError extends boolean = false>(options: Options<GetReadingPlansPlansBySlugData, ThrowOnError>) => {
     return (options.client ?? client).get<GetReadingPlansPlansBySlugResponses, GetReadingPlansPlansBySlugErrors, ThrowOnError>({
@@ -3363,7 +3363,7 @@ export const getReadingPlansPlansBySlug = <ThrowOnError extends boolean = false>
 
 /**
  * Search reading plans
- * Plans whose title or description contains every word of the query, at most 50.
+ * Plans whose title or description contains every word of the query, in the requested language or in English, whatever the accents and capitals. At most 50.
  */
 export const getReadingPlansSearch = <ThrowOnError extends boolean = false>(options: Options<GetReadingPlansSearchData, ThrowOnError>) => {
     return (options.client ?? client).get<GetReadingPlansSearchResponses, GetReadingPlansSearchErrors, ThrowOnError>({
