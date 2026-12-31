@@ -42,6 +42,16 @@ describe('what reaches analytics', () => {
     expect(titled('/bible/john/3', 'John 3 explained')).toBe('John 3 explained');
   });
 
+  it('keeps the route pattern of a timed answer, and still cleans the rest of that event', () => {
+    const out = scrubEvent({
+      uuid: 'u',
+      event: 'app_timing',
+      properties: { route: '/coach/admin/classes/{classId}/schedule', $pathname: '/coach/leader/l1' },
+    });
+    expect(out?.properties).toEqual({ route: '/coach/admin/classes/{classId}/schedule', $pathname: '/coach/leader/:id' });
+    expect(scrubEvent({ uuid: 'u', event: 'other', properties: { route: '/coach/leader/l1' } })?.properties.route).toBe('/coach/leader/:id');
+  });
+
   it('drops the query and fragment from a URL', () => {
     expect(stripQuery('https://app.test/coach?s=report-1&leader=l1#top')).toBe('https://app.test/coach');
     expect(stripQuery('/coach/leader/l1?s=r')).toBe('/coach/leader/l1');
