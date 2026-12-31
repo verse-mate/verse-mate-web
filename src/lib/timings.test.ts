@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getBibleBookByBookIdByChapterNumber, getBibleSearch } from '@/api/generated/sdk.gen';
+import { getBibleBookByBookIdByChapterNumber, getBibleSearch, postAuthLogout } from '@/api/generated/sdk.gen';
 
 const track = vi.fn();
 let enabled = true;
@@ -7,7 +7,7 @@ vi.mock('@/lib/analytics', () => ({ analytics: { isEnabled: () => enabled, track
 
 let client: typeof import('@/api/client');
 
-const chapter = (options: { signal?: AbortSignal; throwOnError?: boolean } = {}) =>
+const chapter = (options: { throwOnError?: boolean } = {}) =>
   getBibleBookByBookIdByChapterNumber({
     client: client.apiClient,
     path: { bookId: '43', chapterNumber: '3' },
@@ -18,9 +18,6 @@ const respond = (answer: (request: Request) => Promise<Response>) => vi.stubGlob
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-
-const untilAborted = ({ signal }: Request) =>
-  new Promise<Response>((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('left', 'AbortError'))));
 
 const sent = () => track.mock.calls.map(([event, properties]) => ({ event, ...properties }));
 
@@ -55,6 +52,8 @@ describe('how long an API answer took', () => {
       })),
     );
     expect(sent()[0].ms).toBeGreaterThanOrEqual(0);
+    await postAuthLogout({ client: client.apiClient });
+    expect(sent().at(-1)).toMatchObject({ route: '/auth/logout', method: 'POST' });
   });
 
   it('counts until the whole answer arrived', async () => {
@@ -88,12 +87,12 @@ describe('how long an API answer took', () => {
       throw new DOMException('took too long', 'TimeoutError');
     });
     await expect(chapter()).rejects.toThrow();
-    respond(untilAborted);
-    const left = new AbortController();
-    const pending = chapter({ signal: left.signal });
-    setTimeout(() => left.abort(), 10);
-    await expect(pending).rejects.toThrow();
     expect(sent()).toMatchObject([{ status: 0 }]);
+    respond(async () => {
+      throw new DOMException('left', 'AbortError');
+    });
+    await expect(chapter()).rejects.toThrow();
+    expect(sent()).toHaveLength(1);
   });
 
   it('never carries a searched word', async () => {
